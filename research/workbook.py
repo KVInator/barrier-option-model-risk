@@ -22,6 +22,7 @@ class Evidence:
     finite: Path
     passage: Path
     pricing: Path
+    convergence: Path
 
     def verify(self):
         summary = record(self.audit, "summary")
@@ -31,7 +32,7 @@ class Evidence:
         ):
             raise ValueError("Inconsistent option audit or archive manifest")
         panel = record(self.pricing)["panel"]
-        for folder in (self.returns, self.finite, self.passage):
+        for folder in (self.returns, self.finite, self.passage, self.convergence):
             if record(folder)["panel_sha256"] != panel:
                 raise ValueError(f"Different market panel in {folder}")
         if self.audit == PANEL.parent and digest(PANEL) != panel:
@@ -57,6 +58,7 @@ def prepare(mode, archive=None):
             base / "returns/finite",
             base / "passage",
             base / "pricing",
+            base / "convergence",
         )
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")
@@ -68,6 +70,7 @@ def prepare(mode, archive=None):
         ("study", PANEL, "--finite-variance"),
         ("passage", PANEL),
         ("benchmark", PANEL),
+        ("convergence", PANEL),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
@@ -82,6 +85,7 @@ def prepare(mode, archive=None):
         Path("scratch/finite-study"),
         Path("scratch/passage"),
         Path("scratch/pricing"),
+        Path("scratch/convergence"),
     )
 
 

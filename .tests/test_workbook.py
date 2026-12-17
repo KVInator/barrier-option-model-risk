@@ -41,7 +41,16 @@ class TestWorkbook(unittest.TestCase):
         calls = [call.args[0] for call in run.call_args_list]
         self.assertEqual(
             [cmd[3].split(".")[-1] for cmd in calls],
-            ["download", "audit", "diagnose", "study", "study", "passage", "benchmark"],
+            [
+                "download",
+                "audit",
+                "diagnose",
+                "study",
+                "study",
+                "passage",
+                "benchmark",
+                "convergence",
+            ],
         )
         self.assertIn("--finite-variance", calls[4])
         self.assertTrue(all(PANEL in cmd for cmd in calls[3:]))
