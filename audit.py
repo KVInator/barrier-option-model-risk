@@ -1,0 +1,69 @@
+"""Run from the repository root after downloading public inputs."""
+
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from chains import Archive
+from download import RAW
+from market import digest, reconcile
+
+
+def run(options: Path | None, pilot: bool) -> dict:
+    mode = "public" if options is None else ("pilot" if pilot else "full")
+    out = Path("scratch") / mode
+    out.mkdir(parents=True, exist_ok=True)
+    summary = out / "summary.json"
+    summary.unlink(missing_ok=True)
+    panel = reconcile(RAW)
+    window = panel.loc["2013":"2023"]
+    report = {
+        "mode": mode,
+        "sessions": len(panel),
+        "close_disagreements": int(panel.close_gap.ne(0).sum()),
+        "max_abs_gap": round(float(panel.close_gap.abs().max()), 2),
+        "calibration_sessions": len(window),
+        "rate_gaps": int(window.rate_gap.sum()),
+        "inputs": {
+            name: digest(RAW / name)
+            for name in json.loads(Path("sources.json").read_text())
+        },
+    }
+    if options is not None:
+        archive = Archive(options)
+        files = archive.select(pilot)
+        stats = pd.concat(
+            [archive.inspect(name) for name in files], verify_integrity=True
+        )
+        if not stats.index.isin(window.index).all():
+            raise ValueError("Unexpected option session")
+        reference = window.loc["2019-01":"2019-02"] if pilot else window
+        joined = reference.join(stats)
+        joined["vendor_gap"] = joined.spot.round(2) - joined.SPX.round(2)
+        joined.to_csv(out / "chains.csv", index_label="date")
+        report.update(
+            files=len(files),
+            rows=int(stats.rows.sum()),
+            sessions_with_chains=len(stats),
+            missing_sessions=len(reference) - len(stats),
+            eligible_pairs=int(stats.pairs.sum()),
+            off_clock_sessions=int(stats.off_clock.gt(0).sum()),
+            manifest=digest(Path("optionsdx.csv")),
+        )
+    panel.to_csv(out / "panel.csv", index_label="date")
+    summary.write_text(json.dumps(report, indent=2) + "\n")
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--options", type=Path)
+    parser.add_argument(
+        "--pilot", action="store_true", help="Only January and February 2019"
+    )
+    args = parser.parse_args()
+    if args.pilot and not args.options:
+        parser.error("--pilot requires --options")
+    print(json.dumps(run(args.options, args.pilot), indent=2))
