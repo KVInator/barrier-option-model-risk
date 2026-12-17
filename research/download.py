@@ -30,4 +30,4 @@ def fetch(item: tuple[str, str]) -> None:
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(5) as pool:
-        list(pool.map(fetch, json.loads(Path("sources.json").read_text()).items()))
+        list(pool.map(fetch, json.loads(Path("config/sources.json").read_text()).items()))

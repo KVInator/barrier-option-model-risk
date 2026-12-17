@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from audit import run
+from research.audit import run
 
 
 class CalendarRegression(unittest.TestCase):
@@ -41,11 +41,11 @@ class CalendarRegression(unittest.TestCase):
         pairs["lower"] = pairs["upper"] = 100 - pairs.strike
         with (
             TemporaryDirectory() as folder,
-            patch("audit.reconcile", return_value=panel),
-            patch("audit.Archive") as archive,
-            patch("audit.digest", return_value="test"),
+            patch("research.audit.reconcile", return_value=panel),
+            patch("research.audit.Archive") as archive,
+            patch("research.audit.digest", return_value="test"),
             patch(
-                "audit.Path",
+                "research.audit.Path",
                 side_effect=lambda x: Path(folder) if x == "scratch" else Path(x),
             ),
         ):

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from carry import estimate
-from chains import Archive
-from download import RAW
-from market import digest, reconcile
+from research.carry import estimate
+from research.chains import Archive
+from research.download import RAW
+from research.market import digest, reconcile
 
 
 def split_sessions(
@@ -40,7 +40,7 @@ def run(options: Path | None, pilot: bool) -> dict:
         "rate_gaps": int(window.rate_gap.sum()),
         "inputs": {
             name: digest(RAW / name)
-            for name in json.loads(Path("sources.json").read_text())
+            for name in json.loads(Path("config/sources.json").read_text())
         },
     }
     if options is not None:
@@ -90,7 +90,7 @@ def run(options: Path | None, pilot: bool) -> dict:
             missing_sessions=len(reference) - len(stats),
             eligible_pairs=int(stats.pairs.sum()),
             off_clock_sessions=int(stats.off_clock.gt(0).sum()),
-            manifest=digest(Path("optionsdx.csv")),
+            manifest=digest(Path("config/optionsdx.csv")),
         )
     panel.to_csv(out / "panel.csv", index_label="date")
     summary.write_text(json.dumps(report, indent=2) + "\n")

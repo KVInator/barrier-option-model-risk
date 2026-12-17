@@ -10,7 +10,7 @@ How much of a barrier price difference comes from volatility dynamics, observati
 | OptionsDX pilot | 40 dates, 237,409 rows | 92,511 eligible pairs, 29,238 held out |
 | Expiry groups | 171 beyond curve, 2 weak | Median group mean absolute error of 0.313 index points across scored groups |
 
-[Recorded pilot and input hashes](evidence/pilot.json) · [Source URLs](sources.json) · [Monthly fingerprints](optionsdx.csv)
+[Recorded pilot and input hashes](evidence/pilot.json) · [Source URLs](config/sources.json) · [Monthly fingerprints](config/optionsdx.csv)
 
 ## Reproduce
 
@@ -21,16 +21,16 @@ python3 -m venv scratch/venv
 source scratch/venv/bin/activate
 python -m pip install -r requirements.txt
 python -B -m unittest discover -s .tests
-python -B download.py
-python -B audit.py
+python -B -m research.download
+python -B -m research.audit
 ```
 
 Obtain [OptionsDX SPX End of Day](https://www.optionsdx.com/product/spx-option-chain/) monthly files separately. Point to the existing unmodified archive for the [local volatility study](https://github.com/KVInator/local-vol-spx/blob/main/docs/data.md) or another directory with the same files.
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B audit.py --options "$archive" --pilot
-python -B audit.py --options "$archive"
+python -B -m research.audit --options "$archive" --pilot
+python -B -m research.audit --options "$archive"
 ```
 
 The pilot requires only spx_eod_201901.txt and spx_eod_201902.txt. Full mode requires every month from January 2013 through December 2023 (14,750,241 rows in the reference manifest). A missing file, changed hash or unexpected dimensions stops the run. Only the file names, checksums and row counts from the prior audit are included. Keep raw inputs private.

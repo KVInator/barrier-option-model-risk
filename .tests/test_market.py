@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from market import NODES, TENORS, curves, resolve
+from research.market import NODES, TENORS, curves, resolve
 
 
 class SessionChecks(unittest.TestCase):

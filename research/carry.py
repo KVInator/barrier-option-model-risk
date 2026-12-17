@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from market import NODES
+from research.market import NODES
 
 
 def discount(days: np.ndarray, nodes: np.ndarray) -> np.ndarray:

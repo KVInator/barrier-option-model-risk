@@ -4,8 +4,8 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from chains import Archive, screen
-from market import read_series, validate_prices
+from research.chains import Archive, screen
+from research.market import read_series, validate_prices
 
 
 class Checks(unittest.TestCase):

@@ -5,13 +5,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from market import digest
+from research.market import digest
 
 
 class Archive:
     def __init__(self, root: Path):
         self.root = root
-        self.expected = pd.read_csv("optionsdx.csv").set_index("file")
+        self.expected = pd.read_csv("config/optionsdx.csv").set_index("file")
         names = pd.date_range("2013-01", "2023-12", freq="MS").strftime(
             "spx_eod_%Y%m.txt"
         )
