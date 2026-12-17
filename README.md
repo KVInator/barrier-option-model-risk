@@ -54,3 +54,7 @@ The files leave SPX versus SPXW identity and AM versus PM settlement unresolved.
 4. **Carry.** In carry.csv each date-expiry joins the daily market panel. For status accepted, implied_q = −ln(DF/S)/t uses the contemporaneous OptionsDX spot and calendar days to expiry. Units are continuous annual decimals. Filter on status before using forwards. Retain all rejected rows for diagnostics. Expiries with no screened quotes have no row. The pilot range was −5.08% to 8.47%. Short maturities magnify small spot and timing differences. No clipping or automatic substitution is applied.
 
 The pilot verifies two monthly hashes. The full command requires 130 additional local files. It writes scratch/full/summary.json only after successful processing. A public-only run produces the daily panel without option estimates.
+
+### Calendar reconciliation in v0.1.1
+
+The audit writes vendor-only dates and counts to off_calendar.csv. Raw rows include those records. Session, eligible pair and carry statistics use only matched dates. Missing reference sessions remain blank in chains.csv. No dates are shifted. The earlier [archive review](https://github.com/KVInator/local-vol-spx/blob/main/docs/data.md) found 10 extra dates and 24 missing sessions. These are historical checks, not hard-coded exclusions.

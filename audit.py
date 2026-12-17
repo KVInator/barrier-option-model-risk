@@ -12,6 +12,14 @@ from download import RAW
 from market import digest, reconcile
 
 
+def split_sessions(
+    daily: pd.DataFrame, calendar: pd.DatetimeIndex
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Retain unmatched vendor dates separately, without shifting any marks."""
+    match = daily.index.isin(calendar)
+    return daily.loc[match], daily.loc[~match]
+
+
 def run(options: Path | None, pilot: bool) -> dict:
     mode = "public" if options is None else ("pilot" if pilot else "full")
     out = Path("scratch") / mode
@@ -38,16 +46,20 @@ def run(options: Path | None, pilot: bool) -> dict:
     if options is not None:
         archive = Archive(options)
         files = archive.select(pilot)
-        counts, estimates = [], []
+        reference = window.loc["2019-01":"2019-02"] if pilot else window
+        counts, estimates, exclusions = [], [], []
         for name in files:
             daily, pairs = archive.inspect(name)
-            counts.append(daily)
-            estimates.append(estimate(pairs, window))
+            matched, excluded = split_sessions(daily, reference.index)
+            counts.append(matched)
+            exclusions.append(excluded)
+            estimates.append(
+                estimate(pairs.loc[pairs.date.isin(matched.index)], reference)
+            )
         stats = pd.concat(counts, verify_integrity=True)
         carry = pd.concat(estimates, ignore_index=True)
-        if not stats.index.isin(window.index).all():
-            raise ValueError("Unexpected option session")
-        reference = window.loc["2019-01":"2019-02"] if pilot else window
+        excluded = pd.concat(exclusions, verify_integrity=True)
+        excluded.to_csv(out / "off_calendar.csv", index_label="date")
         joined = reference.join(stats)
         joined["vendor_gap"] = joined.spot.round(2) - joined.SPX.round(2)
         joined.to_csv(out / "chains.csv", index_label="date")
@@ -71,7 +83,9 @@ def run(options: Path | None, pilot: bool) -> dict:
             scored_median_band_fraction=float(carry.band_fraction.median()),
             held_out_pairs=int(carry.held_out.sum()),
             files=len(files),
-            rows=int(stats.rows.sum()),
+            rows=int(stats.rows.sum() + excluded.rows.sum()),
+            off_calendar_sessions=len(excluded),
+            off_calendar_rows=int(excluded.rows.sum()),
             sessions_with_chains=len(stats),
             missing_sessions=len(reference) - len(stats),
             eligible_pairs=int(stats.pairs.sum()),

@@ -38,6 +38,8 @@
   "held_out_pairs": 29238,
   "files": 2,
   "rows": 237409,
+  "off_calendar_sessions": 0,
+  "off_calendar_rows": 0,
   "sessions_with_chains": 40,
   "missing_sessions": 0,
   "eligible_pairs": 92511,
