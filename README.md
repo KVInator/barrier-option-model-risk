@@ -11,7 +11,7 @@ How much of a barrier price difference comes from volatility dynamics, observati
 | Review | 1,628 | Inspect before use |
 | Rejected | 12,063 | Outside support or failed original screen |
 
-The [full audit](evidence/full/summary.json) covers 132 months, 14,750,241 raw records and 1,843,328 withheld strike pairs. The [quality report](evidence/full/diagnostics.json) uses those five original v0.1.1 exports. The raw spread extension was rerun on [January and February 2019](evidence/pilot-quality.json). The public repository contains aggregate evidence only.
+The [full audit](evidence/full/summary.json) covers 132 months, 14,750,241 raw records and 1,843,328 withheld strike pairs. The [quality report](evidence/full/diagnostics.json) records the full v0.1.2 macOS run at c11fb5f. All 1,843,328 withheld pairs had positive parity band widths. This measures coverage of the spread calculation. Error magnitudes require the per-expiry data. [Two-month pilot](evidence/pilot-quality.json)
 
 [Annual results](evidence/full/year.csv) · [Maturities](evidence/full/maturity.csv) · [VIX buckets](evidence/full/vix.csv) · [Diagnostic rules and limitations](docs/validation.md)
 

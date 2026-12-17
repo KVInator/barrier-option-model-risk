@@ -15,7 +15,7 @@
   "negative_vendor": 3061,
   "negative_cboe": 3086,
   "sign_flips": 955,
-  "spread_count": null,
+  "spread_count": 1843328,
   "audit": {
     "rows": 14750241,
     "eligible_pairs": 5848478,
