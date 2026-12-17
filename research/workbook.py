@@ -1,0 +1,93 @@
+"""Connect the research notebook to published results or a fresh local run."""
+
+import json
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from research.market import digest
+
+BINARY = Path("scratch/build/price")
+PANEL = Path("scratch/full/panel.csv")
+
+
+@dataclass(frozen=True)
+class Evidence:
+    audit: Path
+    quality: Path
+    returns: Path
+    finite: Path
+    passage: Path
+    pricing: Path
+
+    def verify(self):
+        summary = record(self.audit, "summary")
+        checks = record(self.quality, "diagnostics")["audit"]
+        if checks["manifest"] != digest(Path("config/optionsdx.csv")) or any(
+            summary.get(key) != value for key, value in checks.items()
+        ):
+            raise ValueError("Inconsistent option audit or archive manifest")
+        panel = record(self.pricing)["panel"]
+        for folder in (self.returns, self.finite, self.passage):
+            if record(folder)["panel_sha256"] != panel:
+                raise ValueError(f"Different market panel in {folder}")
+        if self.audit == PANEL.parent and digest(PANEL) != panel:
+            raise ValueError("Market panel changed during reproduction")
+        return panel
+
+
+def record(folder, name="run"):
+    return json.loads((folder / f"{name}.json").read_text())
+
+
+def prepare(mode, archive=None):
+    if mode not in ("published", "interactive", "full"):
+        raise ValueError("Choose published, interactive or full")
+    if mode != "published" and not BINARY.is_file():
+        raise FileNotFoundError("Build scratch/build/price as described in README.md")
+    if mode != "full":
+        base = Path("evidence")
+        return Evidence(
+            base / "full",
+            base / "full",
+            base / "returns",
+            base / "returns/finite",
+            base / "passage",
+            base / "pricing",
+        )
+    if not archive or not Path(archive).expanduser().is_dir():
+        raise ValueError("Set archive to the OptionsDX monthly directory")
+    for module, *args in [
+        ("download",),
+        ("audit", "--options", Path(archive).expanduser()),
+        ("diagnose", PANEL.parent),
+        ("study", PANEL),
+        ("study", PANEL, "--finite-variance"),
+        ("passage", PANEL),
+        ("benchmark", PANEL),
+    ]:
+        print(f"Running research.{module}", flush=True)
+        subprocess.run(
+            [sys.executable, "-B", "-m", f"research.{module}", *args],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    return Evidence(
+        PANEL.parent,
+        Path("scratch/quality-full"),
+        Path("scratch/study"),
+        Path("scratch/finite-study"),
+        Path("scratch/passage"),
+        Path("scratch/pricing"),
+    )
+
+
+def experiment(case, steps, paths, seed):
+    """Preserve the engine's distinct continuous and grid-monitored columns."""
+    from research.benchmark import run_engine
+
+    rows = [row for _, row in run_engine(BINARY, case, steps, paths, seed)]
+    return pd.DataFrame(rows).set_index(["right", "side", "leg"]).apply(pd.to_numeric)
