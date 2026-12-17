@@ -1,0 +1,7 @@
+{
+  "ohlc.zip": "https://www.kaggle.com/api/v1/datasets/download/paveljurke/s-and-p-500-gspc-historical-data",
+  "spx.csv": "https://cdn.cboe.com/api/global/us_indices/daily_prices/SPX_History.csv",
+  "vix.csv": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+  "rates.csv": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS1MO,DGS3MO,DGS6MO,DGS1&cosd=2012-12-01&coed=2025-12-31",
+  "fred.csv": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+}
