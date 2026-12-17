@@ -1,6 +1,18 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-How much of a barrier price difference comes from volatility dynamics, observation dates or numerical error? **v0.1.2** examines implied carry before pricing. Of 75,093 SPX date-expiry groups that passed within-expiry parity, 1,628 need review. Among expiries 7–14 days away, 17.82% produced negative annualised yields, compared with zero of 15,383 beyond 180 days.
+How much of a barrier price difference comes from volatility dynamics, observation dates or numerical error? **v0.2** studies the historical distribution of SPX returns before modelling barrier crossings.
+
+Across 4,512 daily forecasts, volatility-scaled Johnson SU produced 49 lower 1% breaches against roughly 45 expected. Student’s t produced 80 and Gaussian 105. Student’s t had marginally lower quantile loss in this 504-observation comparison.
+
+![Matched daily forecasts and downside tail accuracy](evidence/returns/forecasts.svg)
+
+Johnson SU gained 0.00480 log-score units per forecast over Student’s t after volatility scaling (95% paired block interval 0.00167 to 0.00787). With raw returns the corresponding interval included zero. Weekly and monthly results also remain inconclusive.
+
+[Study, methods and reproduction](docs/distributions.md) · [Forecast evidence](evidence/returns) · [Q-Q plots](evidence/returns/qq.svg)
+
+## Market data validation
+
+The earlier v0.1.2 audit examines implied carry before pricing. Of 75,093 SPX date-expiry groups that passed within-expiry parity, 1,628 need review. Among expiries 7–14 days away, 17.82% produced negative annualised yields, compared with zero of 15,383 beyond 180 days.
 
 ![Negative implied yield frequencies by maturity and VIX](evidence/full/negative.svg)
 
@@ -28,6 +40,7 @@ python -m pip install -r requirements.txt
 python -B -m unittest discover -s .tests
 python -B -m research.download
 python -B -m research.audit
+python -B -m research.study scratch/public/panel.csv
 ```
 
 Obtain [OptionsDX SPX End of Day](https://www.optionsdx.com/product/spx-option-chain/) monthly files separately. Point to the existing unmodified archive for the [local volatility study](https://github.com/KVInator/local-vol-spx/blob/main/docs/data.md) or another directory with the same files.
@@ -53,7 +66,7 @@ Each run writes under scratch/public, scratch/pilot or scratch/full. Use summary
 * chains.csv adds each session's vendor spot, vendor minus Cboe close, raw rows, qualifying pairs and off-clock rows. A blank option record means no session data. Zero pairs means observations failed the screen.
 * A pair requires a 16:00 New York timestamp, unique date-expiry-strike key, finite positive bids and asks on both sides, uncrossed markets, at least seven calendar days to expiry and strike within 10% of spot. Locked positive markets pass. The diagnostic stage separately flags scheduled early closes even when vendor timestamps read 16:00. Eligibility does not establish liquidity or put-call parity.
 
-The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The planned Johnson SU analysis uses historical returns. The C++20 pricing engine, Heston calibration and model comparison are subsequent milestones. No exotic prices are reported here.
+The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The C++20 pricing engine, Heston calibration and model comparison are subsequent milestones. No exotic prices are reported here.
 
 ## Estimation conventions
 

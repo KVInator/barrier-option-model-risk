@@ -1,0 +1,8 @@
+{
+  "panel_sha256": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "student_df_floor": 0.5,
+  "rolling_fits": 5124,
+  "failed": 0,
+  "boundary": 13,
+  "predictions": 84825
+}

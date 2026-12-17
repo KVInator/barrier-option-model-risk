@@ -102,3 +102,8 @@ def plot(out, data):
         ax.legend(frameon=False)
     fig.savefig(out / "qq.svg", metadata={"Date": None})
     plt.close(fig)
+    for name in ("forecasts.svg", "qq.svg"):
+        path = out / name
+        path.write_text(
+            "\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n"
+        )
