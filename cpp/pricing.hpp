@@ -28,6 +28,8 @@ struct Result {
   Estimate vanilla, in, out;
   std::uint64_t hits;
   double max_parity_error;
+  Estimate bridge_in, bridge_out;
+  double bridge_parity_error;
 };
 struct Grid {
   std::uint32_t steps;

@@ -50,6 +50,25 @@ int main() {
   auto touched = simulate(m, 100, 100, 110, {1, 100, 42});
   require(touched[0].hits == 100, "Opening touch");
   near(touched[0].out.mean, 0);
+  near(touched[0].bridge_out.mean, 0);
+  auto upper = simulate(m, 100, 90, 100, {1, 100, 42});
+  near(upper[3].bridge_in.mean, upper[3].vanilla.mean);
+  for (unsigned steps : {1u, 5u, 21u}) {
+    for (auto row : simulate(m, 100, 90, 110, {steps, 65536, 159})) {
+      const auto ref = continuous(m, 100, row.right, row.barrier);
+      near(row.bridge_in.mean, ref.in, 5 * row.bridge_in.se);
+      near(row.bridge_out.mean, ref.out, 5 * row.bridge_out.se);
+      near(row.bridge_parity_error, 0, 1e-11);
+      require(row.bridge_out.mean <= row.out.mean + 1e-12 &&
+                  row.bridge_in.mean >= row.in.mean - 1e-12,
+              "Monitoring order");
+      if (steps == 1 && row.right == Right::Call &&
+          row.barrier.side == Side::Down) {
+        near(row.in.mean, 0);
+        require(row.bridge_in.mean > 0, "Missed intrastep excursions");
+      }
+    }
+  }
   try {
     simulate(m, 100, 90, 110, {0, 10, 42});
     return 1;

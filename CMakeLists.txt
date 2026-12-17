@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(barrier_risk VERSION 0.4.0 LANGUAGES CXX)
+project(barrier_risk VERSION 0.5.0 LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(pricing cpp/analytics.cpp cpp/simulation.cpp)
 target_compile_features(pricing PUBLIC cxx_std_20)
