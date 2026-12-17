@@ -38,7 +38,7 @@ The Python benchmark propagates surviving Gaussian mass by Gauss–Legendre inte
 
 * [Continuous sweep](../evidence/pricing/sweep.csv) compares two vanilla and eight barrier values per case using QuantLib 1.44.1. It crosses five strikes including both barriers with four rate, yield, volatility and expiry combinations. The two paths requested in this sweep only enable the common executable interface. Their sampled values are discarded.
 * [Pricing table](../evidence/pricing/prices.csv) reports prices per 100 spot, positive payoff counts, sample standard errors, hit frequencies and signed gaps. The numerical checks fail beyond 1e-9 absolute analytical difference or 1e-8 quadrature refinement, allowing floating-point differences across libraries. The CLI repeats vanilla for each barrier side. The table keeps one copy.
-* Intervals use estimate ± 1.96 standard errors. Suppress z-scores and intervals with fewer than 30 positive payoffs or zero standard error. This heuristic does not ensure normality. Three 21-date intervals missed the reference, including up-in puts on 31 December 2019 and 29 December 2023, and the up-in call on 13 June 2022. The 80 outcomes are dependent. A repeated-seed convergence study and continuous Brownian bridge estimator are reserved for v0.5.
+* Intervals use estimate ± 1.96 standard errors. Suppress z-scores and intervals with fewer than 30 positive payoffs or zero standard error. This heuristic does not ensure normality. Three 21-date intervals missed the reference, including up-in puts on 31 December 2019 and 29 December 2023, and the up-in call on 13 June 2022. The 80 outcomes are dependent. The [v0.5 study](convergence.md) adds repeated seeds and a continuous Brownian bridge estimator.
 
 ## Reproduction
 

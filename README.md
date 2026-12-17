@@ -1,6 +1,18 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.4.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.5** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+The C++20 engine now prices continuously monitored barriers with Brownian bridge weights on the same paths used for discrete monitoring. Across 960 seeded runs, 7,292 of 7,680 nominal 95% bridge intervals contained the continuous reference (94.95%). Eight legs share each run, so these observations are dependent.
+
+| Paths per seed | Bridge RMSE, 5 steps | Bridge RMSE, 21 steps |
+|---:|---:|---:|
+| 4,096 | 0.08760 | 0.08463 |
+| 16,384 | 0.03789 | 0.04266 |
+| 65,536 | 0.02071 | 0.02257 |
+
+Each cell pools 32 seeds across five SPX snapshots and eight barrier variants. [Convergence methodology](docs/convergence.md) · [Matched errors](evidence/convergence/summary.csv) · [Paired monitoring intervals](evidence/convergence/paired.csv)
+
+## Discrete and continuous contracts
 
 The C++20 engine prices all eight European single-barrier call and put variants. For the 16 March 2020 scenario, the down-and-out call was worth **4.2597** with continuous monitoring and **6.0121** at 21 observation dates. Monte Carlo returned **5.9927** (95% interval 5.9533 to 6.0321) for the latter contract.
 
@@ -12,7 +24,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Section 20 separates the effect of monitoring from Monte Carlo error. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. GitHub displays the saved tables and figures.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
@@ -24,7 +36,7 @@ python -m pip install ipykernel==7.4.0
 |---|---|
 | `published` (default) | Reads tracked aggregates offline and checks the option manifest and shared panel fingerprints. No build or private files required. |
 | `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. The historical comparison stays fixed. |
-| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage and benchmark, then reads fresh outputs. |
+| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark and convergence, then reads fresh outputs. |
 
 Full mode replaces working results under `scratch/`. Preserve prior runs before starting. Keep private paths and custom outputs out of the published notebook.
 
@@ -39,7 +51,7 @@ ctest --test-dir scratch/build --output-on-failure
 scratch/build/price 100 100 95 105 0.03 0.01 0.20 1 252 65536 42
 ```
 
-The executable takes spot, strike, lower and upper levels, rate, dividend yield, volatility, years, steps, paths and seed. For the historical study install the Python requirements and use an audited panel. See [reproduction](#reproduce).
+The executable takes spot, strike, lower and upper levels, rate, dividend yield, volatility, years, steps, paths and seed. The mc and se columns refer to the discrete grid. The bridge and bridge_se columns estimate continuous monitoring. The continuous column is analytical. Hits count observed grid touches. For the historical study install the Python requirements and use an audited panel. See [reproduction](#reproduce).
 
 ## Historical first passage
 
@@ -92,6 +104,7 @@ python -B -m unittest discover -s .tests
 python -B -m research.download
 python -B -m research.audit
 python -B -m research.benchmark scratch/public/panel.csv
+python -B -m research.convergence scratch/public/panel.csv
 python -B -m research.passage scratch/public/panel.csv
 python -B -m research.study scratch/public/panel.csv
 ```
