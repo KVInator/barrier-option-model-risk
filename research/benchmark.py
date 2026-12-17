@@ -65,10 +65,14 @@ def sweep(binary):
             }
 
 
+def snapshot(row):
+    """Controlled 30-day scenario common to both monitoring studies."""
+    return Case(100, 100, 95, 105, -12 * np.log(row.df1m), 0.0, row.VIX / 100, 30)
+
+
 def benchmark(binary, panel, paths):
     for i, date in enumerate(DATES):
-        row = panel.loc[date]
-        c = Case(100, 100, 95, 105, -12 * np.log(row.df1m), 0.0, row.VIX / 100, 30)
+        c = snapshot(panel.loc[date])
         ql_values = analytical(c)
         for steps in (5, 21):
             seed = 41000 + 100 * i + steps
