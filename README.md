@@ -1,6 +1,14 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-How much of a barrier price difference comes from volatility dynamics, observation dates or numerical error? **v0.2** studies the historical distribution of SPX returns before modelling barrier crossings.
+**v0.3** measures how often a terminal return misses a barrier crossing. In 5,114 overlapping 63-session SPX windows, 967 touched a barrier 10% below the starting close. Only 336 finished at or below it. The other 631 accounted for **65.25% of observed hits**.
+
+![First passage and recovery under five monitoring conventions](evidence/passage/passage.svg)
+
+Johnson SU estimated a 5.78% terminal breach frequency against 6.57% observed. Daily lows recorded hits in 18.91% of windows. Even an exact terminal frequency would omit the 12.34 percentage points attributable to recovery. The paired 95% block interval for that gap was 8.02 to 16.88 points.
+
+[Historical barrier study](docs/passage.md) · [All 40 scenarios](evidence/passage/crossings.csv) · [First hits](evidence/passage/first.csv) · [Terminal fits](evidence/passage/terminal.csv)
+
+## Return distributions
 
 Across 4,512 daily forecasts, volatility-scaled Johnson SU produced 49 lower 1% breaches against roughly 45 expected. Student’s t produced 80 and Gaussian 105. Student’s t had marginally lower quantile loss in this 504-observation comparison.
 
@@ -40,6 +48,7 @@ python -m pip install -r requirements.txt
 python -B -m unittest discover -s .tests
 python -B -m research.download
 python -B -m research.audit
+python -B -m research.passage scratch/public/panel.csv
 python -B -m research.study scratch/public/panel.csv
 ```
 
