@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390">
+<rect width="900" height="390" fill="#f6f8fb"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#19334d">
+<text x="30" y="40" font-size="23" font-weight="bold">Negative implied yields concentrate at short maturities</text>
+<text x="30" y="70">SPX  •  2013–2023  •  Share of parity-screened expiry groups within each bucket</text>
+<text x="30" y="112" font-weight="bold">Days to expiry</text>
+<text x="30" y="145">7-14</text>
+<rect x="116" y="131" width="240" height="16" fill="#dfe7ef"/>
+<rect x="116" y="131" width="213.791" height="16" fill="#007c78"/>
+<text x="433" y="145" text-anchor="end">17.82%</text>
+<text x="30" y="180">15-30</text>
+<rect x="116" y="166" width="240" height="16" fill="#dfe7ef"/>
+<rect x="116" y="166" width="83.579" height="16" fill="#007c78"/>
+<text x="433" y="180" text-anchor="end">6.96%</text>
+<text x="30" y="215">31-60</text>
+<rect x="116" y="201" width="240" height="16" fill="#dfe7ef"/>
+<rect x="116" y="201" width="27.312" height="16" fill="#007c78"/>
+<text x="433" y="215" text-anchor="end">2.28%</text>
+<text x="30" y="250">61-90</text>
+<rect x="116" y="236" width="240" height="16" fill="#dfe7ef"/>
+<rect x="116" y="236" width="2.464" height="16" fill="#007c78"/>
+<text x="433" y="250" text-anchor="end">0.21%</text>
+<text x="30" y="285">91-180</text>
+<rect x="116" y="271" width="240" height="16" fill="#dfe7ef"/>
+<rect x="116" y="271" width="0.085" height="16" fill="#007c78"/>
+<text x="433" y="285" text-anchor="end">0.01%</text>
+<text x="30" y="320">181-365</text>
+<rect x="116" y="306" width="240" height="16" fill="#dfe7ef"/>
+<rect x="116" y="306" width="0.000" height="16" fill="#007c78"/>
+<text x="433" y="320" text-anchor="end">0.00%</text>
+<text x="480" y="112" font-weight="bold">VIX on observation date</text>
+<text x="480" y="145">≤20</text>
+<rect x="566" y="131" width="240" height="16" fill="#dfe7ef"/>
+<rect x="566" y="131" width="39.908" height="16" fill="#007c78"/>
+<text x="883" y="145" text-anchor="end">3.33%</text>
+<text x="480" y="180">20-30</text>
+<rect x="566" y="166" width="240" height="16" fill="#dfe7ef"/>
+<rect x="566" y="166" width="68.302" height="16" fill="#007c78"/>
+<text x="883" y="180" text-anchor="end">5.69%</text>
+<text x="480" y="215">&gt;30</text>
+<rect x="566" y="201" width="240" height="16" fill="#dfe7ef"/>
+<rect x="566" y="201" width="79.081" height="16" fill="#007c78"/>
+<text x="883" y="215" text-anchor="end">6.59%</text>
+<text x="30" y="366" fill="#425973">Both scales run from 0 to 20%. VIX buckets are descriptive and do not control for maturity.</text></g></svg>

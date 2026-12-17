@@ -1,14 +1,19 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-How much of a barrier price difference comes from volatility dynamics, observation dates or numerical error? **v0.1.1** prepares daily returns, discount factors and option-implied carry. In January and February 2019, 1,174 of 1,347 screened date-expiry groups passed the parity checks. Their median annualized implied yield was 2.03%. **26 estimates were negative**. These estimates include quote timing and discount proxy effects and should not be interpreted as realized dividends.
+How much of a barrier price difference comes from volatility dynamics, observation dates or numerical error? **v0.1.2** examines implied carry before pricing. Of 75,093 SPX date-expiry groups that passed within-expiry parity, 1,628 need review. Among expiries 7–14 days away, 17.82% produced negative annualised yields, compared with zero of 15,383 beyond 180 days.
 
-| Input or check | Measured result | Handling |
+![Negative implied yield frequencies by maturity and VIX](evidence/full/negative.svg)
+
+| Classification | Groups | Intended use |
 |---|---:|---|
-| SPX sessions, 2000–2025 | 6,539 | 6,443 usable one-session log returns |
-| Yahoo and Cboe close differences | 60 | FRED agreed with each provider six times. Quarantine 48 remaining dates |
-| Treasury gaps, 2013–2023 | 20 of 2,768 | All sessions had a complete prior curve within seven days |
-| OptionsDX pilot | 40 dates, 237,409 rows | 92,511 eligible pairs, 29,238 held out |
-| Expiry groups | 171 beyond curve, 2 weak | Median group mean absolute error of 0.313 index points across scored groups |
+| Accepted | 63,892 | Unflagged candidates on 2,718 dates |
+| Warning | 9,573 | Retain for sensitivity analysis |
+| Review | 1,628 | Inspect before use |
+| Rejected | 12,063 | Outside support or failed original screen |
+
+The [full audit](evidence/full/summary.json) covers 132 months, 14,750,241 raw records and 1,843,328 withheld strike pairs. The [quality report](evidence/full/diagnostics.json) uses those five original v0.1.1 exports. The raw spread extension was rerun on [January and February 2019](evidence/pilot-quality.json). The public repository contains aggregate evidence only.
+
+[Annual results](evidence/full/year.csv) · [Maturities](evidence/full/maturity.csv) · [VIX buckets](evidence/full/vix.csv) · [Diagnostic rules and limitations](docs/validation.md)
 
 [Recorded pilot and input hashes](evidence/pilot.json) · [Source URLs](config/sources.json) · [Monthly fingerprints](config/optionsdx.csv)
 
@@ -30,8 +35,12 @@ Obtain [OptionsDX SPX End of Day](https://www.optionsdx.com/product/spx-option-c
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
 python -B -m research.audit --options "$archive" --pilot
+python -B -m research.diagnose scratch/pilot
 python -B -m research.audit --options "$archive"
+python -B -m research.diagnose scratch/full
 ```
+
+With existing v0.1.1 outputs, run only the final diagnose command after updating dependencies. It preserves the inputs and writes scratch/quality-full/classified.csv, diagnostic tables, diagnostics.json and negative.svg. Use quality for downstream selection. The original status column describes within-expiry checks only.
 
 The pilot requires only spx_eod_201901.txt and spx_eod_201902.txt. Full mode requires every month from January 2013 through December 2023 (14,750,241 rows in the reference manifest). A missing file, changed hash or unexpected dimensions stops the run. Only the file names, checksums and row counts from the prior audit are included. Keep raw inputs private.
 
@@ -42,7 +51,7 @@ Each run writes under scratch/public, scratch/pilot or scratch/full. Use summary
 * panel.csv aligns Yahoo Finance OHLC via Kaggle with Cboe SPX and VIX closes and FRED observations by date. Close gaps are Yahoo minus Cboe after rounding both to two decimals. The optional FRED SP500 column supports further review. The original fields remain unchanged. Daily highs and lows do not reconstruct crossing times.
 * DGS1MO, DGS3MO, DGS6MO and DGS1 are annual Treasury yields in percent. The derived curve uses the convention below. Missing dates are never filled using future observations.
 * chains.csv adds each session's vendor spot, vendor minus Cboe close, raw rows, qualifying pairs and off-clock rows. A blank option record means no session data. Zero pairs means observations failed the screen.
-* A pair requires a 16:00 New York timestamp, unique date-expiry-strike key, finite positive bids and asks on both sides, uncrossed markets, at least seven calendar days to expiry and strike within 10% of spot. Locked positive markets pass. Off-clock observations including early closes stay out. Eligibility does not establish liquidity or put-call parity.
+* A pair requires a 16:00 New York timestamp, unique date-expiry-strike key, finite positive bids and asks on both sides, uncrossed markets, at least seven calendar days to expiry and strike within 10% of spot. Locked positive markets pass. The diagnostic stage separately flags scheduled early closes even when vendor timestamps read 16:00. Eligibility does not establish liquidity or put-call parity.
 
 The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The planned Johnson SU analysis uses historical returns. The C++20 pricing engine, Heston calibration and model comparison are subsequent milestones. No exotic prices are reported here.
 
@@ -51,7 +60,7 @@ The files leave SPX versus SPXW identity and AM versus PM settlement unresolved.
 1. **Prices.** The study_close column requires two matching closes to cents inside the rounded daily range. The decision column records the agreeing sources or reason for exclusion. Feeds may share upstream data. Agreement is a screening rule. No return crosses a missing close. Keep the complete calendar when computing rolling statistics. The largest raw disagreement was 31.09 points on 22 December 2000.
 2. **Discounts.** Each 2013–2023 session uses the most recent strictly prior complete FRED observation within seven calendar days. The rate_date field records that date. Treat annual Treasury percentage yields as nominal semiannual zero-rate proxies, giving D(t) = (1 + y/200)^(-2t) at 1, 3, 6 and 12 months. Interpolate log discounts from D(0) = 1 on ACT/365 fixed. No extrapolation. This approximation omits par bootstrapping, OIS basis and vintage revisions.
 3. **Forwards.** Within each date and expiry, reserve every third strike in ascending order starting at strike number three. Estimate F as the median of K + (Cmid − Pmid)/D on remaining strikes. Predict D(F − K) on held-out strikes. Measure absolute midpoint errors in index points and coverage within [Cbid − Pask, Cask − Pbid]. A minimum of eight pairs and 50% held-out coverage are research choices. Wide spreads can make this screen permissive. The holdout is used for screening and cannot independently establish pricing accuracy.
-4. **Carry.** In carry.csv each date-expiry joins the daily market panel. For status accepted, implied_q = −ln(DF/S)/t uses the contemporaneous OptionsDX spot and calendar days to expiry. Units are continuous annual decimals. Filter on status before using forwards. Retain all rejected rows for diagnostics. Expiries with no screened quotes have no row. The pilot range was −5.08% to 8.47%. Short maturities magnify small spot and timing differences. No clipping or automatic substitution is applied.
+4. **Carry.** In carry.csv each date-expiry joins the daily market panel. For status accepted, implied_q = −ln(DF/S)/t uses the contemporaneous OptionsDX spot and calendar days to expiry. Units are continuous annual decimals. Check quality before using forwards. Retain all rejected rows for diagnostics. Expiries with no screened quotes have no row. The pilot range was −5.08% to 8.47%. Short maturities magnify small spot and timing differences. No clipping or automatic substitution is applied.
 
 The pilot verifies two monthly hashes. The full command requires 130 additional local files. It writes scratch/full/summary.json only after successful processing. A public-only run produces the daily panel without option estimates.
 

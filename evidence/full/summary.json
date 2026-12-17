@@ -1,0 +1,49 @@
+{
+  "mode": "full",
+  "close_decisions": {
+    "agree": 6479,
+    "unresolved": 48,
+    "yahoo_fred": 6,
+    "cboe_fred": 6
+  },
+  "usable_returns": 6443,
+  "missing_curves": 0,
+  "sessions": 6539,
+  "close_disagreements": 60,
+  "max_abs_gap": 31.09,
+  "calibration_sessions": 2768,
+  "rate_gaps": 20,
+  "inputs": {
+    "ohlc.zip": "5631c575286a5fd45340a09f49f3a5c6289d7760344069646aba326e64bf90ba",
+    "spx.csv": "98f203c47d83cca180f77d21400cabd42d8a6512e38f9da279c19cd60feb59b0",
+    "vix.csv": "402538483cd50855371517550f0af31fdc036a1ee2659d251b4fbe5bc20ece35",
+    "rates.csv": "87e1e7144188a80a4fa9b21594e8d3b8619f0873d0ecaa42ca8e404c1d6eb098",
+    "fred.csv": "c9fc13fd8755e0284a2fb1f86e7bf47f266d84947b360f6354e0311fd4e80fb3"
+  },
+  "expiry_status": {
+    "accepted": 75093,
+    "beyond_curve": 11884,
+    "weak_parity": 111,
+    "thin": 68
+  },
+  "accepted_sessions": 2744,
+  "median_accepted_q": 0.014827077765991386,
+  "negative_q": 3061,
+  "q_range": [
+    -0.303395364811222,
+    0.3873885683204669
+  ],
+  "median_accepted_mae": 0.33582941778307496,
+  "scored_median_mae": 0.33634393489865855,
+  "scored_median_band_fraction": 1.0,
+  "held_out_pairs": 1843328,
+  "files": 132,
+  "rows": 14750241,
+  "off_calendar_sessions": 10,
+  "off_calendar_rows": 77872,
+  "sessions_with_chains": 2744,
+  "missing_sessions": 24,
+  "eligible_pairs": 5848478,
+  "off_clock_sessions": 0,
+  "manifest": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90"
+}

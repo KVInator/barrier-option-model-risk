@@ -1,0 +1,32 @@
+{
+  "mode": "pilot",
+  "accepted_dates": 40,
+  "quality": {
+    "accepted": 1072,
+    "rejected": 173,
+    "warning": 100,
+    "review": 2
+  },
+  "early_sessions": 0,
+  "early_groups": 0,
+  "curve_flags": 0,
+  "jump_flags": 2,
+  "extremes": 0,
+  "negative_vendor": 26,
+  "negative_cboe": 20,
+  "sign_flips": 10,
+  "spread_count": 29238,
+  "audit": {
+    "rows": 237409,
+    "eligible_pairs": 92511,
+    "held_out_pairs": 29238,
+    "expiry_status": {
+      "accepted": 1174,
+      "beyond_curve": 171,
+      "weak_parity": 2
+    },
+    "off_calendar_sessions": 0,
+    "sessions": 6539,
+    "manifest": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "mode": "full",
+  "accepted_dates": 2718,
+  "quality": {
+    "accepted": 63892,
+    "rejected": 12063,
+    "warning": 9573,
+    "review": 1628
+  },
+  "early_sessions": 21,
+  "early_groups": 565,
+  "curve_flags": 57,
+  "jump_flags": 1062,
+  "extremes": 75,
+  "negative_vendor": 3061,
+  "negative_cboe": 3086,
+  "sign_flips": 955,
+  "spread_count": null,
+  "audit": {
+    "rows": 14750241,
+    "eligible_pairs": 5848478,
+    "held_out_pairs": 1843328,
+    "expiry_status": {
+      "accepted": 75093,
+      "beyond_curve": 11884,
+      "weak_parity": 111,
+      "thin": 68
+    },
+    "off_calendar_sessions": 10,
+    "sessions": 6539,
+    "manifest": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90"
+  }
+}
