@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 spx_eod_*.txt
 *.zip
+build/
+cmake-build-*/
