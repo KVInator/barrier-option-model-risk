@@ -1,5 +1,13 @@
 {
   "mode": "pilot",
+  "close_decisions": {
+    "agree": 6479,
+    "unresolved": 48,
+    "yahoo_fred": 6,
+    "cboe_fred": 6
+  },
+  "usable_returns": 6443,
+  "missing_curves": 0,
   "sessions": 6539,
   "close_disagreements": 60,
   "max_abs_gap": 31.09,
@@ -12,6 +20,22 @@
     "rates.csv": "87e1e7144188a80a4fa9b21594e8d3b8619f0873d0ecaa42ca8e404c1d6eb098",
     "fred.csv": "c9fc13fd8755e0284a2fb1f86e7bf47f266d84947b360f6354e0311fd4e80fb3"
   },
+  "expiry_status": {
+    "accepted": 1174,
+    "beyond_curve": 171,
+    "weak_parity": 2
+  },
+  "accepted_sessions": 40,
+  "median_accepted_q": 0.020299141591656363,
+  "negative_q": 26,
+  "q_range": [
+    -0.05082403281949877,
+    0.08474340987729646
+  ],
+  "median_accepted_mae": 0.313013447656439,
+  "scored_median_mae": 0.313290034691071,
+  "scored_median_band_fraction": 1.0,
+  "held_out_pairs": 29238,
   "files": 2,
   "rows": 237409,
   "sessions_with_chains": 40,
