@@ -37,6 +37,8 @@ def estimate(pairs: pd.DataFrame, panel: pd.DataFrame) -> pd.DataFrame:
     forward = groups.train.transform("median")
     predicted = p.discount * (forward - p.strike)
     p["error"] = (predicted - p.mid).abs().where(test)
+    half_width = (p.upper - p.lower) / 2
+    p["scaled"] = p.error / half_width.where(half_width > 0)
     p["inside"] = predicted.between(p.lower - 1e-9, p.upper + 1e-9).where(
         test & predicted.notna()
     )
@@ -48,6 +50,8 @@ def estimate(pairs: pd.DataFrame, panel: pd.DataFrame) -> pd.DataFrame:
         held_out=("error", "count"),
         forward=("train", "median"),
         mae=("error", "mean"),
+        spread_count=("scaled", "count"),
+        median_half_spreads=("scaled", "median"),
         band_fraction=("inside", "mean"),
     )
     result["status"] = np.select(

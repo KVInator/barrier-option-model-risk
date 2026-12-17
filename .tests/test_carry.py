@@ -58,3 +58,10 @@ class CarryChecks(unittest.TestCase):
         days = np.array([7, 31, 90, 180, 300, 365])
         nodes = np.tile(np.exp(-0.04 * np.array([1 / 12, 0.25, 0.5, 1])), (6, 1))
         np.testing.assert_allclose(discount(days, nodes), np.exp(-0.04 * days / 365))
+
+    def test_spread_units(self):
+        self.pairs.loc[2, ["lower", "upper"]] = 0.0
+        self.pairs.loc[5, ["lower", "upper"]] += 0.1
+        row = estimate(self.pairs, self.panel).iloc[0]
+        self.assertEqual(row.spread_count, 2)
+        self.assertAlmostEqual(row.median_half_spreads, 1.0)
