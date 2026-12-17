@@ -1,0 +1,13 @@
+{
+  "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "quantlib": "1.44.1",
+  "paths_per_run": 524288,
+  "simulations": 10,
+  "continuous_sweep": 200,
+  "max_analytical_error": 3.197442310920451e-14,
+  "max_refinement": 1.0391687510491465e-12,
+  "discrete_barriers": 80,
+  "reported_intervals": 80,
+  "intervals_covering": 77,
+  "max_pathwise_parity_error": 0.0
+}

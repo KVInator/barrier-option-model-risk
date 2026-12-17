@@ -1,6 +1,29 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.3** measures how often a terminal return misses a barrier crossing. In 5,114 overlapping 63-session SPX windows, 967 touched a barrier 10% below the starting close. Only 336 finished at or below it. The other 631 accounted for **65.25% of observed hits**.
+**v0.4** prices all eight European single-barrier call and put variants in C++20. For the 16 March 2020 scenario, the down-and-out call was worth **4.2597** with continuous monitoring and **6.0121** at 21 observation dates. Monte Carlo returned **5.9927** (95% interval 5.9533 to 6.0321) for the latter contract.
+
+![Observation effects and Monte Carlo errors](evidence/pricing/monitoring.svg)
+
+These are model values on a normalised spot of 100. Five historical VIX and Treasury snapshots supply proxy inputs. Across 200 analytical checks the maximum absolute difference from QuantLib was 3.20 × 10⁻¹⁴. Of 80 discrete barrier estimates, 77 nominal 95% intervals contained the quadrature value.
+
+[Methods and validation](docs/pricing.md) · [Full pricing table](evidence/pricing/prices.csv) · [Analytical sweep](evidence/pricing/sweep.csv) · [Run record](evidence/pricing/run.json)
+
+### Run the C++ engine
+
+From the repository root with CMake 3.20+ and a C++20 compiler, run
+
+```sh
+cmake -S . -B scratch/build -DCMAKE_BUILD_TYPE=Release
+cmake --build scratch/build --parallel
+ctest --test-dir scratch/build --output-on-failure
+scratch/build/price 100 100 95 105 0.03 0.01 0.20 1 252 65536 42
+```
+
+The executable takes spot, strike, lower and upper levels, rate, dividend yield, volatility, years, steps, paths and seed. For the historical study install the Python requirements and use an audited panel. See [reproduction](#reproduce).
+
+## Historical first passage
+
+The v0.3 study measures how often a terminal return misses a barrier crossing. In 5,114 overlapping 63-session SPX windows, 967 touched a barrier 10% below the starting close. Only 336 finished at or below it. The other 631 accounted for **65.25% of observed hits**.
 
 ![First passage and recovery under five monitoring conventions](evidence/passage/passage.svg)
 
@@ -48,6 +71,7 @@ python -m pip install -r requirements.txt
 python -B -m unittest discover -s .tests
 python -B -m research.download
 python -B -m research.audit
+python -B -m research.benchmark scratch/public/panel.csv
 python -B -m research.passage scratch/public/panel.csv
 python -B -m research.study scratch/public/panel.csv
 ```
@@ -75,7 +99,7 @@ Each run writes under scratch/public, scratch/pilot or scratch/full. Use summary
 * chains.csv adds each session's vendor spot, vendor minus Cboe close, raw rows, qualifying pairs and off-clock rows. A blank option record means no session data. Zero pairs means observations failed the screen.
 * A pair requires a 16:00 New York timestamp, unique date-expiry-strike key, finite positive bids and asks on both sides, uncrossed markets, at least seven calendar days to expiry and strike within 10% of spot. Locked positive markets pass. The diagnostic stage separately flags scheduled early closes even when vendor timestamps read 16:00. Eligibility does not establish liquidity or put-call parity.
 
-The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The C++20 pricing engine, Heston calibration and model comparison are subsequent milestones. No exotic prices are reported here.
+The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The current Black–Scholes scenarios use explicit contract assumptions. Heston calibration and cross-model comparison remain future work.
 
 ## Estimation conventions
 
