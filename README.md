@@ -1,12 +1,32 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.4** prices all eight European single-barrier call and put variants in C++20. For the 16 March 2020 scenario, the down-and-out call was worth **4.2597** with continuous monitoring and **6.0121** at 21 observation dates. Monte Carlo returned **5.9927** (95% interval 5.9533 to 6.0321) for the latter contract.
+**v0.4.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+The C++20 engine prices all eight European single-barrier call and put variants. For the 16 March 2020 scenario, the down-and-out call was worth **4.2597** with continuous monitoring and **6.0121** at 21 observation dates. Monte Carlo returned **5.9927** (95% interval 5.9533 to 6.0321) for the latter contract.
 
 ![Observation effects and Monte Carlo errors](evidence/pricing/monitoring.svg)
 
 These are model values on a normalised spot of 100. Five historical VIX and Treasury snapshots supply proxy inputs. Across 200 analytical checks the maximum absolute difference from QuantLib was 3.20 × 10⁻¹⁴. Of 80 discrete barrier estimates, 77 nominal 95% intervals contained the quadrature value.
 
 [Methods and validation](docs/pricing.md) · [Full pricing table](evidence/pricing/prices.csv) · [Analytical sweep](evidence/pricing/sweep.csv) · [Run record](evidence/pricing/run.json)
+
+## Research notebook
+
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Section 20 separates the effect of monitoring from Monte Carlo error. GitHub displays the saved tables and figures.
+
+To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
+
+```sh
+python -m pip install ipykernel==7.4.0
+```
+
+| Section 2 mode | Inputs and behaviour |
+|---|---|
+| `published` (default) | Reads tracked aggregates offline and checks the option manifest and shared panel fingerprints. No build or private files required. |
+| `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. The historical comparison stays fixed. |
+| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage and benchmark, then reads fresh outputs. |
+
+Full mode replaces working results under `scratch/`. Preserve prior runs before starting. Keep private paths and custom outputs out of the published notebook.
 
 ### Run the C++ engine
 
