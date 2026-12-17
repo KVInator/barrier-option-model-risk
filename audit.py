@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from carry import estimate
 from chains import Archive
 from download import RAW
 from market import digest, reconcile
@@ -21,6 +22,9 @@ def run(options: Path | None, pilot: bool) -> dict:
     window = panel.loc["2013":"2023"]
     report = {
         "mode": mode,
+        "close_decisions": panel.decision.value_counts().to_dict(),
+        "usable_returns": int(panel.log_return.count()),
+        "missing_curves": int(window.rate_date.isna().sum()),
         "sessions": len(panel),
         "close_disagreements": int(panel.close_gap.ne(0).sum()),
         "max_abs_gap": round(float(panel.close_gap.abs().max()), 2),
@@ -34,16 +38,38 @@ def run(options: Path | None, pilot: bool) -> dict:
     if options is not None:
         archive = Archive(options)
         files = archive.select(pilot)
-        stats = pd.concat(
-            [archive.inspect(name) for name in files], verify_integrity=True
-        )
+        counts, estimates = [], []
+        for name in files:
+            daily, pairs = archive.inspect(name)
+            counts.append(daily)
+            estimates.append(estimate(pairs, window))
+        stats = pd.concat(counts, verify_integrity=True)
+        carry = pd.concat(estimates, ignore_index=True)
         if not stats.index.isin(window.index).all():
             raise ValueError("Unexpected option session")
         reference = window.loc["2019-01":"2019-02"] if pilot else window
         joined = reference.join(stats)
         joined["vendor_gap"] = joined.spot.round(2) - joined.SPX.round(2)
         joined.to_csv(out / "chains.csv", index_label="date")
+        carry.merge(
+            joined.reset_index(names="date"),
+            on="date",
+            validate="many_to_one",
+            suffixes=("", "_daily"),
+        ).drop(columns=["spot_daily"]).to_csv(out / "carry.csv", index=False)
+        accepted = carry.loc[carry.status.eq("accepted")]
+        if accepted.empty:
+            raise ValueError("No supported parity estimates")
         report.update(
+            expiry_status=carry.status.value_counts().to_dict(),
+            accepted_sessions=int(accepted.date.nunique()),
+            median_accepted_q=float(accepted.implied_q.median()),
+            negative_q=int(accepted.implied_q.lt(0).sum()),
+            q_range=[float(accepted.implied_q.min()), float(accepted.implied_q.max())],
+            median_accepted_mae=float(accepted.mae.median()),
+            scored_median_mae=float(carry.mae.median()),
+            scored_median_band_fraction=float(carry.band_fraction.median()),
+            held_out_pairs=int(carry.held_out.sum()),
             files=len(files),
             rows=int(stats.rows.sum()),
             sessions_with_chains=len(stats),

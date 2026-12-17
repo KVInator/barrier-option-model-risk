@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from chains import Archive, daily
+from chains import Archive, screen
 from market import read_series, validate_prices
 
 
@@ -48,6 +48,6 @@ class Checks(unittest.TestCase):
             }
         )
         df.loc[4, "QUOTE_UNIXTIME"] -= 60
-        result = daily(df).iloc[0]
+        result = screen(df)[0].iloc[0]
         self.assertEqual(result.pairs, 1)
         self.assertEqual(result.off_clock, 1)

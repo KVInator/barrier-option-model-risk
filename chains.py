@@ -34,7 +34,7 @@ class Archive:
             )
         return names
 
-    def inspect(self, name: str) -> pd.DataFrame:
+    def inspect(self, name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
         path = self.root / name
         expected = self.expected.loc[name]
         if digest(path) != expected.frozen_sha256:
@@ -43,10 +43,10 @@ class Archive:
         df.columns = df.columns.str.strip("[] ")
         if len(df) != expected.rows or df.shape[1] != 33:
             raise ValueError(f"Unexpected dimensions in {name}")
-        return daily(df)
+        return screen(df)
 
 
-def daily(df: pd.DataFrame) -> pd.DataFrame:
+def screen(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     date = pd.to_datetime(df.QUOTE_DATE)
     expiry = pd.to_datetime(df.EXPIRE_DATE)
     spot = df.UNDERLYING_LAST
@@ -69,6 +69,16 @@ def daily(df: pd.DataFrame) -> pd.DataFrame:
     valid &= (quotes.C_ASK >= quotes.C_BID) & (quotes.P_ASK >= quotes.P_BID)
     valid &= ~df.duplicated(["QUOTE_DATE", "EXPIRE_DATE", "STRIKE"], keep=False)
     valid &= (df.STRIKE / spot - 1).abs().le(0.10) & (expiry - date).dt.days.ge(7)
+    pairs = pd.DataFrame(
+        {
+            "date": date,
+            "expiry": expiry,
+            "spot": spot,
+            "strike": df.STRIKE,
+            "lower": quotes.C_BID - quotes.P_ASK,
+            "upper": quotes.C_ASK - quotes.P_BID,
+        }
+    ).loc[valid]
     return (
         pd.DataFrame({"spot": spot, "pairs": valid, "off_clock": ~regular})
         .groupby(date)
@@ -78,4 +88,4 @@ def daily(df: pd.DataFrame) -> pd.DataFrame:
             pairs=("pairs", "sum"),
             off_clock=("off_clock", "sum"),
         )
-    )
+    ), pairs
