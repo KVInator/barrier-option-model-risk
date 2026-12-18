@@ -1,6 +1,6 @@
 # Market calibration | v0.7
 
-Can Heston reproduce SPX midpoints at strikes excluded from both forward estimation and calibration? The [published fit table](../evidence/calibration/fits.csv) retains three starts per objective for four sessions, including the nonselected solutions. These 2019 dates cover VIX closes of 14.91 to 23.22. Only one exceeds 20. The five-date study in the reproduction section extends the range. Its results are pending.
+Can Heston reproduce SPX midpoints at strikes excluded from both forward estimation and calibration? The [published fit table](../evidence/calibration/fits.csv) retains three starts per objective for four sessions, including the nonselected solutions. These 2019 dates cover VIX closes of 14.91 to 23.22. Only one exceeds 20. The five-date study in the reproduction section extends the range. The [Mac results and diagnostics](validation_calibration.md) cover this extension.
 
 ## Quote and curve controls
 
