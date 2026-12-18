@@ -1,0 +1,48 @@
+#pragma once
+#include "pricing.hpp"
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <random>
+#include <stdexcept>
+
+namespace barrier {
+class Normal {
+  std::mt19937_64 engine;
+  double spare{};
+  bool ready = false;
+
+public:
+  double uniform() {
+    return (static_cast<double>(engine() >> 12) + 0.5) * 0x1p-52;
+  }
+
+  explicit Normal(std::uint64_t seed) : engine(seed) {}
+  double next() {
+    if (ready) {
+      ready = false;
+      return spare;
+    }
+    double radius = std::sqrt(-2 * std::log(uniform()));
+    double angle = 2 * std::numbers::pi * uniform();
+    spare = radius * std::sin(angle);
+    ready = true;
+    return radius * std::cos(angle);
+  }
+};
+struct Moments {
+  std::uint64_t count = 0, positive = 0;
+  double mean = 0, m2 = 0;
+  void add(double x) {
+    if (!std::isfinite(x))
+      throw std::overflow_error("Nonfinite payoff");
+    positive += x > 0;
+    const double d = x - mean;
+    mean += d / ++count;
+    m2 += d * (x - mean);
+  }
+  Estimate summary() const {
+    return {mean, std::sqrt(m2 / (count - 1) / count), positive};
+  }
+};
+} // namespace barrier
