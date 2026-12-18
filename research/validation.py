@@ -18,6 +18,7 @@ from research.calibrate import (
     independent,
     predict,
     select,
+    verify_prices,
 )
 from research.chains import Archive
 from research.market import digest
@@ -159,7 +160,14 @@ def validate(data, fit, engine, tables):
         np.maximum(train.width.to_numpy(), 0.5) if fit.objective == "spread" else 1.0
     )
     other, count = restricted(predict(train, engine), train.mid.to_numpy(), scale)
-    check = independent(test, other)
+    # Retain the original low-order gap, then verify the selected fit on all strikes.
+    reference = independent(data, other, adaptive=True)
+    check = reference[data.test.to_numpy()]
+    gap, refinement = verify_prices(
+        predict(data, Fourier(768))(other),
+        predict(data, Fourier(1024))(other),
+        reference,
+    )
     tables["feller"].append(
         {
             **key,
@@ -167,7 +175,10 @@ def validate(data, fit, engine, tables):
             "converged": count,
             "base_mae": fit.test_mae,
             "restricted_mae": np.mean(abs(check - test.mid)),
-            "max_reprice": max(abs(check - predict(test, engine)(other))),
+            "old_holdout_gap": max(abs(check - predict(test, engine)(other))),
+            "max_reprice": gap,
+            "refinement": refinement,
+            "rho_boundary": abs(other[4] - BOUNDS[0][4]) < 1e-6,
         }
     )
 

@@ -106,7 +106,7 @@ def predict(frame, engine):
     return evaluate
 
 
-def independent(frame, p):
+def independent(frame, p, *, adaptive=False):
     v0, kappa, theta, xi, rho = map(float, p)
     today = ql.Settings.instance().evaluationDate
     zero = ql.YieldTermStructureHandle(ql.FlatForward(today, 0.0, ql.Actual365Fixed()))
@@ -116,7 +116,8 @@ def independent(frame, p):
         process = ql.HestonProcess(
             zero, zero, ql.QuoteHandle(ql.SimpleQuote(f)), v0, kappa, theta, xi, rho
         )
-        engine = ql.AnalyticHestonEngine(ql.HestonModel(process), 192)
+        settings = (1e-10, 10000) if adaptive else (192,)
+        engine = ql.AnalyticHestonEngine(ql.HestonModel(process), *settings)
         for row in g.itertuples():
             option = ql.VanillaOption(
                 ql.PlainVanillaPayoff(
@@ -127,6 +128,15 @@ def independent(frame, p):
             option.setPricingEngine(engine)
             values.append(row.discount * option.NPV())
     return np.array(values)
+
+
+def verify_prices(values, refined, reference):
+    """Reject either discrepancy above one thousandth of an index point."""
+    gap = np.max(np.abs(reference - values))
+    change = np.max(np.abs(refined - values))
+    if not np.isfinite([gap, change]).all() or max(gap, change) > 1e-3:
+        raise ValueError(f"Repricing gap {gap}, refinement {change}")
+    return gap, change
 
 
 def calibrate(data, engine):
@@ -157,10 +167,7 @@ def calibrate(data, engine):
         p = best.x
         values = full(p)
         check = independent(data, p)
-        refinement = np.max(np.abs(predict(data, Fourier(288))(p) - values))
-        gap = np.max(np.abs(check - values))
-        if not np.isfinite([gap, refinement]).all() or max(gap, refinement) > 1e-3:
-            raise ValueError(f"Repricing disagreement {gap}")
+        gap, refinement = verify_prices(values, predict(data, Fourier(288))(p), check)
         scores = {}
         for label, mask in [("train", ~data.test), ("test", data.test)]:
             err = check[mask] - data.mid[mask]
