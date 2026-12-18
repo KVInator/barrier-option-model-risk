@@ -26,6 +26,7 @@ class Evidence:
     heston: Path
     calibration: Path
     validation: Path
+    risk: Path
 
     def verify(self):
         summary = record(self.audit, "summary")
@@ -43,11 +44,21 @@ class Evidence:
             self.heston,
             self.calibration,
             self.validation,
+            self.risk,
         ):
             if record(folder)["panel_sha256"] != panel:
                 raise ValueError(f"Different market panel in {folder}")
-        if record(self.validation)["fits_sha256"] != digest(self.calibration / "fits.csv"):
+        if record(self.validation)["fits_sha256"] != digest(
+            self.calibration / "fits.csv"
+        ):
             raise ValueError("Different calibration in validation")
+        source = (
+            self.calibration / "fits.csv"
+            if self.audit == PANEL.parent
+            else self.validation / "snapshots.csv"
+        )
+        if record(self.risk)["fits_sha256"] != digest(source):
+            raise ValueError("Different calibration in barrier study")
         if self.audit == PANEL.parent and digest(PANEL) != panel:
             raise ValueError("Market panel changed during reproduction")
         return panel
@@ -75,6 +86,7 @@ def prepare(mode, archive=None):
             base / "heston",
             base / "calibration",
             base / "validation",
+            base / "barriers",
         )
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")
@@ -90,6 +102,7 @@ def prepare(mode, archive=None):
         ("heston", PANEL),
         ("calibrate", PANEL, "--options", Path(archive).expanduser()),
         ("validation", PANEL, "--options", Path(archive).expanduser()),
+        ("model_risk", PANEL, "--fits", Path("scratch/calibration-snapshots/fits.csv")),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
@@ -108,6 +121,7 @@ def prepare(mode, archive=None):
         Path("scratch/heston"),
         Path("scratch/calibration-snapshots"),
         Path("scratch/validation-snapshots"),
+        Path("scratch/barriers"),
     )
 
 
