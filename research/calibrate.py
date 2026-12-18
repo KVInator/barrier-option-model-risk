@@ -1,0 +1,250 @@
+"""Market Heston calibration on archived SPX bid and ask pairs."""
+
+import argparse
+import ctypes
+import json
+from pathlib import Path
+
+import exchange_calendars as xc
+import numpy as np
+import pandas as pd
+import QuantLib as ql
+from scipy.optimize import least_squares
+from scipy.special import roots_legendre
+
+from research.benchmark import DATES
+from research.carry import estimate
+from research.chains import Archive
+from research.market import digest
+from research.quality import annotate
+
+PILOT = ["2019-01-02", "2019-01-16", "2019-02-01", "2019-02-15"]
+NAMES = ["v0", "kappa", "theta", "xi", "rho"]
+BOUNDS = ([0.001, 0.1, 0.001, 0.03, -0.98], [1.5, 15, 1.5, 4, 0.2])
+STARTS = [
+    [0.04, 2, 0.04, 0.4, -0.7],
+    [0.12, 0.6, 0.08, 1.2, -0.4],
+    [0.025, 6, 0.05, 0.8, -0.85],
+]
+
+
+class Fourier:
+    def __init__(self, order=192):
+        self.fn = np.ctypeslib.load_library("libfourier", "scratch/build").otm
+        array = np.ctypeslib.ndpointer(np.float64, ndim=1, flags="C_CONTIGUOUS")
+        self.fn.argtypes = [
+            array,
+            ctypes.c_double,
+            ctypes.c_int,
+            array,
+            ctypes.c_int,
+            array,
+            array,
+            array,
+        ]
+        self.fn.restype = ctypes.c_int
+        x, w = roots_legendre(order)
+        self.u = 8 * (1 + x) / (1 - x)
+        self.w = w * 16 / (1 - x) ** 2
+
+    def price(self, p, t, k):
+        k = np.ascontiguousarray(k, dtype=float)
+        p = np.ascontiguousarray(p, dtype=float)
+        result = np.empty_like(k)
+        if p.shape != (5,) or self.fn(
+            p, t, len(k), k, len(self.u), self.u, self.w, result
+        ):
+            raise ValueError("Invalid Fourier input or output")
+        return result
+
+
+def select(pairs, panel, early):
+    pairs = pairs.sort_values(["date", "expiry", "strike"]).copy()
+    # Split before the separate parity fit and its internal validation.
+    pairs["test"] = pairs.groupby(["date", "expiry"]).cumcount() % 5 == 4
+    carry = estimate(pairs.loc[~pairs.test], panel).merge(
+        panel[["SPX"]], left_on="date", right_index=True
+    )
+    good = annotate(carry, early).query("quality == 'accepted'")
+    frames = []
+    for _, row in good.query("21 <= days <= 300").iterrows():
+        q = pairs.loc[(pairs.expiry == row.expiry) & (pairs.date == row.date)].copy()
+        q["k"] = np.log(q.strike / row.forward)
+        for field in ("bid", "ask"):
+            q[field] = np.where(q.k >= 0, q["call_" + field], q["put_" + field])
+        q["mid"] = (q.ask + q.bid) / 2
+        q["width"] = q.ask - q.bid
+        q = q[(q.k.abs() <= 0.085) & (q.width <= 0.35 * q.mid) & (q.mid >= 0.5)]
+        if (~q.test).sum() < 10:
+            continue
+        frames.append(
+            q.assign(days=row.days, forward=row.forward, discount=row.discount)
+        )
+    if not frames:
+        raise ValueError("No eligible expiry")
+    data = pd.concat(frames)
+    days = data.days.unique()
+    chosen = np.unique(
+        [days[abs(days - target).argmin()] for target in (30, 60, 90, 180, 270)]
+    )
+    if len(chosen) < 3:
+        raise ValueError("Need three distinct maturities")
+    return data[data.days.isin(chosen)].reset_index(drop=True)
+
+
+def predict(frame, engine):
+    if not frame.days.is_monotonic_increasing:
+        raise ValueError("Sort by maturity before pricing")
+    groups = [
+        (days / 365, g.k.to_numpy(), g.discount.iloc[0] * g.forward.iloc[0])
+        for days, g in frame.groupby("days", sort=False)
+    ]
+
+    def evaluate(p):
+        return np.concatenate([scale * engine.price(p, t, k) for t, k, scale in groups])
+
+    return evaluate
+
+
+def independent(frame, p):
+    v0, kappa, theta, xi, rho = map(float, p)
+    today = ql.Settings.instance().evaluationDate
+    zero = ql.YieldTermStructureHandle(ql.FlatForward(today, 0.0, ql.Actual365Fixed()))
+    values = []
+    for days, g in frame.groupby("days", sort=False):
+        f = float(g.forward.iloc[0])
+        process = ql.HestonProcess(
+            zero, zero, ql.QuoteHandle(ql.SimpleQuote(f)), v0, kappa, theta, xi, rho
+        )
+        engine = ql.AnalyticHestonEngine(ql.HestonModel(process), 192)
+        for row in g.itertuples():
+            option = ql.VanillaOption(
+                ql.PlainVanillaPayoff(
+                    ql.Option.Call if row.k >= 0 else ql.Option.Put, float(row.strike)
+                ),
+                ql.EuropeanExercise(today + int(days)),
+            )
+            option.setPricingEngine(engine)
+            values.append(row.discount * option.NPV())
+    return np.array(values)
+
+
+def calibrate(data, engine):
+    if not data.test.any():
+        raise ValueError("No eligible holdout")
+    train = data.loc[~data.test]
+    model = predict(train, engine)
+    full = predict(data, engine)
+    for objective in ("spread", "points"):
+        scale = (
+            np.maximum(train.width.to_numpy(), 0.5) if objective == "spread" else 1.0
+        )
+        target = train.mid.to_numpy()
+
+        def residual(p, target=target, scale=scale):
+            return (model(p) - target) / scale
+
+        attempts = []
+        for start in STARTS:
+            attempts.append(
+                least_squares(
+                    residual, start, bounds=BOUNDS, x_scale="jac", max_nfev=250
+                )
+            )
+        if not any(r.success for r in attempts):
+            raise RuntimeError(f"No converged fit for {objective}")
+        best = min((r for r in attempts if r.success), key=lambda r: r.cost)
+        p = best.x
+        values = full(p)
+        check = independent(data, p)
+        refinement = np.max(np.abs(predict(data, Fourier(288))(p) - values))
+        gap = np.max(np.abs(check - values))
+        if not np.isfinite([gap, refinement]).all() or max(gap, refinement) > 1e-3:
+            raise ValueError(f"Repricing disagreement {gap}")
+        scores = {}
+        for label, mask in [("train", ~data.test), ("test", data.test)]:
+            err = check[mask] - data.mid[mask]
+            scores[label + "_n"] = len(err)
+            scores[label + "_mae"] = err.abs().mean()
+            scores[label + "_rmse"] = np.sqrt((err**2).mean())
+            scores[label + "_inside"] = (
+                (check[mask] >= data.bid[mask]) & (check[mask] <= data.ask[mask])
+            ).mean()
+        for i, r in enumerate(attempts):
+            yield {
+                "objective": objective,
+                "start": i,
+                "success": r.success,
+                "selected": r is best,
+                "cost": r.cost,
+                "boundary": bool(np.any(r.active_mask)),
+                "condition": np.linalg.cond(r.jac * np.asarray(r.x)),
+                **dict(zip(NAMES, r.x, strict=True)),
+                **(
+                    {"max_reprice": gap, "refinement": refinement, **scores}
+                    if r is best
+                    else {}
+                ),
+            }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("panel", type=Path)
+    parser.add_argument("--options", type=Path, required=True)
+    parser.add_argument("--pilot", action="store_true")
+    args = parser.parse_args()
+    mode = "pilot" if args.pilot else "snapshots"
+    out = Path("scratch") / ("calibration-" + mode)
+    out.mkdir(parents=True, exist_ok=True)
+    marker = out / "run.json"
+    marker.unlink(missing_ok=True)
+    panel = pd.read_csv(args.panel, index_col="date", parse_dates=["date"])
+    archive = Archive(args.options)
+    engine = Fourier()
+    early = xc.get_calendar("XNYS").early_closes
+    records = []
+    for date in PILOT if args.pilot else DATES:
+        name = "spx_eod_" + date[:7].replace("-", "") + ".txt"
+        _, pairs = archive.inspect(name)
+        data = select(pairs[pairs.date == date], panel, early)
+        print(date, len(data), flush=True)
+        for record in calibrate(data, engine):
+            records.append(
+                {
+                    "date": date,
+                    "vix": panel.loc[date, "VIX"],
+                    "expiries": data.days.nunique(),
+                    **record,
+                }
+            )
+    fits = pd.DataFrame(records)
+    fits.to_csv(out / "fits.csv", index=False)
+    report = {
+        "mode": mode,
+        "panel_sha256": digest(args.panel),
+        "manifest": digest(Path("config/optionsdx.csv")),
+        "attempts": len(fits),
+        "failed": int((~fits.success).sum()),
+        "max_reprice": float(fits.max_reprice.max()),
+    }
+    marker.write_text(json.dumps(report, indent=2) + "\n")
+    print(
+        fits.loc[
+            fits.selected,
+            [
+                "date",
+                "vix",
+                "objective",
+                "test_n",
+                "test_mae",
+                "test_inside",
+                "condition",
+            ],
+        ].to_string(index=False)
+    )
+    print(marker.read_text())
+
+
+if __name__ == "__main__":
+    main()

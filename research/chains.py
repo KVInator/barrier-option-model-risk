@@ -75,6 +75,10 @@ def screen(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             "expiry": expiry,
             "spot": spot,
             "strike": df.STRIKE,
+            "call_bid": quotes.C_BID,
+            "call_ask": quotes.C_ASK,
+            "put_bid": quotes.P_BID,
+            "put_ask": quotes.P_ASK,
             "lower": quotes.C_BID - quotes.P_ASK,
             "upper": quotes.C_ASK - quotes.P_BID,
         }
