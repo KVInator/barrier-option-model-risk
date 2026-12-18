@@ -4,7 +4,7 @@
 
 Across five SPX snapshots, spread weighting produced mean daily held-out MAE of 1.3236 points versus 1.3479 for raw price fitting. Both fits placed 41 of 45 withheld prices inside the spread on 16 March 2020, the date with the largest absolute errors. The Mac run covered 1,548 options including 308 held out.
 
-Enforcing the Feller condition increased held-out MAE for all ten snapshot fits and all eight pilot fits. Two December 2019 constrained fits breached the original numerical threshold. Higher-order checks passed on a controlled grid. [Original-strike verification](docs/validation_calibration.md#original-strike-check) remains pending. [Calibration validation](docs/validation_calibration.md) · [Mac results](evidence/validation/snapshots.csv) · [Constrained refits](evidence/validation/feller.csv)
+Enforcing the Feller condition increased held-out MAE for all ten snapshot fits and all eight pilot fits. Two December 2019 constrained fits breached the original numerical threshold. Higher-order checks passed on both the controlled grid and the [original strikes](docs/validation_calibration.md#original-strike-check). [Calibration validation](docs/validation_calibration.md) · [Mac results](evidence/validation/snapshots.csv) · [Constrained refits](evidence/validation/feller.csv)
 
 ## Calibration pilot
 

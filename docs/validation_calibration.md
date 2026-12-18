@@ -64,4 +64,4 @@ python -B -m research.recheck
 python -B -m research.recheck --options "$HOME/GitHub/local-vol-spx/scratch/data/raw"
 ```
 
-The second command uses only the verified December 2019 file and scratch/full/panel.csv. It checks 64 holdout strikes, reproduces the archived 192-node discrepancy within 0.000001 and tests the revised tolerance without refitting. Results go to scratch/recheck-market.csv. The original market replay remains pending. A failure warrants investigation before accepting those constrained fits.
+The second command uses only the verified December 2019 file and scratch/full/panel.csv. It checks 64 holdout strikes, reproduces the archived 192-node discrepancy within 0.000001 and tests the revised tolerance without refitting. Results go to scratch/recheck-market.csv. The [Mac replay](../evidence/validation/recheck-market.csv) on cf4bf70 passed all 128 comparisons. The retained console values are rounded to six decimal places. The largest refined gap was 0.000011 points.
