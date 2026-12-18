@@ -1,0 +1,9 @@
+{
+  "panel_sha256": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "paths": 131072,
+  "runs": 60,
+  "quantlib": "1.44.1",
+  "max_refinement": 4.028929923016733e-08,
+  "reported": 360,
+  "covered": 263
+}
