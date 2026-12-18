@@ -23,6 +23,7 @@ class Evidence:
     passage: Path
     pricing: Path
     convergence: Path
+    heston: Path
 
     def verify(self):
         summary = record(self.audit, "summary")
@@ -32,7 +33,13 @@ class Evidence:
         ):
             raise ValueError("Inconsistent option audit or archive manifest")
         panel = record(self.pricing)["panel"]
-        for folder in (self.returns, self.finite, self.passage, self.convergence):
+        for folder in (
+            self.returns,
+            self.finite,
+            self.passage,
+            self.convergence,
+            self.heston,
+        ):
             if record(folder)["panel_sha256"] != panel:
                 raise ValueError(f"Different market panel in {folder}")
         if self.audit == PANEL.parent and digest(PANEL) != panel:
@@ -59,6 +66,7 @@ def prepare(mode, archive=None):
             base / "passage",
             base / "pricing",
             base / "convergence",
+            base / "heston",
         )
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")
@@ -71,6 +79,7 @@ def prepare(mode, archive=None):
         ("passage", PANEL),
         ("benchmark", PANEL),
         ("convergence", PANEL),
+        ("heston", PANEL),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
@@ -86,6 +95,7 @@ def prepare(mode, archive=None):
         Path("scratch/passage"),
         Path("scratch/pricing"),
         Path("scratch/convergence"),
+        Path("scratch/heston"),
     )
 
 

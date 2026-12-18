@@ -50,6 +50,7 @@ class TestWorkbook(unittest.TestCase):
                 "passage",
                 "benchmark",
                 "convergence",
+                "heston",
             ],
         )
         self.assertIn("--finite-variance", calls[4])
