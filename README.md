@@ -1,8 +1,22 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.5** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.6** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
-The C++20 engine now prices continuously monitored barriers with Brownian bridge weights on the same paths used for discrete monitoring. Across 960 seeded runs, 7,292 of 7,680 nominal 95% bridge intervals contained the continuous reference (94.95%). Eight legs share each run, so these observations are dependent.
+The new C++ Heston engine compares full truncation Euler with martingale quadratic exponential (QE-M). Across 60 runs, each with 131,072 paths, the one-step Euler sampling intervals missed 57 of 60 vanilla references. At 64 steps they missed one.
+
+| Steps | Euler mean absolute error | QE-M mean absolute error | Euler intervals covering | QE-M intervals covering |
+|---:|---:|---:|---:|---:|
+| 1 | 0.16972 | 0.01480 | 3/60 | 50/60 |
+| 8 | 0.03249 | 0.01584 | 37/60 | 57/60 |
+| 64 | 0.01060 | 0.00900 | 59/60 | 57/60 |
+
+Each column compares simulated prices with QuantLib Fourier values for five historical snapshots and two assumed parameter sets. The six payoffs in each run share paths. These vanilla tests precede calibration and Heston barrier pricing.
+
+[Heston methods and CLI](docs/heston.md) · [All 360 comparisons](evidence/heston/vanilla.csv) · [Run record](evidence/heston/run.json)
+
+## Black–Scholes monitoring
+
+The C++20 engine prices continuously monitored barriers with Brownian bridge weights on the same paths used for discrete monitoring. Across 960 seeded runs, 7,292 of 7,680 nominal 95% bridge intervals contained the continuous reference (94.95%). Eight legs share each run, so these observations are dependent.
 
 | Paths per seed | Bridge RMSE, 5 steps | Bridge RMSE, 21 steps |
 |---:|---:|---:|
@@ -24,7 +38,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. GitHub displays the saved tables and figures.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
@@ -36,7 +50,7 @@ python -m pip install ipykernel==7.4.0
 |---|---|
 | `published` (default) | Reads tracked aggregates offline and checks the option manifest and shared panel fingerprints. No build or private files required. |
 | `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. The historical comparison stays fixed. |
-| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark and convergence, then reads fresh outputs. |
+| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation, then reads fresh outputs. |
 
 Full mode replaces working results under `scratch/`. Preserve prior runs before starting. Keep private paths and custom outputs out of the published notebook.
 
@@ -105,6 +119,7 @@ python -B -m research.download
 python -B -m research.audit
 python -B -m research.benchmark scratch/public/panel.csv
 python -B -m research.convergence scratch/public/panel.csv
+python -B -m research.heston scratch/public/panel.csv
 python -B -m research.passage scratch/public/panel.csv
 python -B -m research.study scratch/public/panel.csv
 ```
