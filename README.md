@@ -1,10 +1,10 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.7.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.7.2** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 Across five SPX snapshots, spread weighting produced mean daily held-out MAE of 1.3236 points versus 1.3479 for raw price fitting. Both fits placed 41 of 45 withheld prices inside the spread on 16 March 2020, the date with the largest absolute errors. The Mac run covered 1,548 options including 308 held out.
 
-In the separate four-date pilot, enforcing the Feller condition increased held-out MAE for every date and objective. [Calibration validation](docs/validation_calibration.md) · [Mac results](evidence/validation/snapshots.csv) · [Constrained refits](evidence/validation/feller.csv)
+Enforcing the Feller condition increased held-out MAE for all ten snapshot fits and all eight pilot fits. Two December 2019 constrained fits breached the original numerical threshold. Higher-order checks passed on a controlled grid. [Original-strike verification](docs/validation_calibration.md#original-strike-check) remains pending. [Calibration validation](docs/validation_calibration.md) · [Mac results](evidence/validation/snapshots.csv) · [Constrained refits](evidence/validation/feller.csv)
 
 ## Calibration pilot
 
@@ -15,7 +15,7 @@ The market calibration pilot uses 1,387 SPX options across four January and Febr
 | Price points | 1.0715 | 1.0694 | 27.38% |
 | Spread weighted | 1.1948 | 1.1988 | 27.05% |
 
-Each session receives equal weight. Errors are in SPX points. The five-date extension uses a separate sample. Its quote-level diagnostic rerun requires the original five monthly files.
+Each session receives equal weight. Errors are in SPX points. The separate [five-date diagnostics](evidence/validation/mac) preserve the submitted Mac run.
 
 [Calibration and reproduction](docs/calibration.md) · [All 24 fits](evidence/calibration/fits.csv) · [Run record](evidence/calibration/run.json)
 
@@ -57,7 +57,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–36 cover market regimes, residuals, sensitivity and numerical refinement. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. GitHub displays the saved tables and figures.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
