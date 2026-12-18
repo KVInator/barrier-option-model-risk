@@ -1,5 +1,5 @@
 #include "arguments.hpp"
-#include "heston.hpp"
+#include "monitored.hpp"
 #include <iomanip>
 #include <iostream>
 using namespace barrier;
@@ -15,12 +15,45 @@ int main(int argc, char **argv) try {
            read(argv[8]), read(argv[9]), read(argv[10])};
   Grid grid{read<unsigned>(argv[11]), read<std::uint64_t>(argv[12]),
             read<std::uint64_t>(argv[13])};
+  const auto scheme =
+      name == "fte" ? Scheme::FullTruncation : Scheme::MartingaleQE;
+  if (std::string_view(argv[14]) == "--barriers") {
+    if (argc < 17)
+      throw std::invalid_argument(
+          "Supply strike and barrier distances in percent");
+    std::vector<Barrier> levels;
+    for (int i = 16; i < argc; ++i) {
+      const double d = read(argv[i]) / 100;
+      if (!(d > 0 && d < 1))
+        throw std::invalid_argument("Invalid barrier distance");
+      levels.push_back({Side::Down, h.spot * (1 - d)});
+      levels.push_back({Side::Up, h.spot * (1 + d)});
+    }
+    auto study = monitored(h, scheme, grid, read(argv[15]), levels, {1, 7, 21});
+    std::cout << std::setprecision(17)
+              << "obs,right,side,level,leg,mc,se,positive,hits,vanilla,vanilla_"
+                 "se,loss,loss_se,loss_positive,parity,negative,zero\n";
+    for (auto &r : study.rows) {
+      auto print = [&](const char *leg, Estimate e) {
+        std::cout << r.observations << ','
+                  << (r.right == Right::Call ? "call" : "put") << ','
+                  << (r.barrier.side == Side::Down ? "down" : "up") << ','
+                  << r.barrier.level << ',' << leg << ',' << e.mean << ','
+                  << e.se << ',' << e.positive << ',' << r.hits << ','
+                  << r.vanilla.mean << ',' << r.vanilla.se << ',' << r.lost.mean
+                  << ',' << r.lost.se << ',' << r.lost.positive << ','
+                  << r.parity << ',' << study.negative_fraction << ','
+                  << study.zero_fraction << '\n';
+      };
+      print("in", r.in);
+      print("out", r.out);
+    }
+    return 0;
+  }
   std::vector<double> strikes;
   for (int i = 14; i < argc; ++i)
     strikes.push_back(read(argv[i]));
-  auto result =
-      simulate(h, name == "fte" ? Scheme::FullTruncation : Scheme::MartingaleQE,
-               grid, strikes);
+  auto result = simulate(h, scheme, grid, strikes);
   std::cout << std::setprecision(17)
             << "strike,right,mc,se,positive,discounted_spot,spot_se,terminal_v,"
                "v_se,negative,zero,feller\n";
