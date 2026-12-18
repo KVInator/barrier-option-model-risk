@@ -24,6 +24,7 @@ class Evidence:
     pricing: Path
     convergence: Path
     heston: Path
+    calibration: Path
 
     def verify(self):
         summary = record(self.audit, "summary")
@@ -39,6 +40,7 @@ class Evidence:
             self.passage,
             self.convergence,
             self.heston,
+            self.calibration,
         ):
             if record(folder)["panel_sha256"] != panel:
                 raise ValueError(f"Different market panel in {folder}")
@@ -67,6 +69,7 @@ def prepare(mode, archive=None):
             base / "pricing",
             base / "convergence",
             base / "heston",
+            base / "calibration",
         )
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")
@@ -80,6 +83,7 @@ def prepare(mode, archive=None):
         ("benchmark", PANEL),
         ("convergence", PANEL),
         ("heston", PANEL),
+        ("calibrate", PANEL, "--options", Path(archive).expanduser()),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
@@ -96,6 +100,7 @@ def prepare(mode, archive=None):
         Path("scratch/pricing"),
         Path("scratch/convergence"),
         Path("scratch/heston"),
+        Path("scratch/calibration-snapshots"),
     )
 
 
