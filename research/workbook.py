@@ -25,6 +25,7 @@ class Evidence:
     convergence: Path
     heston: Path
     calibration: Path
+    validation: Path
 
     def verify(self):
         summary = record(self.audit, "summary")
@@ -41,9 +42,12 @@ class Evidence:
             self.convergence,
             self.heston,
             self.calibration,
+            self.validation,
         ):
             if record(folder)["panel_sha256"] != panel:
                 raise ValueError(f"Different market panel in {folder}")
+        if record(self.validation)["fits_sha256"] != digest(self.calibration / "fits.csv"):
+            raise ValueError("Different calibration in validation")
         if self.audit == PANEL.parent and digest(PANEL) != panel:
             raise ValueError("Market panel changed during reproduction")
         return panel
@@ -70,6 +74,7 @@ def prepare(mode, archive=None):
             base / "convergence",
             base / "heston",
             base / "calibration",
+            base / "validation",
         )
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")
@@ -84,6 +89,7 @@ def prepare(mode, archive=None):
         ("convergence", PANEL),
         ("heston", PANEL),
         ("calibrate", PANEL, "--options", Path(archive).expanduser()),
+        ("validation", PANEL, "--options", Path(archive).expanduser()),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
@@ -101,6 +107,7 @@ def prepare(mode, archive=None):
         Path("scratch/convergence"),
         Path("scratch/heston"),
         Path("scratch/calibration-snapshots"),
+        Path("scratch/validation-snapshots"),
     )
 
 
