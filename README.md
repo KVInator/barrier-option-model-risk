@@ -1,6 +1,18 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.7.2** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.8** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+## How much risk remains after matching the vanilla?
+
+On 31 December 2019 a 30-day up-and-out call with strike 100, barrier 105 and 21 observations was worth **1.2330 under Heston** (95% sampling interval 1.22595 to 1.24006) and **0.7367 under Black–Scholes**. Both models matched the same vanilla price. Of the 0.4963 difference, 0.3638 was already present with expiry-only monitoring. Earlier observations added 0.1325.
+
+![Terminal and earlier monitoring effects for five SPX calibrations](evidence/barriers/gap.svg)
+
+This was the largest of 40 differences at 5% barrier distance and 21 observations. Across five dates and eight legs, the mean absolute model gap was **0.12693** per 100 spot. Switching calibration objective moved prices by 0.02008 on average. Switching simulation scheme at 336 steps moved them by 0.00838. These standardised contracts use calibrated SPX parameters. No observed exotic prices enter the comparison.
+
+[Methods and independent checks](docs/model_risk.md) · [360 prices](evidence/barriers/prices.csv) · [320 sensitivity comparisons](evidence/barriers/contrasts.csv) · [Seeds and parameters](evidence/barriers/runs.csv)
+
+## Calibration across market regimes
 
 Across five SPX snapshots, spread weighting produced mean daily held-out MAE of 1.3236 points versus 1.3479 for raw price fitting. Both fits placed 41 of 45 withheld prices inside the spread on 16 March 2020, the date with the largest absolute errors. The Mac run covered 1,548 options including 308 held out.
 
@@ -57,7 +69,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. GitHub displays the saved tables and figures.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
@@ -68,8 +80,8 @@ python -m pip install ipykernel==7.4.0
 | Section 2 mode | Inputs and behaviour |
 |---|---|
 | `published` (default) | Reads tracked aggregates offline and checks the option manifest and shared panel fingerprints. No build or private files required. |
-| `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. The historical comparison stays fixed. |
-| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation followed by five-date calibration and diagnostics, then reads fresh outputs. |
+| `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. Section 41 also prices a selected Heston snapshot and distance. The historical comparison stays fixed. |
+| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation followed by five-date calibration, diagnostics and barrier comparison, then reads fresh outputs. |
 
 Full mode replaces working results under `scratch/`. Preserve prior runs before starting. Keep private paths and custom outputs out of the published notebook.
 
@@ -139,6 +151,8 @@ python -B -m research.audit
 python -B -m research.benchmark scratch/public/panel.csv
 python -B -m research.convergence scratch/public/panel.csv
 python -B -m research.heston scratch/public/panel.csv
+python -B -m research.model_risk scratch/public/panel.csv
+python -B -m research.barrier_plot
 python -B -m research.passage scratch/public/panel.csv
 python -B -m research.study scratch/public/panel.csv
 ```
@@ -166,7 +180,7 @@ Each run writes under scratch/public, scratch/pilot or scratch/full. Use summary
 * chains.csv adds each session's vendor spot, vendor minus Cboe close, raw rows, qualifying pairs and off-clock rows. A blank option record means no session data. Zero pairs means observations failed the screen.
 * A pair requires a 16:00 New York timestamp, unique date-expiry-strike key, finite positive bids and asks on both sides, uncrossed markets, at least seven calendar days to expiry and strike within 10% of spot. Locked positive markets pass. The diagnostic stage separately flags scheduled early closes even when vendor timestamps read 16:00. Eligibility does not establish liquidity or put-call parity.
 
-The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The current Black–Scholes scenarios use explicit contract assumptions. The calibration pilot uses the stated settlement approximations. Cross-model barrier pricing remains future work.
+The files leave SPX versus SPXW identity and AM versus PM settlement unresolved. Review timing, carry and quote quality before calibration. The current Black–Scholes scenarios use explicit contract assumptions. The calibration pilot uses the stated settlement approximations. The cross-model experiment standardises carry and observation dates.
 
 ## Estimation conventions
 

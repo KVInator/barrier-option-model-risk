@@ -49,3 +49,26 @@ class BarrierChecks(unittest.TestCase):
                     delta=6 * row.se + 1e-9,
                 )
         self.assertTrue(np.all(paths.parity == 0))
+
+    def test_published_monitoring_losses(self):
+        prices = pd.read_csv("evidence/barriers/prices.csv")
+        keys = ["date", "distance", "right", "side", "leg"]
+        values = prices.pivot(index=keys, columns="obs", values="mc")
+        self.assertEqual(values.shape, (120, 3))
+        for leg, sign in (("out", 1), ("in", -1)):
+            levels = sign * values.xs(leg, level="leg")
+            self.assertTrue((levels[1] >= levels[7] - 1e-12).all())
+            self.assertTrue((levels[7] >= levels[21] - 1e-12).all())
+            losses = prices.pivot(index=keys, columns="obs", values="loss")
+            expected = levels.sub(levels[21], axis=0)
+            np.testing.assert_allclose(losses.xs(leg, level="leg"), expected, atol=1e-12)
+
+    def test_published_experiment_design(self):
+        runs = pd.read_csv("evidence/barriers/runs.csv")
+        self.assertEqual(len(runs), 45)
+        self.assertTrue(runs.seed.is_unique)
+        self.assertTrue(runs.parity.eq(0).all())
+        contrasts = pd.read_csv("evidence/barriers/contrasts.csv")
+        self.assertTrue(contrasts.seed.isin(runs.seed).all())
+        self.assertEqual(contrasts.seed.nunique(), 40)
+        self.assertTrue(contrasts.groupby("seed").size().eq(8).all())
