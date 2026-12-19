@@ -1,0 +1,12 @@
+{
+  "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "source": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90",
+  "pilot": false,
+  "requested": 3,
+  "priced": 3,
+  "rows": 144,
+  "paths": 16384,
+  "adjusted": 7,
+  "largest_adjustment": 5.638156608256395e-11,
+  "archive": "18078b132f5672374a0a2c6dc109bbc13b8075a8c69b342aa7628bf4775718a6"
+}
