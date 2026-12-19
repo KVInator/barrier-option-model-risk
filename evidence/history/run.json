@@ -1,0 +1,25 @@
+{
+  "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "source": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90",
+  "implementation": {
+    "history.py": "6f31fcedf25173622c815619959e4cb535fa2f62457867a93b2f645d45f6b8d6",
+    "calibrate.py": "9bb8c39ccb93823444374b6b54e6e337a37b92c4d41db7f3bc9ead6483e1cb2b",
+    "carry.py": "d2318a232e7f0e690c40fe5c5d7d67962d73f66721e657065c740498570addbe",
+    "quality.py": "c3a29ad25c4dd12bd3820f55e33d4a0257ceaf66cbc1b117d2eba56aae312916",
+    "chains.py": "a767dbe3fd1713cc25befb03eb1a910ad32c5486e36f3ac025a2200ecac89c13",
+    "market.py": "d374054add48de4e33e8e7d1d7546a5e8bf7c0d71dcfeefe163183bd92263c55",
+    "libfourier.so": "f2ca10e66e315ee28ebec498f0e7542728f2c0a6abbc408cc6719a7b0a300a01"
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "exchange_calendars": "4.13.4",
+    "QuantLib": "1.44.1"
+  },
+  "sessions": 40,
+  "accepted": 40,
+  "attempts": 80,
+  "failed_fits": 0,
+  "overlap": 2
+}
