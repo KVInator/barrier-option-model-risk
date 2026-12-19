@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.2** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## Which barrier price differences survive numerical validation?
 
@@ -12,7 +12,11 @@ For the December 2019 up-and-out call, 32 independent streams gave a Heston mean
 
 [Validation report](docs/model_validation.md) · [Contract decisions](evidence/robustness/budget.csv) · [Mesh checks](evidence/robustness/mesh.csv) · [Greeks](evidence/robustness/greeks.csv) · [Reproduce the study](docs/model_validation.md#reproduction)
 
-A second experiment reconstructs listed vanilla inputs and attaches hypothetical barriers. It covers 24 sessions in January and February 2019, with 2,688 prices. The [wider Mac study](evidence/reconciliation/extended.csv) priced 27 of 29 dates. Both excluded dates were in the lowest VIX band. The mean absolute central gap was 0.17987 per 100 spot over the 27 accepted dates. The [replay](docs/model_validation.md#unified-comparison) recovered both missing dates. Combining the original 27 with the two recoveries gives 0.18022 per 100 spot across 29 selected dates. This is a composite reference pending single-pass reproduction.
+A second experiment reconstructs listed vanilla inputs and attaches hypothetical barriers. It covers 24 sessions in January and February 2019, with 2,688 prices. The [wider Mac study](evidence/reconciliation/extended.csv) priced 27 of 29 dates. Both excluded dates were in the lowest VIX band. The mean absolute central gap was 0.17987 per 100 spot over the 27 accepted dates. The [replay](docs/model_validation.md#unified-comparison) recovered both missing dates. Combining the original 27 with the two recoveries gives 0.18022 per 100 spot across 29 selected dates. A [single Mac run](evidence/unified/run.json) reproduced all 174 daily summary fields exactly.
+
+## Historical calibration
+
+Both Heston objectives cleared the numerical checks on all 40 sessions in January and February 2019. Every fit fell below the Feller threshold. Median held-out MAE was 0.8860 points under point weighting and 0.9351 under spread weighting. [Run the historical engine](docs/history.md) or [inspect the pilot fits](evidence/history/objectives.csv).
 
 ## Original single-run comparison
 

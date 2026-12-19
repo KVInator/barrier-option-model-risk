@@ -148,3 +148,5 @@ python -B -m research.contracts scratch/full/panel.csv --options "$HOME/GitHub/l
 ```
 
 The second command writes scratch/contracts-unified and bundles six summary files in scratch/contracts-unified.zip. Individual prices stay local. Inspect changes.csv for signed differences (fresh minus combined) and objectives.csv for failed auxiliary fits. Completion requires 29 daily records and eight distinct central legs per date. A completed run may still have differences requiring review.
+
+The [completed Mac run](../evidence/unified/run.json) priced 3,312 rows. All 60 fit checks passed. The [differences](../evidence/unified/changes.csv) are zero for all six fields on all 29 dates. This verifies the daily summaries only.
