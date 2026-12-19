@@ -1,0 +1,15 @@
+{
+  "archive": "279dc36272e366dab20f8f760472a8348947e55416929ce9e1ec90396ca10e84",
+  "pilot": "00694589e100bce5aefb775d106fda032b363a124b27b7156ab114f04059beac",
+  "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "sessions": 2768,
+  "accepted": 2714,
+  "matched": 2709,
+  "overlap": 60,
+  "lower_mae": 1702,
+  "lower_rmse": 2613,
+  "higher_spread_containment": 1382,
+  "max_rho_change": 0.3748473876229126,
+  "near": 55,
+  "failed": 6
+}
