@@ -1,8 +1,20 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.8** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.4** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
-## How much risk remains after matching the vanilla?
+## Which barrier price differences survive numerical validation?
+
+Across five SPX calibrations and eight single-barrier variants, **24 of 40** Heston versus Black–Scholes differences passed the numerical checks. Sixteen of those 24 still moved materially relative to sampling uncertainty under another calibration. Mean absolute disagreement was **0.12528 per 100 spot** at 21 observations and 5% barrier distance.
+
+![Signed model differences with unresolved contracts marked](evidence/robustness/gaps.svg)
+
+For the December 2019 up-and-out call, 32 independent streams gave a Heston mean of 1.23161 (95% sampling half-width 0.00138). A separate C++ finite-difference solver gave 1.22894, with a maximum refinement change of 0.00359. The matched flat-volatility price was 0.73670. PDE checks cover two dates. The remaining dates rely on simulation controls.
+
+[Validation report](docs/model_validation.md) · [Contract decisions](evidence/robustness/budget.csv) · [Mesh checks](evidence/robustness/mesh.csv) · [Greeks](evidence/robustness/greeks.csv) · [Reproduce the study](docs/model_validation.md#reproduction)
+
+A second experiment reconstructs listed vanilla inputs and attaches hypothetical barriers. It covers 24 sessions in January and February 2019, with 2,688 prices. The [wider 29-date design](evidence/contracts/design.csv) requires additional archive months. Its dates are published separately from the [observed pilot results](evidence/contracts/daily.csv).
+
+## Original single-run comparison
 
 On 31 December 2019 a 30-day up-and-out call with strike 100, barrier 105 and 21 observations was worth **1.2330 under Heston** (95% sampling interval 1.22595 to 1.24006) and **0.7367 under Black–Scholes**. Both models matched the same vanilla price. Of the 0.4963 difference, 0.3638 was already present with expiry-only monitoring. Earlier observations added 0.1325.
 
@@ -69,7 +81,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. Sections 46–65 examine replication, PDE controls, market inputs, Greeks and the final numerical decisions. GitHub displays the saved tables and figures.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
@@ -81,7 +93,7 @@ python -m pip install ipykernel==7.4.0
 |---|---|
 | `published` (default) | Reads tracked aggregates offline and checks the option manifest and shared panel fingerprints. No build or private files required. |
 | `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. Section 41 also prices a selected Heston snapshot and distance. The historical comparison stays fixed. |
-| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation followed by five-date calibration, diagnostics and barrier comparison, then reads fresh outputs. |
+| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation followed by five-date calibration, diagnostics and barrier comparison, then repeats the fixed validation study and both listed-contract samples. |
 
 Full mode replaces working results under `scratch/`. Preserve prior runs before starting. Keep private paths and custom outputs out of the published notebook.
 
@@ -97,6 +109,14 @@ scratch/build/price 100 100 95 105 0.03 0.01 0.20 1 252 65536 42
 ```
 
 The executable takes spot, strike, lower and upper levels, rate, dividend yield, volatility, years, steps, paths and seed. The mc and se columns refer to the discrete grid. The bridge and bridge_se columns estimate continuous monitoring. The continuous column is analytical. Hits count observed grid touches. For the historical study install the Python requirements and use an audited panel. See [reproduction](#reproduce).
+
+### Reproduce numerical validation without private quotes
+
+After the build and Python setup, run the following at the repository root. The simulation has four nested path budgets across 32 seeds and can take several minutes. The [notebook](notebooks/barrier_option_model_risk.ipynb) displays the retained results immediately.
+
+```sh
+python -B -m research.robustness
+```
 
 ## Historical first passage
 
