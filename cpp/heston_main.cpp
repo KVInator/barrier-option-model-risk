@@ -17,7 +17,16 @@ int main(int argc, char **argv) try {
             read<std::uint64_t>(argv[13])};
   const auto scheme =
       name == "fte" ? Scheme::FullTruncation : Scheme::MartingaleQE;
-  if (std::string_view(argv[14]) == "--barriers") {
+  const std::string_view flag(argv[14]);
+  if (flag == "--barriers" || flag == "--dense" || flag == "--five" ||
+      flag.starts_with("--obs=")) {
+    std::vector<unsigned> schedules{1, 7, 21};
+    if (flag == "--dense")
+      schedules = {1, 7, 21, 84, 336};
+    if (flag == "--five")
+      schedules = {5};
+    if (flag.starts_with("--obs="))
+      schedules = {read<unsigned>(flag.substr(6))};
     if (argc < 17)
       throw std::invalid_argument(
           "Supply strike and barrier distances in percent");
@@ -29,7 +38,7 @@ int main(int argc, char **argv) try {
       levels.push_back({Side::Down, h.spot * (1 - d)});
       levels.push_back({Side::Up, h.spot * (1 + d)});
     }
-    auto study = monitored(h, scheme, grid, read(argv[15]), levels, {1, 7, 21});
+    auto study = monitored(h, scheme, grid, read(argv[15]), levels, schedules);
     std::cout << std::setprecision(17)
               << "obs,right,side,level,leg,mc,se,positive,hits,vanilla,vanilla_"
                  "se,loss,loss_se,loss_positive,parity,negative,zero\n";
