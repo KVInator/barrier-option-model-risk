@@ -204,6 +204,9 @@ def checked_fits(data, engine, date, log):
             entry["reason"] = str(exc)
             continue
         entry.update(status="accepted", test_mae=selected["test_mae"])
+        entry.update(
+            {k: v for k, v in selected.items() if k.startswith(("train_", "test_"))}
+        )
         if objective == "points" and floor == -0.98:
             primary = selected
     if primary is None:
@@ -249,6 +252,14 @@ def calibrate(
             audit.update(
                 dict(zip(NAMES, p, strict=True)),
                 cost=best.cost,
+                converged=sum(bool(r.success) for r in attempts),
+                evaluations=sum(r.nfev for r in attempts),
+                active="|".join(
+                    name
+                    for name, flag in zip(NAMES, best.active_mask, strict=True)
+                    if flag
+                ),
+                feller_ratio=2 * p[1] * p[2] / p[3] ** 2,
                 start=next(i for i, r in enumerate(attempts) if r is best),
                 boundary=bool(np.any(best.active_mask)),
                 condition=np.linalg.cond(best.jac * p),
