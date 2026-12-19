@@ -22,6 +22,7 @@ class HestonStep {
 
 public:
   HestonStep(Heston, Scheme, unsigned steps);
+  void advance_euler(State &, double z, double orthogonal) const;
   void advance(State &, Normal &) const;
 };
 struct VanillaPair {

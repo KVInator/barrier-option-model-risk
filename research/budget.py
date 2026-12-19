@@ -115,6 +115,14 @@ def diagnostics(data, base):
     fine = grid.reset_index().query("steps>=336")
     base["grid_sparse"] = fine.groupby(KEY).min_positive.min() < 30
     base["grid_sensitive"] = fine.groupby(KEY).flag.any()
+    paired = pd.read_csv(ROOT / "coupled.csv").query("fine>=672")
+    if len(paired) != 32 or paired.duplicated(KEY + ["fine"]).any():
+        raise ValueError("Incomplete paired comparison")
+    paired["warning"] = paired.change.abs() > 1.96 * paired.se
+    base["paired_warning"] = (
+        paired.groupby(KEY).warning.any().reindex(base.index, fill_value=False)
+    )
+    base["grid_sensitive"] |= base.paired_warning
     base["max_grid_shift"] = fine.difference.abs().groupby([fine[k] for k in KEY]).max()
     base["same_sign"] = (
         fine.assign(ok=lambda x: (x.gap + x.difference) * x.gap > 0)

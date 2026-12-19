@@ -27,11 +27,19 @@ HestonStep::HestonStep(Heston h, Scheme s, unsigned steps)
 }
 void HestonStep::euler(State &state, Normal &rng) const {
   const double z = rng.next(), orthogonal = rng.next();
+  advance_euler(state, z, orthogonal);
+}
+void HestonStep::advance_euler(State &state, double z,
+                               double orthogonal) const {
+  if (scheme != Scheme::FullTruncation || model.xi == 0)
+    throw std::invalid_argument("Require stochastic Euler dynamics");
   const double v = std::max(state.variance, 0.), scale = std::sqrt(v * dt);
   state.log_return +=
       carry - .5 * v * dt + scale * (model.rho * z + independent * orthogonal);
   // Retain the raw update. Only the coefficients use its positive part.
   state.variance += model.kappa * (model.theta - v) * dt + model.xi * scale * z;
+  if (!std::isfinite(state.variance) || !std::isfinite(state.log_return))
+    throw std::overflow_error("Invalid coupled state");
 }
 void HestonStep::quadratic_exponential(State &state, Normal &rng) const {
   const double v = state.variance;
