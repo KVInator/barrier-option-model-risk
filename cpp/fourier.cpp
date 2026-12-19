@@ -1,10 +1,41 @@
 // Lewis inversion for forward-normalized Heston calls and puts.
+#include <algorithm>
+#include <array>
+#include <vector>
 #include <cmath>
 #include <complex>
 #include <numbers>
 
 namespace {
 using C = std::complex<double>;
+// Strike phases stay fixed through every optimizer evaluation. Bound the
+// cache to eight small grids per worker and compare values, never addresses.
+struct Grid {
+  std::vector<double> nodes, strikes;
+  std::vector<C> phases;
+};
+
+const C *lookup(const double *u, int count, const double *k, int n) {
+  if (count != 192 || n > 512)
+    return nullptr;
+  thread_local std::array<Grid, 8> grids;
+  thread_local unsigned next = 0;
+  for (const auto &grid : grids)
+    if (std::equal(grid.strikes.begin(), grid.strikes.end(), k, k + n) &&
+        std::equal(grid.nodes.begin(), grid.nodes.end(), u, u + count))
+      return grid.phases.data();
+  auto &grid = grids[next++ % grids.size()];
+  grid.nodes.assign(u, u + count);
+  grid.strikes.assign(k, k + n);
+  grid.phases.resize(count * n);
+  for (int i = 0; i < count; ++i)
+    for (int j = 0; j < n; ++j) {
+      const double x = u[i] * k[j];
+      grid.phases[i * n + j] = C(std::cos(x), std::sin(x));
+    }
+  return grid.phases.data();
+}
+
 struct Parameters {
   double v0, kappa, theta, xi, rho;
   C shifted(double u, double t) const {
@@ -30,12 +61,22 @@ extern "C" int otm(const double *p, double t, int n, const double *strikes,
   if (!(model.v0 > 0 && model.theta > 0 && model.kappa > 0 && model.xi > 0 &&
         std::abs(model.rho) < 1 && t > 0 && n > 0 && count > 0))
     return 1;
-  for (int j = 0; j < n; ++j)
-    result[j] = 0;
+  const C *phases;
+  try {
+    phases = lookup(nodes, count, strikes, n);
+  } catch (...) {
+    return 3;
+  }
+  std::fill_n(result, n, 0.);
   for (int i = 0; i < count; ++i) {
     const double u = nodes[i];
     const C phi = model.shifted(u, t) * weights[i] / (u * u + .25);
     for (int j = 0; j < n; ++j) {
+      if (phases) {
+        const C z = phases[i * n + j];
+        result[j] += phi.real() * z.real() + phi.imag() * z.imag();
+        continue;
+      }
       const double phase = u * strikes[j];
       result[j] += phi.real() * std::cos(phase) + phi.imag() * std::sin(phase);
     }
