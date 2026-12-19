@@ -54,6 +54,7 @@ class TestWorkbook(unittest.TestCase):
                 "calibrate",
                 "validation",
                 "model_risk",
+                "robustness",
             ],
         )
         self.assertIn("--finite-variance", calls[4])

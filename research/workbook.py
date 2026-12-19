@@ -28,6 +28,22 @@ class Evidence:
     validation: Path
     risk: Path
 
+    @property
+    def robustness(self):
+        return (
+            Path("scratch/validation9")
+            if self.audit == PANEL.parent
+            else Path("evidence/robustness")
+        )
+
+    @property
+    def contracts(self):
+        return (
+            Path("scratch/contracts-pilot")
+            if self.audit == PANEL.parent
+            else Path("evidence/contracts")
+        )
+
     def verify(self):
         summary = record(self.audit, "summary")
         checks = record(self.quality, "diagnostics")["audit"]
@@ -61,6 +77,14 @@ class Evidence:
             raise ValueError("Different calibration in barrier study")
         if self.audit == PANEL.parent and digest(PANEL) != panel:
             raise ValueError("Market panel changed during reproduction")
+        for name, fingerprint in record(self.robustness)["inputs"].items():
+            if digest(Path("evidence/barriers") / name) != fingerprint:
+                raise ValueError("Different baseline in robustness study")
+        contracts = record(self.contracts)
+        if contracts["panel"] != panel or contracts["source"] != digest(
+            Path("config/optionsdx.csv")
+        ):
+            raise ValueError("Different market study inputs")
         return panel
 
 
@@ -103,6 +127,7 @@ def prepare(mode, archive=None):
         ("calibrate", PANEL, "--options", Path(archive).expanduser()),
         ("validation", PANEL, "--options", Path(archive).expanduser()),
         ("model_risk", PANEL, "--fits", Path("scratch/calibration-snapshots/fits.csv")),
+        ("robustness", PANEL, "--options", Path(archive).expanduser()),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
