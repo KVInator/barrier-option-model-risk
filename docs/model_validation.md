@@ -132,4 +132,19 @@ python -B -m research.reconciliation
 python -B -m research.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --replay
 ```
 
-Inspect objectives.csv for the per-objective status, selected parameters when available, correlation floor and integration history. Review sessions.csv and run.json before interpreting price summaries. Keep prices.csv and the raw archive private. These three dates still require a replay with the original monthly files.
+Inspect objectives.csv for the per-objective status, selected parameters when available, correlation floor and integration history. Review sessions.csv and run.json before interpreting price summaries. Keep prices.csv and the raw archive private. The archived replay used the original monthly files.
+
+### Unified comparison
+
+The [Mac replay](../evidence/reconciliation/replay.json) supplied 144 valuations. The [fit history](../evidence/reconciliation/objectives.csv) matches the original May 2017 spread and July 2018 point discrepancies. Both May objectives and the July point fit required order 384. All eight fits passed the unchanged 0.001 point checks. The December 2022 point estimate reached each floor tested. Held-out MAE moved from 1.54868 at −0.95 to 1.53725 at −0.995. The spread fit gave 1.51975 at an interior correlation of −0.88931. Retain −0.98 as the primary floor.
+
+The baseline uses 27 original dates plus two recoveries. December 2022 agrees within 1e-12 on all six daily fields and enters once. The mean absolute gap across the 29 daily means is 0.18022 per 100 spot. Twelve of 232 legs have fewer than 30 positive payoffs. This selected sample cannot establish historical prevalence.
+
+Run from the repository root after building. The first command needs the original replay ZIP only to regenerate the tracked replay tables under scratch/baseline. The second independently reconstructs the 29 sessions from the monthly archive.
+
+```sh
+python -B -m research.baseline scratch/v0941-replay.zip
+python -B -m research.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --unified
+```
+
+The second command writes scratch/contracts-unified and bundles six summary files in scratch/contracts-unified.zip. Individual prices stay local. Inspect changes.csv for signed differences (fresh minus combined) and objectives.csv for failed auxiliary fits. Completion requires 29 daily records and eight distinct central legs per date. A completed run may still have differences requiring review.
