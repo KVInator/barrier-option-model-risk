@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.4** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.4.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## Which barrier price differences survive numerical validation?
 
@@ -12,7 +12,7 @@ For the December 2019 up-and-out call, 32 independent streams gave a Heston mean
 
 [Validation report](docs/model_validation.md) · [Contract decisions](evidence/robustness/budget.csv) · [Mesh checks](evidence/robustness/mesh.csv) · [Greeks](evidence/robustness/greeks.csv) · [Reproduce the study](docs/model_validation.md#reproduction)
 
-A second experiment reconstructs listed vanilla inputs and attaches hypothetical barriers. It covers 24 sessions in January and February 2019, with 2,688 prices. The [wider 29-date design](evidence/contracts/design.csv) requires additional archive months. Its dates are published separately from the [observed pilot results](evidence/contracts/daily.csv).
+A second experiment reconstructs listed vanilla inputs and attaches hypothetical barriers. It covers 24 sessions in January and February 2019, with 2,688 prices. The [wider Mac study](evidence/reconciliation/extended.csv) priced 27 of 29 dates. Both excluded dates were in the lowest VIX band. The mean absolute central gap was 0.17987 per 100 spot over the 27 accepted dates. These are pre-patch results. [Independent objective checks and three-date replay](docs/model_validation.md#market-reconciliation).
 
 ## Original single-run comparison
 
@@ -81,7 +81,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. Sections 46–65 examine replication, PDE controls, market inputs, Greeks and the final numerical decisions. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. Sections 46–66 examine replication, PDE controls, market inputs, Greeks and the final numerical decisions. GitHub displays the saved tables and figures.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 

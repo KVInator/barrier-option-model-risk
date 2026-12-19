@@ -83,7 +83,7 @@ The [pilot](../evidence/contracts) comprises four original dates and 20 evenly s
 
 Use 16,384 paths and the smallest multiple of the observation count at least 168. Observation counts round days/7 and days × 252/365. All schedules include expiry. Compare quadrature orders 128 and 192 and refine through 256, 384 and 512 as needed. Sixteen of 2,688 estimates required refinement beyond 192. The largest change fell from 0.00001217 to 0.00000670 index points across the panel, within the unchanged 0.00001 tolerance. Of 330 rows with fewer than 30 positive payoffs, 68 were structurally zero. Retain them in descriptive summaries.
 
-The [daily central mean](../evidence/contracts/daily.csv) was 0.20378 per 100 spot across 24 dates and eight legs. Ten of those 192 estimates were sparse. The Spearman correlation of daily mean absolute gaps with VIX was −0.69. Entry VIX ranged from 13.51 to 25.45. The sample is short with overlapping expiries. No general stress relationship follows. The separate [29-date design](../evidence/contracts/design.csv) adds six time-stratified dates per VIX band to the five original cases. Exclude the originals before splitting each band chronologically into six blocks and taking the middle session. Retain calibration failures in sessions.csv. The wider design has no published price results yet.
+The [daily central mean](../evidence/contracts/daily.csv) was 0.20378 per 100 spot across 24 dates and eight legs. Ten of those 192 estimates were sparse. The Spearman correlation of daily mean absolute gaps with VIX was −0.69. Entry VIX ranged from 13.51 to 25.45. The sample is short with overlapping expiries. No general stress relationship follows. The separate [29-date design](../evidence/contracts/design.csv) adds six time-stratified dates per VIX band to the five original cases. Exclude the originals before splitting each band chronologically into six blocks and taking the middle session. Retain calibration failures in sessions.csv. The [original Mac outcomes](../evidence/reconciliation/extended.csv) include 27 accepted sessions and two exclusions. See the reconciliation below.
 
 Over 21 historical sessions a 5% downside terminal breach occurred in 10.08% of eligible windows. Johnson SU estimates 9.63%. Daily closes touched in 19.08% and daily ranges in 23.17%. Compare [historical passage](passage.md) with the risk-neutral hit frequencies in notebook section 63. The VIX split supplies context. Historical windows overlap and 21 trading sessions differ from 30 calendar days. Neither historical fit quality nor probability disagreement identifies a tradable pricing error.
 
@@ -99,3 +99,37 @@ python -B -m research.contracts scratch/full/panel.csv --options "$archive"
 ```
 
 The first command uses tracked data and writes scratch/validation9. Optionally append `--mac scratch/barrier-results.zip` to reproduce the archived v0.8 comparison. The other commands need two and 26 verified monthly files respectively. Outputs are under scratch/contracts-pilot and scratch/contracts. Keep local strike panels private. Run the notebook in published mode for a quick offline review. Full mode also rebuilds all earlier experiments from the 132-month archive. Preserve existing scratch results first.
+
+## Market reconciliation
+
+The v0.9.4 [Mac archive fingerprint and price audit](../evidence/reconciliation/archive.json) covers 2,688 pilot and 3,216 extended estimates. [Platform differences](../evidence/reconciliation/platform.csv) are maximum absolute differences for floating columns and mismatch counts otherwise. Unchanged columns are omitted. The 40 numerical decisions agree. The largest coupled change differed by 0.0001033, about 0.032 of its sampling standard error.
+
+| Entry VIX | Priced / selected | Mean absolute central gap per 100 spot |
+|---|---:|---:|
+| ≤15 | 6 / 8 | 0.21302 |
+| (15, 20] | 6 / 6 | 0.26896 |
+| (20, 30] | 6 / 6 | 0.17393 |
+| >30 | 9 / 9 | 0.10234 |
+
+Each date contributes the average absolute difference for eight legs near 30 days and ATM with 5% barriers and daily observation. Ten of 216 estimates had fewer than 30 positive payoffs. The 27-date mean was 0.17987. The descriptive VIX rank correlation was −0.719. Nonrandom sampling and missing low-volatility sessions limit interpretation. No claim of causality or historical generality follows.
+
+### Numerical exceptions
+
+On 24 May 2017 the original maximum repricing and order changes were 0.001780 and 0.001818 points. On 6 July 2018 they were 0.000965 and 0.001015. The old loop visited spread weighting first and could reject a date before fitting points. The archive lacks the failed vectors and objective labels. Neither cause nor recovery is established by the aggregate data.
+
+The contracts runner now validates both objectives independently. Only the point fit controls inclusion. Each selected vector stays fixed after optimisation at 192 nodes. Retain the old comparison and reprice against adaptive QuantLib at 288, 384, 576, 768 and 1,024 nodes as needed. Stop when both the discrepancy against QuantLib and the change since the preceding order are at most 0.001 SPX points. This certifies repricing at the selected vector, without reoptimising at the higher order. The older standalone calibration study keeps its original fixed-order policy for reproduction.
+
+All 48 [pilot fits](../evidence/reconciliation/pilot.csv) passed at 288. On 525 controlled strikes and maturities per objective from the December 2019 restricted fits, both [stress controls](../evidence/reconciliation/stress.csv) required 576 nodes. These cases test refinement independently of the original missing dates. On 19 December 2022 the primary fit reached the −0.98 correlation floor. The replay also fits floors of −0.95 and −0.995 and records conditioning, parameters and holdout error. Alternative bounds never replace the primary result.
+
+Six pilot and fourteen extended Black–Scholes estimates were slightly negative. The largest magnitude was 9.86 × 10⁻¹¹ points. Preserve bs_raw in private prices.csv. Map negative values within 512 times double precision epsilon times spot to zero, and require structurally impossible surviving payoffs to lie within that tolerance. Retain tiny positive nonstructural values. Reject material violations. The quadrature gate still uses raw prices.
+
+### Reproduction
+
+Run at the repository root after building. The first command reproduces the stress controls alone. Supply the original v09-results.zip as its optional argument to rebuild the Mac reconciliation. The second command reads only three verified months and writes scratch/contracts-replay, preserving the original date indices and simulation seeds. The complete 29-date command above remains available.
+
+```sh
+python -B -m research.reconciliation
+python -B -m research.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --replay
+```
+
+Inspect objectives.csv for the per-objective status, selected parameters when available, correlation floor and integration history. Review sessions.csv and run.json before interpreting price summaries. Keep prices.csv and the raw archive private. These three dates still require a replay with the original monthly files.
