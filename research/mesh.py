@@ -1,11 +1,13 @@
 """Test separate space, time and domain errors on 30-day knockout prices."""
 
-from concurrent.futures import ThreadPoolExecutor
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
+
 import pandas as pd
 import QuantLib as ql
-from research.replicas import ROOT, cases, NAMES, DATES
+
 from research.reference import Case, analytical, quadrature
+from research.replicas import DATES, NAMES, ROOT, cases
 
 # Log distance in cells, variance intervals, time steps, log half-width, variance cap
 MESHES = {

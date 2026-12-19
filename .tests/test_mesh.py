@@ -1,7 +1,8 @@
 import subprocess
 import unittest
 from pathlib import Path
-from research.mesh import solve, CONTROL, MESHES
+
+from research.mesh import CONTROL, MESHES, solve
 from research.reference import Case, analytical, quadrature
 
 
