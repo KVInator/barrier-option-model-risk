@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "runs.csv": "05d55f00d91449bb91f921e29e22ce5f8667f710a65f0f80bc7b67138d2a8cc3",
+    "prices.csv": "b3196ebe5d6cbd7ad33401b1c170de6e6feb9dc29eb4554f6f851b5e3e365bb6",
+    "contrasts.csv": "40b814af9af48eb03fcd3ab1084ea1161016aa9f8b325bad080cfcee68ca00ed",
+    "terminal.csv": "ca53aad55b8ea5563ffb1132fc6451e5a34ca84654765ef0dea965b5772622ed"
+  },
+  "seeds": 32,
+  "budgets": [
+    4096,
+    16384,
+    65536,
+    131072
+  ],
+  "grid_runs": 232,
+  "seed_rows": 15360
+}
