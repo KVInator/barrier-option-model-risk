@@ -1,0 +1,29 @@
+{
+  "archive": "bd0f295d40d6a0c6b2d4105439f5a6f4aa362627568b7a9a94b38f9a5b8bf63f",
+  "samples": [
+    {
+      "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+      "source": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90",
+      "pilot": true,
+      "requested": 24,
+      "priced": 24,
+      "rows": 2688,
+      "paths": 16384,
+      "negatives": 6,
+      "adjustments": 6,
+      "max_adjustment": 4.347633364432113e-12
+    },
+    {
+      "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+      "source": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90",
+      "pilot": false,
+      "requested": 29,
+      "priced": 27,
+      "rows": 3216,
+      "paths": 16384,
+      "negatives": 14,
+      "adjustments": 14,
+      "max_adjustment": 9.86091208687867e-11
+    }
+  ]
+}
