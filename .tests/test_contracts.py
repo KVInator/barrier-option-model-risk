@@ -45,3 +45,17 @@ class ListedContracts(unittest.TestCase):
         )
         self.assertEqual(d.structural_zero.sum(), 1)
         self.assertTrue(d.loc[d.structural_zero, "heston"].eq(0).all())
+
+    def test_frozen_strata(self):
+        design = pd.read_csv("evidence/contracts/design.csv")
+        self.assertTrue(design.date.is_unique)
+        self.assertEqual(design.original.sum(), 5)
+        self.assertEqual(
+            design.query("not original").groupby("stratum").size().tolist(), [6] * 4
+        )
+
+    def test_market_evidence(self):
+        cells = pd.read_csv("evidence/contracts/cells.csv")
+        self.assertTrue(cells.final.le(1e-5).all())
+        self.assertTrue((cells.zeros <= cells["sparse"]).all())
+        self.assertEqual(cells.rows.sum(), 2688)

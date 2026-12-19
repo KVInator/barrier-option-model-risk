@@ -172,15 +172,47 @@ def main():
     marker.unlink(missing_ok=True)
     panel = pd.read_csv(args.panel, index_col="date", parse_dates=["date"])
     sessions = sample(panel, args.pilot)
+    if not args.pilot:
+        expected = pd.read_csv("evidence/contracts/design.csv")
+        if sessions != expected.date.tolist():
+            raise ValueError("Panel changes the frozen selection of 29 dates")
     archive = Archive(args.options)
     if args.extract:
         pairs = pd.read_csv(
             args.extract, parse_dates=["date", "expiry"], float_precision="round_trip"
         )
-        if pairs.duplicated(["date", "expiry", "strike"]).any() or not set(
-            pairs.date.dt.strftime("%Y-%m-%d")
-        ).issubset(sessions):
-            raise ValueError("Unexpected screened extract")
+        if set(pairs.date.dt.strftime("%Y-%m-%d")) != set(sessions):
+            raise ValueError("Screened extract must cover the entire selected date set")
+        quotes = pairs[["call_bid", "call_ask", "put_bid", "put_ask", "spot", "strike"]]
+        if (
+            not np.isfinite(quotes).all().all()
+            or (quotes <= 0).any().any()
+            or (pairs.call_bid > pairs.call_ask).any()
+            or (pairs.put_bid > pairs.put_ask).any()
+            or (pairs.groupby("date").spot.nunique() != 1).any()
+            or (pairs.expiry - pairs.date).dt.days.lt(7).any()
+            or (pairs.strike / pairs.spot - 1).abs().gt(0.10).any()
+            or not np.allclose(
+                pairs.lower, pairs.call_bid - pairs.put_ask, atol=1e-10, rtol=0
+            )
+            or not np.allclose(
+                pairs.upper, pairs.call_ask - pairs.put_bid, atol=1e-10, rtol=0
+            )
+        ):
+            raise ValueError("Invalid prices or parity bands in screened extract")
+        if pairs.duplicated(["date", "expiry", "strike"]).any():
+            raise ValueError("Duplicate strikes in screened extract")
+    else:
+        required = {
+            "spx_eod_" + date[:7].replace("-", "") + ".txt" for date in sessions
+        }
+        missing = sorted(
+            file for file in required if not (args.options / file).is_file()
+        )
+        if missing:
+            raise FileNotFoundError(
+                f"Missing {len(missing)} selected months, starting with {missing[0]}"
+            )
     early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
     engine = Fourier()
     records = []
