@@ -180,6 +180,11 @@ def main():
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--pilot", action="store_true")
     scope.add_argument(
+        "--unified",
+        action="store_true",
+        help="Compare 29 dates with the frozen Mac results",
+    )
+    scope.add_argument(
         "--replay",
         action="store_true",
         help="Only the two exclusions and the correlation boundary",
@@ -188,6 +193,9 @@ def main():
     folder = Path("scratch") / ("contracts-pilot" if args.pilot else "contracts")
     if args.replay:
         folder = Path("scratch/contracts-replay")
+    if args.unified:
+        folder = Path("scratch/contracts-unified")
+        folder.with_suffix(".zip").unlink(missing_ok=True)
     folder.mkdir(parents=True, exist_ok=True)
     marker = folder / "run.json"
     marker.unlink(missing_ok=True)
@@ -307,7 +315,24 @@ def main():
         "adjusted": int(frame.roundoff_adjusted.sum()),
         "largest_adjustment": float((frame.bs_raw - frame.bs).abs().max()),
     }
+    if args.unified:
+        from research.baseline import compare
+
+        compare(frame, pd.read_csv(folder / "daily.csv"), meta, folder)
     marker.write_text(json.dumps(meta, indent=2) + "\n")
+    if args.unified:
+        from zipfile import ZIP_DEFLATED, ZipFile
+
+        with ZipFile(folder.with_suffix(".zip"), "w", ZIP_DEFLATED) as bundle:
+            for name in (
+                "objectives.csv",
+                "sessions.csv",
+                "daily.csv",
+                "cells.csv",
+                "changes.csv",
+                "run.json",
+            ):
+                bundle.write(folder / name, name)
     print(meta)
 
 
