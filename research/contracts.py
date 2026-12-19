@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from research.benchmark import DATES
-from research.calibrate import NAMES, PILOT, Fourier, calibrate, select
+from research.calibrate import NAMES, PILOT, Fourier, checked_fits, select
 from research.chains import Archive
 from research.market import digest
 from research.reference import Case, analytical, quadrature
@@ -32,6 +32,14 @@ def targets(data, detail):
             if distance[idx] <= 0.02 + 1e-14 and idx not in chosen:
                 chosen.add(idx)
                 yield block.loc[idx], target, pct
+
+
+def nonnegative(raw: float, spot: float, structural: bool) -> float:
+    """Allow only cancellation at a small multiple of spot precision."""
+    tol = 512 * np.finfo(float).eps * spot
+    if not np.isfinite(raw) or raw < -tol or (structural and abs(raw) > tol):
+        raise ValueError(f"Barrier bound violation {raw} (tolerance {tol})")
+    return 0.0 if structural or raw < 0 else raw
 
 
 def contract(row, params, obs, seed):
@@ -85,8 +93,15 @@ def contract(row, params, obs, seed):
         final = max(abs(fine[key] - coarse[key]) for key in fine)
         for a in chunk.itertuples():
             key = (a.right, a.side, a.leg)
-            bs = fine[key]
-            if not np.isfinite(bs) or abs(bs - coarse[key]) > 1e-5:
+            structural = a.leg == "out" and (
+                (a.right == "call" and a.side == "up" and row.strike >= a.level)
+                or (a.right == "put" and a.side == "down" and row.strike <= a.level)
+            )
+            raw_price = fine[key]
+            bs = nonnegative(raw_price, row.spot, structural)
+            if a.mc < 0 or (structural and a.mc != 0):
+                raise ValueError("Invalid simulated payoff")
+            if not np.isfinite(bs) or abs(raw_price - coarse[key]) > 1e-5:
                 raise ValueError("Unstable market quadrature")
             yield {
                 "initial_change": initial,
@@ -112,11 +127,9 @@ def contract(row, params, obs, seed):
                 "positive": a.positive,
                 "bs": bs,
                 "gap100": 100 * (a.mc - bs) / row.spot,
-                "structural_zero": a.leg == "out"
-                and (
-                    (a.right == "call" and a.side == "up" and row.strike >= a.level)
-                    or (a.right == "put" and a.side == "down" and row.strike <= a.level)
-                ),
+                "structural_zero": structural,
+                "bs_raw": raw_price,
+                "roundoff_adjusted": raw_price != bs,
             }
 
 
@@ -164,9 +177,17 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--options", type=Path)
     source.add_argument("--extract", type=Path)
-    parser.add_argument("--pilot", action="store_true")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--pilot", action="store_true")
+    scope.add_argument(
+        "--replay",
+        action="store_true",
+        help="Only the two exclusions and the correlation boundary",
+    )
     args = parser.parse_args()
     folder = Path("scratch") / ("contracts-pilot" if args.pilot else "contracts")
+    if args.replay:
+        folder = Path("scratch/contracts-replay")
     folder.mkdir(parents=True, exist_ok=True)
     marker = folder / "run.json"
     marker.unlink(missing_ok=True)
@@ -176,6 +197,9 @@ def main():
         expected = pd.read_csv("evidence/contracts/design.csv")
         if sessions != expected.date.tolist():
             raise ValueError("Panel changes the frozen selection of 29 dates")
+    indices = {date: i for i, date in enumerate(sessions)}
+    if args.replay:
+        sessions = ["2017-05-24", "2018-07-06", "2022-12-19"]
     archive = Archive(args.options)
     if args.extract:
         pairs = pd.read_csv(
@@ -215,10 +239,12 @@ def main():
             )
     early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
     engine = Fourier()
+    diagnostics = []
     records = []
     status = []
     month = None
-    for i, date in enumerate(sessions):
+    for date in sessions:
+        i = indices[date]
         print(date, flush=True)
         if args.options and date[:7] != month:
             month = date[:7]
@@ -227,12 +253,8 @@ def main():
         status.append(report)
         try:
             data = select(pairs[pairs.date == date], panel, early)
-            fits = [
-                f
-                for f in calibrate(data, engine)
-                if f["objective"] == "points" and f["selected"]
-            ]
-            fit = fits[0]
+            fit = checked_fits(data, engine, date, diagnostics)
+            pd.DataFrame(diagnostics).to_csv(folder / "objectives.csv", index=False)
             report.update(
                 {
                     k: fit[k]
@@ -267,6 +289,7 @@ def main():
                             **result,
                         )
                     )
+    pd.DataFrame(diagnostics).to_csv(folder / "objectives.csv", index=False)
     frame = pd.DataFrame(records)
     pd.DataFrame(status).to_csv(folder / "sessions.csv", index=False)
     if frame.empty:
@@ -281,6 +304,8 @@ def main():
         "priced": frame.date.nunique(),
         "rows": len(frame),
         "paths": 16384,
+        "adjusted": int(frame.roundoff_adjusted.sum()),
+        "largest_adjustment": float((frame.bs_raw - frame.bs).abs().max()),
     }
     marker.write_text(json.dumps(meta, indent=2) + "\n")
     print(meta)

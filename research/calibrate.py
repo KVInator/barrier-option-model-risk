@@ -139,13 +139,87 @@ def verify_prices(values, refined, reference):
     return gap, change
 
 
-def calibrate(data, engine):
+def certify(data, p, values, audit):
+    """Hold fitted parameters fixed. Keep each attempted integration error."""
+    original = independent(data, p)
+    audit["legacy_gap"] = float(np.max(abs(values - original)))
+    check = independent(data, p, adaptive=True)
+    audit["reference_change"] = float(np.max(abs(check - original)))
+    for order in (288, 384, 576, 768, 1024):
+        refined = predict(data, Fourier(order))(p)
+        audit.update(
+            order=order,
+            max_reprice=float(np.max(abs(check - refined))),
+            refinement=float(np.max(abs(values - refined))),
+        )
+        audit[f"gap_{order}"] = audit["max_reprice"]
+        audit[f"change_{order}"] = audit["refinement"]
+        try:
+            gap, change = verify_prices(refined, values, check)
+        except ValueError:
+            if order == 1024:
+                raise
+            values = refined
+        else:
+            return check, gap, change
+
+
+def checked_fits(data, engine, date, log):
+    """An auxiliary failure cannot veto a validated primary fit."""
+    primary = None
+    for objective, floor in [
+        ("points", -0.98),
+        ("spread", -0.98),
+        ("points", -0.95),
+        ("points", -0.995),
+    ]:
+        if floor != -0.98 and date != "2022-12-19":
+            continue
+        entry = {
+            "date": date,
+            "objective": objective,
+            "rho_floor": floor,
+            "status": "failed",
+        }
+        log.append(entry)
+        lower = BOUNDS[0].copy()
+        lower[-1] = floor
+        try:
+            attempts = list(
+                calibrate(
+                    data,
+                    engine,
+                    objectives=(objective,),
+                    bounds=(lower, BOUNDS[1]),
+                    audit=entry,
+                )
+            )
+            selected = next(r for r in attempts if r["selected"])
+        except (
+            ValueError,
+            RuntimeError,
+            FloatingPointError,
+            np.linalg.LinAlgError,
+        ) as exc:
+            entry["reason"] = str(exc)
+            continue
+        entry.update(status="accepted", test_mae=selected["test_mae"])
+        if objective == "points" and floor == -0.98:
+            primary = selected
+    if primary is None:
+        raise ValueError("Primary fit failed, see objectives.csv")
+    return primary
+
+
+def calibrate(
+    data, engine, *, objectives=("spread", "points"), bounds=BOUNDS, audit=None
+):
     if not data.test.any():
         raise ValueError("No eligible holdout")
     train = data.loc[~data.test]
     model = predict(train, engine)
     full = predict(data, engine)
-    for objective in ("spread", "points"):
+    for objective in objectives:
         scale = (
             np.maximum(train.width.to_numpy(), 0.5) if objective == "spread" else 1.0
         )
@@ -158,7 +232,7 @@ def calibrate(data, engine):
         for start in STARTS:
             attempts.append(
                 least_squares(
-                    residual, start, bounds=BOUNDS, x_scale="jac", max_nfev=250
+                    residual, start, bounds=bounds, x_scale="jac", max_nfev=250
                 )
             )
         if not any(r.success for r in attempts):
@@ -166,8 +240,20 @@ def calibrate(data, engine):
         best = min((r for r in attempts if r.success), key=lambda r: r.cost)
         p = best.x
         values = full(p)
-        check = independent(data, p)
-        gap, refinement = verify_prices(values, predict(data, Fourier(288))(p), check)
+        if audit is None:
+            check = independent(data, p)
+            gap, refinement = verify_prices(
+                values, predict(data, Fourier(288))(p), check
+            )
+        else:
+            audit.update(
+                dict(zip(NAMES, p, strict=True)),
+                cost=best.cost,
+                start=next(i for i, r in enumerate(attempts) if r is best),
+                boundary=bool(np.any(best.active_mask)),
+                condition=np.linalg.cond(best.jac * p),
+            )
+            check, gap, refinement = certify(data, p, values, audit)
         scores = {}
         for label, mask in [("train", ~data.test), ("test", data.test)]:
             err = check[mask] - data.mid[mask]

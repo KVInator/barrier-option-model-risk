@@ -23,7 +23,9 @@ CONTROL = (0.04, 2, 0.04, 0, 0)
 
 def solve(rate, params, obs, mesh):
     result = subprocess.check_output(
-        ["scratch/build/pde", *map(str, (rate, *params, obs, *mesh))], text=True
+        ["scratch/build/pde", *map(str, (rate, *params, obs, *mesh))],
+        text=True,
+        stderr=subprocess.PIPE,
     )
     return {
         (side, right): float(val)
