@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.2** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.2.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## Which barrier price differences survive numerical validation?
 
@@ -16,7 +16,7 @@ A second experiment reconstructs listed vanilla inputs and attaches hypothetical
 
 ## Historical calibration
 
-Both Heston objectives cleared the numerical checks on all 40 sessions in January and February 2019. Every fit fell below the Feller threshold. Median held-out MAE was 0.8860 points under point weighting and 0.9351 under spread weighting. [Run the historical engine](docs/history.md) or [inspect the pilot fits](evidence/history/objectives.csv).
+Across 2,768 SPX sessions in 2013–2023, 2,714 point fits passed verification. Of these, 2,694 fell below the Feller threshold. On the 2,709 dates with both fits, point weighting gave lower held-out RMSE on 2,613. Median daily point-fit MAE rose from 1.99 spot basis points at VIX ≤15 to 5.85 above 30. These are vanilla fit diagnostics. [Historical engine](docs/history.md) · [Calibration review](docs/historical_review.md) · [Results](evidence/historical_review/overall.csv)
 
 ## Original single-run comparison
 
