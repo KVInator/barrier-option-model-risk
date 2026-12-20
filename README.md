@@ -1,6 +1,16 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.3.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.4** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+## What remains after matching vanilla prices?
+
+Across **2,670 SPX sessions** and 128,160 hypothetical barrier valuations, the mean absolute Heston versus Black–Scholes gap fell from **0.16642 to 0.15900 per 100 spot** after matching the corresponding vanilla. The paired reduction was 0.00743 with a 95% moving-block interval of 0.00538 to 0.00991. This measures historical disagreement between models. Observed exotic prices are unavailable.
+
+![Historical absolute price differences by quarter, VIX and daily barrier distance](evidence/attribution/regimes.svg)
+
+Daily monitoring produced greater average disagreement than weekly monitoring. The ordering of 5% and 10% barriers remains uncertain. Excluding sparse payoffs raises the mean to 0.19041, so the primary sample retains them. The 40+ VIX band contains only 35 dates.
+
+[Historical study and reproduction](docs/attribution.md) · [48 contract configurations](evidence/attribution/contracts.csv) · [Paired intervals](evidence/attribution/intervals.csv) · [Calibration diagnostics](evidence/attribution/regressions.csv)
 
 ## Which barrier price differences survive numerical validation?
 

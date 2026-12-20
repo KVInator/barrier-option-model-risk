@@ -40,4 +40,4 @@ python -B -m research.payoff_review scratch/full/panel.csv --options "$archive" 
 python -B -m research.payoff_review scratch/full/panel.csv --options "$archive" --workers 2
 ```
 
-Inspect scratch/payoff-pilot.zip and scratch/payoff.zip for selection traces, stream estimates, contract summaries and run metadata. The 24-date results and detailed classification of the 45 exclusions await the local archive run.
+Inspect scratch/payoff-pilot.zip and scratch/payoff.zip for selection traces, stream estimates, contract summaries and run metadata. The [completed attribution study](attribution.md) reconciles all 45 exclusions and the 24-date run.
