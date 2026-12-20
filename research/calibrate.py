@@ -106,7 +106,7 @@ def predict(frame, engine):
     return evaluate
 
 
-def independent(frame, p, *, adaptive=False):
+def independent(frame, p, *, adaptive=False, exp_sinh=None):
     v0, kappa, theta, xi, rho = map(float, p)
     today = ql.Settings.instance().evaluationDate
     zero = ql.YieldTermStructureHandle(ql.FlatForward(today, 0.0, ql.Actual365Fixed()))
@@ -117,6 +117,12 @@ def independent(frame, p, *, adaptive=False):
             zero, zero, ql.QuoteHandle(ql.SimpleQuote(f)), v0, kappa, theta, xi, rho
         )
         settings = (1e-10, 10000) if adaptive else (192,)
+        if exp_sinh is not None:
+            settings = (
+                ql.AnalyticHestonEngine.OptimalCV,
+                ql.FourierIntegration.expSinh(exp_sinh),
+                1e-12,
+            )
         engine = ql.AnalyticHestonEngine(ql.HestonModel(process), *settings)
         for row in g.itertuples():
             option = ql.VanillaOption(
@@ -143,7 +149,19 @@ def certify(data, p, values, audit):
     """Hold fitted parameters fixed. Keep each attempted integration error."""
     original = independent(data, p)
     audit["legacy_gap"] = float(np.max(abs(values - original)))
-    check = independent(data, p, adaptive=True)
+    audit.update(reference_method="adaptive", reference_refinement=None)
+    try:
+        check = independent(data, p, adaptive=True)
+    except RuntimeError as exc:
+        if "max number of iterations reached" not in str(exc).lower():
+            raise
+        # Price the entire unchanged panel with a separate QuantLib integration rule.
+        coarse = independent(data, p, exp_sinh=1e-9)
+        check = independent(data, p, exp_sinh=1e-11)
+        movement = float(np.max(np.abs(check - coarse)))
+        audit.update(reference_method="exp_sinh_1e-11", reference_refinement=movement)
+        if not np.isfinite(movement) or movement > 1e-4:
+            raise ValueError(f"Unstable QuantLib fallback: {movement}") from exc
     audit["reference_change"] = float(np.max(abs(check - original)))
     for order in (288, 384, 576, 768, 1024):
         refined = predict(data, Fourier(order))(p)

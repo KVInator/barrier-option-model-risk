@@ -39,6 +39,7 @@ def refits(data, width=0.01, floor=0.01, limit=15):
             )
             for r, v in zip(block.itertuples(), iv[keep], strict=True)
         ]
+        audit = {}
         fit = next(
             f
             for f in calibrate(
@@ -46,12 +47,14 @@ def refits(data, width=0.01, floor=0.01, limit=15):
                 Fourier(),
                 objectives=("points",),
                 bounds=(BOUNDS[0], upper),
-                audit={},
+                audit=audit,
             )
             if f["selected"]
         )
         yield {
             "bump": bump,
+            "reference_method": audit["reference_method"],
+            "reference_refinement": audit["reference_refinement"],
             "excluded": int((~keep).sum()),
             **{
                 k: fit[k]
@@ -82,6 +85,7 @@ def main():
     results = []
     fits = []
     bound_checks = []
+    baseline_fits = []
     for date, s, cache, p, kind, paths, seed, deep in jobs(args.pilot):
         if not deep or kind != "base":
             continue
@@ -130,6 +134,9 @@ def main():
             )
             if args.expanded:
                 baseline = list(refits(data, width, 0.02, 15))
+                baseline_fits.extend(
+                    dict(date=date, width=width, **f) for f in baseline
+                )
                 scale = 0.5 / width
                 plan.add(
                     "bound_shift",
@@ -157,6 +164,7 @@ def main():
         dest = dest.with_name("expanded-" + dest.name)
     with ZipFile(dest, "w", ZIP_DEFLATED) as z:
         if bound_checks:
+            z.writestr("baseline.csv", pd.DataFrame(baseline_fits).to_csv(index=False))
             z.writestr("bound_shift.csv", pd.concat(bound_checks).to_csv(index=False))
         z.writestr("fits.csv", pd.DataFrame(fits).to_csv(index=False))
         z.writestr("vega.csv", pd.concat(results).to_csv(index=False))
