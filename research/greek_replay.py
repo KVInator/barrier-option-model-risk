@@ -91,10 +91,10 @@ def challenge(r, base, targets, seed):
     return result, raw.assign(date=targets.date.iloc[0])
 
 
-def pde(r, b, cells):
+def pde(r, b, cells, *, levels=None, stride=None, width=1.0, ceiling=1.0, h=0.5):
     cap = max(1.0, 4 * b.initial, 5 * b.theta)
     prices = []
-    for spot in (99.5, 100, 100.5):
+    for spot in (100 - h, 100, 100 + h):
         args = [
             b.rate,
             b.initial,
@@ -104,10 +104,10 @@ def pde(r, b, cells):
             b.rho,
             r.obs,
             cells,
-            2 * cells,
-            r.obs * (cells // 4),
-            max(0.5, 5 * np.sqrt(b.initial * b.years)),
-            cap,
+            levels or 2 * cells,
+            r.obs * (stride or cells // 4),
+            width * max(0.5, 5 * np.sqrt(b.initial * b.years)),
+            ceiling * cap,
             b.carry,
             b.years,
             100 * r.strike / r.spot,
@@ -123,7 +123,9 @@ def pde(r, b, cells):
         )
     lo, mid, hi = prices
     return (
-        pd.DataFrame({"delta": hi - lo, "gamma": 4 * (hi + lo - 2 * mid)})
+        pd.DataFrame(
+            {"delta": (hi - lo) / (2 * h), "gamma": (hi + lo - 2 * mid) / h**2}
+        )
         .reset_index()
         .melt(["side", "right"], var_name="metric", value_name=f"mesh{cells}")
     )
