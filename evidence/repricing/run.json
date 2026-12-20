@@ -1,0 +1,17 @@
+{
+  "pilot": true,
+  "population": "6fff304d16181e2aac00374dee480bb307541c1530d5c896c243de15102391a2",
+  "spread_population": "4e7485ee0611e0165fb98741515bba64beb14738ed9df5de7f066087067cf1ca",
+  "manifest": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90",
+  "requested": 40,
+  "priced": 40,
+  "complete_dates": 40,
+  "core": 1920,
+  "central": 320,
+  "all_rows": 4320,
+  "exceptions": 0,
+  "max_decomposition_error": 9.853229343548264e-16,
+  "max_parity": 0.0,
+  "max_match_refinement": 6.982929789955961e-10,
+  "sparse_core": 246
+}
