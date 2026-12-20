@@ -125,14 +125,15 @@ public:
       v[j] = cap * j * j / levels / levels;
     assemble();
   }
-  double solve(int sign, int observations, int steps, double strike = 100.) {
+  double solve(int sign, int observations, int steps, double strike = 100.,
+               double spot = 100.) {
     if (observations < 0 || observations > steps ||
         (observations && steps % observations))
       throw std::invalid_argument("Misaligned PDE observations");
     for (int j = 0; j < nv; ++j)
       for (int i = 0; i < nx; ++i)
-        u[j * nx + i] =
-            std::max(0., sign * (100 * std::expm1(dx * (i - origin)) + (100 - strike)));
+        u[j * nx + i] = std::max(
+            0., sign * (100 * std::expm1(dx * (i - origin)) + (100 - strike)));
     observe();
     for (int t = 1; t <= steps; ++t) {
       advance();
@@ -141,8 +142,19 @@ public:
     }
     int j = std::upper_bound(v.begin(), v.end(), h.initial) - v.begin();
     double weight = (h.initial - v[j - 1]) / (v[j] - v[j - 1]);
-    double price =
-        std::lerp(u[(j - 1) * nx + origin], u[j * nx + origin], weight);
+    // Interpolate only the initial state. The cash grid and wall stay fixed.
+    double pos = origin + std::log(spot / 100.) / dx;
+    if (!(pos >= 1 && pos < nx - 2))
+      throw std::invalid_argument("Spot outside interpolation grid");
+    int start = int(pos) - 1;
+    double price = 0;
+    for (int i = start; i < start + 4; ++i) {
+      double basis = 1;
+      for (int k = start; k < start + 4; ++k)
+        if (k != i)
+          basis *= (pos - k) / (i - k);
+      price += basis * std::lerp(u[(j - 1) * nx + i], u[j * nx + i], weight);
+    }
     if (!std::isfinite(price))
       throw std::runtime_error("PDE instability");
     return price;
@@ -150,14 +162,15 @@ public:
 };
 } // namespace
 int main(int argc, char **argv) try {
-  if (argc != 13 && argc != 16)
+  if (argc != 13 && argc != 16 && argc != 17)
     throw std::invalid_argument(
-        "Expected rate v0 kappa theta xi rho obs cells levels steps width cap [yield years strike]");
+        "Expected rate v0 kappa theta xi rho obs cells levels steps width cap "
+        "[yield years strike [spot]]");
   Heston h{100,           read(argv[1]), 0,
            30. / 365,     read(argv[2]), read(argv[3]),
            read(argv[4]), read(argv[5]), read(argv[6])};
   double strike = 100.;
-  if (argc == 16) {
+  if (argc >= 16) {
     h.yield = read(argv[13]);
     h.years = read(argv[14]);
     strike = read(argv[15]);
@@ -165,13 +178,16 @@ int main(int argc, char **argv) try {
       throw std::invalid_argument("Invalid normalized strike");
   }
   int obs = read<int>(argv[7]), steps = read<int>(argv[10]);
+  double spot = argc == 17 ? read(argv[16]) : 100.;
+  if (argc == 17 && (!obs || !(spot > 95 && spot < 105)))
+    throw std::invalid_argument("Expected live discrete spot");
   for (bool up : {false, true}) {
     Surface grid(h, up, obs == 0, read<int>(argv[8]), read<int>(argv[9]), steps,
                  read(argv[11]), read(argv[12]));
     for (int sign : {1, -1})
       std::cout << std::setprecision(17) << (up ? "up" : "down") << ","
                 << (sign == 1 ? "call" : "put") << ","
-                << grid.solve(sign, obs, steps, strike) << "\n";
+                << grid.solve(sign, obs, steps, strike, spot) << "\n";
   }
 } catch (const std::exception &e) {
   std::cerr << e.what() << "\n";
