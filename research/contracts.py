@@ -3,6 +3,7 @@
 import argparse
 import json
 import subprocess
+from dataclasses import replace
 from io import StringIO
 from pathlib import Path
 
@@ -42,23 +43,38 @@ def nonnegative(raw: float, spot: float, structural: bool) -> float:
     return 0.0 if structural or raw < 0 else raw
 
 
-def contract(row, params, obs, seed):
+def resolved(c, obs):
+    vanilla = analytical(c)
+    fine, coarse = (quadrature(c, obs, n, vanilla) for n in (192, 128))
+    initial = max(abs(fine[key] - coarse[key]) for key in fine)
+    for order in (256, 384, 512):
+        change = max(abs(fine[key] - coarse[key]) for key in fine)
+        if change <= 1e-5:
+            break
+        coarse, fine = fine, quadrature(c, obs, order, vanilla)
+    final = max(abs(fine[key] - coarse[key]) for key in fine)
+    return fine, coarse, initial, final
+
+
+def contract(
+    row, params, obs, seed, *, scheme="qem", paths=16384, minimum=168, matched_iv=None
+):
     t = row.days / 365
     r = -np.log(row.discount) / t
     q = r - np.log(row.forward / row.spot) / t
     vol = implied(row, row.mid)
     if not np.isfinite(vol) or vol <= 0:
         raise ValueError("Invalid listed implied volatility")
-    steps = obs * int(np.ceil(168 / obs))
+    steps = obs * int(np.ceil(minimum / obs))
     args = [
-        "qem",
+        scheme,
         row.spot,
         r,
         q,
         t,
         *params,
         steps,
-        16384,
+        paths,
         seed,
         f"--obs={obs}",
         row.strike,
@@ -82,15 +98,11 @@ def contract(row, params, obs, seed):
             vol,
             int(row.days),
         )
-        vanilla = analytical(c)
-        fine, coarse = (quadrature(c, obs, n, vanilla) for n in (192, 128))
-        initial = max(abs(fine[key] - coarse[key]) for key in fine)
-        for order in (256, 384, 512):
-            change = max(abs(fine[key] - coarse[key]) for key in fine)
-            if change <= 1e-5:
-                break
-            coarse, fine = fine, quadrature(c, obs, order, vanilla)
-        final = max(abs(fine[key] - coarse[key]) for key in fine)
+        fine, coarse, initial, final = resolved(c, obs)
+        if matched_iv is not None:
+            matched, _, _, change = resolved(replace(c, vol=matched_iv), obs)
+            if change > 1e-5:
+                raise ValueError("Unstable matched quadrature")
         for a in chunk.itertuples():
             key = (a.right, a.side, a.leg)
             structural = a.leg == "out" and (
@@ -103,7 +115,21 @@ def contract(row, params, obs, seed):
                 raise ValueError("Invalid simulated payoff")
             if not np.isfinite(bs) or abs(raw_price - coarse[key]) > 1e-5:
                 raise ValueError("Unstable market quadrature")
+            extra = {}
+            if matched_iv is not None:
+                extra = {
+                    "matched_bs": nonnegative(matched[key], row.spot, structural),
+                    "match_change": change,
+                    "vanilla": a.vanilla,
+                    "vanilla_se": a.vanilla_se,
+                    "matched_plain": matched[a.right, a.side, "vanilla"],
+                    "zero": a.zero,
+                    "negative": a.negative,
+                    "hits": a.hits,
+                    "parity": a.parity,
+                }
             yield {
+                **extra,
                 "initial_change": initial,
                 "final_change": final,
                 "days": row.days,

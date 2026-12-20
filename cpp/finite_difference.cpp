@@ -125,14 +125,14 @@ public:
       v[j] = cap * j * j / levels / levels;
     assemble();
   }
-  double solve(int sign, int observations, int steps) {
+  double solve(int sign, int observations, int steps, double strike = 100.) {
     if (observations < 0 || observations > steps ||
         (observations && steps % observations))
       throw std::invalid_argument("Misaligned PDE observations");
     for (int j = 0; j < nv; ++j)
       for (int i = 0; i < nx; ++i)
         u[j * nx + i] =
-            100 * std::max(0., sign * std::expm1(dx * (i - origin)));
+            std::max(0., sign * (100 * std::expm1(dx * (i - origin)) + (100 - strike)));
     observe();
     for (int t = 1; t <= steps; ++t) {
       advance();
@@ -150,12 +150,20 @@ public:
 };
 } // namespace
 int main(int argc, char **argv) try {
-  if (argc != 13)
+  if (argc != 13 && argc != 16)
     throw std::invalid_argument(
-        "Expected rate v0 kappa theta xi rho obs cells levels steps width cap");
+        "Expected rate v0 kappa theta xi rho obs cells levels steps width cap [yield years strike]");
   Heston h{100,           read(argv[1]), 0,
            30. / 365,     read(argv[2]), read(argv[3]),
            read(argv[4]), read(argv[5]), read(argv[6])};
+  double strike = 100.;
+  if (argc == 16) {
+    h.yield = read(argv[13]);
+    h.years = read(argv[14]);
+    strike = read(argv[15]);
+    if (!(strike > 0 && std::isfinite(strike)))
+      throw std::invalid_argument("Invalid normalized strike");
+  }
   int obs = read<int>(argv[7]), steps = read<int>(argv[10]);
   for (bool up : {false, true}) {
     Surface grid(h, up, obs == 0, read<int>(argv[8]), read<int>(argv[9]), steps,
@@ -163,7 +171,7 @@ int main(int argc, char **argv) try {
     for (int sign : {1, -1})
       std::cout << std::setprecision(17) << (up ? "up" : "down") << ","
                 << (sign == 1 ? "call" : "put") << ","
-                << grid.solve(sign, obs, steps) << "\n";
+                << grid.solve(sign, obs, steps, strike) << "\n";
   }
 } catch (const std::exception &e) {
   std::cerr << e.what() << "\n";
