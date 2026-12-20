@@ -1,0 +1,7 @@
+schedule,distance,rows,sparse,zeros
+daily,3,192,0,0
+daily,5,192,6,0
+daily,10,192,38,20
+weekly,3,192,0,0
+weekly,5,192,11,0
+weekly,10,192,46,21
