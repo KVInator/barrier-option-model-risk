@@ -39,3 +39,9 @@ python -B -m research.review_quotes scratch/history.zip scratch/full/panel.csv -
 ```
 
 The two replay commands create scratch/review-pilot.zip and scratch/review.zip with inversion, refit and held-out bucket summaries. The replay runs sequentially with no checkpoint reuse. It leaves historical checkpoints untouched. Inspect status columns before interpreting any changes. Raw chains and private strike identifiers stay local.
+
+## Completed Mac replay
+
+The [inversion results](../evidence/population/inversion.csv) verified all 61 fixed parameter vectors. Each of the six previous failures reproduced on one strike. Of 348 alternatives, 344 passed. The November 2016 fast start exhausted its evaluation budget, the September 2020 relaxed correlation fit breached the pricing gate and both extra August 2023 point starts hit the adaptive iteration limit. Preserve all four exceptions. Of 187 verified relaxations, 140 lowered held-out MAE. This sample deliberately targets binding constraints.
+
+The [held-out cells](../evidence/population/quotes.csv) reconcile 308,517 quote evaluations across the two objectives, with shared quotes counted for each fit. Giving the nine cells equal weight, point-fit containment fell from 77.26% in 2015 to 47.26% in 2016. Median normalised widths narrowed in all nine cells. This motivates the [vanilla-matching study](repricing.md) without establishing a causal explanation.
