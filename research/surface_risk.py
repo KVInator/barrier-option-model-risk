@@ -11,14 +11,16 @@ import numpy as np
 import pandas as pd
 import QuantLib as ql
 
-from research.calibrate import NAMES, Archive, Fourier, calibrate, select
+from research.calibrate import BOUNDS, NAMES, Archive, Fourier, calibrate, select
 from research.historical_risk import inputs, jobs
 from research.market import digest
 from research.stencils import Plan
 from research.validation import implied
 
 
-def refits(data, width=0.01, floor=0.01):
+def refits(data, width=0.01, floor=0.01, limit=15):
+    upper = BOUNDS[1].copy()
+    upper[1] = limit
     if not 0 < width <= floor:
         raise ValueError("Invalid surface support")
     iv = np.array([implied(row, row.mid) for row in data.itertuples()])
@@ -39,7 +41,13 @@ def refits(data, width=0.01, floor=0.01):
         ]
         fit = next(
             f
-            for f in calibrate(block, Fourier(), objectives=("points",), audit={})
+            for f in calibrate(
+                block,
+                Fourier(),
+                objectives=("points",),
+                bounds=(BOUNDS[0], upper),
+                audit={},
+            )
             if f["selected"]
         )
         yield {
@@ -59,7 +67,10 @@ def main():
     parser.add_argument("--options", type=Path, required=True)
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--review", action="store_true")
+    parser.add_argument("--expanded", action="store_true")
     args = parser.parse_args()
+    if args.expanded:
+        args.review = True
     if (
         digest(args.panel)
         != json.loads(Path("evidence/population/run.json").read_text())["panel"]
@@ -70,8 +81,15 @@ def main():
     archive = Archive(args.options)
     results = []
     fits = []
+    bound_checks = []
     for date, s, cache, p, kind, paths, seed, deep in jobs(args.pilot):
         if not deep or kind != "base":
+            continue
+        if (
+            args.expanded
+            and not args.pilot
+            and date not in {"2015-08-24", "2018-02-05"}
+        ):
             continue
         print(date, flush=True)
         _, pairs = archive.inspect("spx_eod_" + date[:7].replace("-", "") + ".txt")
@@ -79,7 +97,14 @@ def main():
         budget = paths * (8 if args.review else 2)
         stream = seed + (40 if args.review else 30)
         for width in [0.005, 0.01, 0.02] if args.review else [0.01]:
-            rows = list(refits(data, width, 0.02 if args.review else 0.01))
+            rows = list(
+                refits(
+                    data,
+                    width,
+                    0.02 if args.review else 0.01,
+                    30 if args.expanded else 15,
+                )
+            )
             fits.extend(dict(date=date, width=width, **f) for f in rows)
             row, models = inputs(date, s, cache, p)
 
@@ -103,15 +128,36 @@ def main():
                     (plan.base.vol(-width), 0.5 / width),
                 ],
             )
+            if args.expanded:
+                baseline = list(refits(data, width, 0.02, 15))
+                scale = 0.5 / width
+                plan.add(
+                    "bound_shift",
+                    width,
+                    [
+                        (node(rows[2]), scale),
+                        (node(rows[0]), -scale),
+                        (node(baseline[2]), -scale),
+                        (node(baseline[0]), scale),
+                    ],
+                )
             results.append(
                 plan.execute(
                     row.strike * 100 / row.spot, row.obs, row.steps, budget, stream
                 ).assign(date=date, seed=stream, paths=budget)
             )
+            if args.expanded:
+                frame = results.pop()
+                bound_checks.append(frame.query("metric=='bound_shift'"))
+                results.append(frame.query("metric!='bound_shift'"))
     dest = Path("scratch/surface-pilot.zip" if args.pilot else "scratch/surface.zip")
     if args.review:
         dest = dest.with_name("review-" + dest.name)
+    if args.expanded:
+        dest = dest.with_name("expanded-" + dest.name)
     with ZipFile(dest, "w", ZIP_DEFLATED) as z:
+        if bound_checks:
+            z.writestr("bound_shift.csv", pd.concat(bound_checks).to_csv(index=False))
         z.writestr("fits.csv", pd.DataFrame(fits).to_csv(index=False))
         z.writestr("vega.csv", pd.concat(results).to_csv(index=False))
         if args.review:
