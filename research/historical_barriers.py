@@ -169,14 +169,18 @@ def execute(panel, root, pilot, workers, fresh):
     folder = Path("scratch/repricing-pilot" if pilot else "scratch/repricing")
     cache = folder / "months"
     cache.mkdir(exist_ok=True, parents=True)
-    folder.with_suffix(".zip").unlink(missing_ok=True)
     names = Archive(root).select(pilot)
     files = [
         panel,
         Path("config/optionsdx.csv"),
         Path("evidence/contracts/design.csv"),
         *ROOT.glob("*.csv"),
-        *(p for p in Path("research").glob("*.py") if p.name != "barrier_report.py"),
+        *(
+            p
+            for p in Path("research").glob("*.py")
+            if p.name
+            not in {"barrier_report.py", "reconcile_prices.py", "payoff_review.py"}
+        ),
         Path("scratch/build/heston"),
         Path("scratch/build/pde"),
         *Path("scratch/build").glob("libfourier.*"),

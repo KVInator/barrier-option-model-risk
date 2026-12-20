@@ -40,6 +40,46 @@ def summarize(x, groups):
     )
 
 
+def contrasts(x, own):
+    ref = x.query("run=='base' and scenario in ['points','spread']").rename(
+        columns={"scenario": "parent"}
+    )
+    other = x[(x.run != "base") | (x.scenario != "points")].copy()
+    other["parent"] = "points"
+    if own:
+        other.loc[other.scenario.str.startswith("spread_"), "parent"] = "spread"
+    keys = KEY + ["parent"]
+    paired = other.merge(
+        ref[keys + ["gap100", "matched100"]],
+        on=keys,
+        how="left",
+        suffixes=("", "_base"),
+        validate="many_to_one",
+    )
+    if paired[["gap100_base", "matched100_base"]].isna().any().any():
+        raise ValueError("Missing parent valuation")
+    paired["family"] = paired.scenario.str.replace("^(points|spread)_", "", regex=True)
+    paired["change"] = (paired.gap100 - paired.gap100_base).abs()
+    paired["matched_change"] = (paired.matched100 - paired.matched100_base).abs()
+    return paired
+
+
+def sensitivity(x, own):
+    return (
+        contrasts(x, own)
+        .groupby(["family", "run", "schedule"])
+        .agg(
+            rows=("change", "size"),
+            dates=("date", "nunique"),
+            mean_abs_change=("change", "mean"),
+            median_change=("change", "median"),
+            max_change=("change", "max"),
+            matched_change=("matched_change", "mean"),
+        )
+        .reset_index()
+    )
+
+
 def report(folder, markers, pilot):
     records = [json.loads(m.read_text()) for m in markers]
     dates = [day for record in records for day in record["dates"]]
@@ -67,27 +107,8 @@ def report(folder, markers, pilot):
     control = core.query("schedule=='daily' and distance==5")
     if control.empty:
         raise ValueError("No central valuations")
-    paired = x.merge(
-        base[KEY + ["gap100", "matched100"]],
-        on=KEY,
-        suffixes=("", "_base"),
-        validate="many_to_one",
-    )
-    paired = paired[(paired.run != "base") | (paired.scenario != "points")].copy()
-    paired["family"] = paired.scenario.str.replace("^(points|spread)_", "", regex=True)
-    paired["change"] = (paired.gap100 - paired.gap100_base).abs()
-    paired["matched_change"] = (paired.matched100 - paired.matched100_base).abs()
-    alt = (
-        paired.groupby(["family", "run", "schedule"])
-        .agg(
-            rows=("change", "size"),
-            dates=("date", "nunique"),
-            mean_abs_change=("change", "mean"),
-            max_change=("change", "max"),
-            matched_change=("matched_change", "mean"),
-        )
-        .reset_index()
-    )
+    primary = sensitivity(x, False)
+    alt = sensitivity(x, True)
     check = x[x.pde100.notna()].copy()
     check["mc100"] = 100 * check.heston / check.spot
     check["difference"] = check.mc100 - check.pde100
@@ -153,11 +174,13 @@ def report(folder, markers, pilot):
         "cells": summarize(base, KEY[1:]),
         "daily": daily,
         "alternatives": alt,
+        "primary_relative": primary,
         "exceptions": errors,
         "pde": check[KEY + ["pde100", "mc100", "difference", "mesh_change", "se100"]],
         "normalized": x[cols],
     }
-    with ZipFile(folder.with_suffix(".zip"), "w", ZIP_DEFLATED) as z:
+    temporary = folder.with_suffix(".zip.tmp")
+    with ZipFile(temporary, "w", ZIP_DEFLATED) as z:
         for name, df in tables.items():
             file = folder / (name + ".csv")
             df.to_csv(file, index=False)
@@ -165,4 +188,5 @@ def report(folder, markers, pilot):
         meta = folder / "run.json"
         meta.write_text(json.dumps(info, indent=2) + "\n")
         z.write(meta, meta.name)
+    temporary.replace(folder.with_suffix(".zip"))
     print(info)
