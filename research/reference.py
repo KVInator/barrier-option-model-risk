@@ -59,7 +59,7 @@ def analytical(c):
         ql.Settings.instance().evaluationDate = previous
 
 
-def quadrature(c, steps, order, plain):
+def quadrature(c, steps, order, plain, *, survival=False):
     """Propagate the surviving log-price density, with a split at the strike."""
     t = c.years
     drift = (c.rate - c.dividend - c.vol**2 / 2) * t
@@ -90,6 +90,9 @@ def quadrature(c, steps, order, plain):
         transition = density(x[:, None] - x[None, :]) * weights[:, None]
         for _ in range(steps - 1):
             mass = transition @ mass
+        if survival:
+            values[side] = float(mass.sum())
+            continue
         for name, sign in [("call", 1), ("put", -1)]:
             payoff = np.maximum(sign * (c.spot * np.exp(x) - c.strike), 0)
             out = float(np.exp(-c.rate * t) * (mass @ payoff))
