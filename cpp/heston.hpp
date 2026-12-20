@@ -18,11 +18,12 @@ class HestonStep {
   Scheme scheme;
   double dt, carry, independent, decay_loss, variance_factor;
   void euler(State &, Normal &) const;
-  void quadratic_exponential(State &, Normal &) const;
+  void quadratic_exponential(State &, Normal &, bool aligned = false) const;
 
 public:
   HestonStep(Heston, Scheme, unsigned steps);
   void advance_euler(State &, double z, double orthogonal) const;
+  void advance_aligned(State &, Normal &) const;
   void advance(State &, Normal &) const;
 };
 struct VanillaPair {
