@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(barrier_risk VERSION 0.9.5.5 LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
+add_library(physical SHARED cpp/physical.cpp)
+target_compile_features(physical PRIVATE cxx_std_20)
 add_library(fourier SHARED cpp/fourier.cpp)
 target_compile_features(fourier PRIVATE cxx_std_20)
 add_library(pricing cpp/analytics.cpp cpp/simulation.cpp cpp/heston.cpp cpp/monitored.cpp)
