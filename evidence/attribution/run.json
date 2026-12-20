@@ -1,0 +1,20 @@
+{
+  "inputs": {
+    "history": "279dc36272e366dab20f8f760472a8348947e55416929ce9e1ec90396ca10e84",
+    "repricing": "e11726dd566f7c9b24fece6c21cf67d382e583a0c4aff1a27242658553bc526c",
+    "repricing-pilot": "82f28831c2d2e2b4d4f8c5b6f76da586b98b182acc7dbd7f804f211b7e534977",
+    "payoff": "02c1c30574feca007722bc9047e87dcf23b49925f908a7883f4eda4c8cae0a5f",
+    "payoff-pilot": "26f7bc474790891ea4fe7b08421b2971b12144fd2e4e2ca3f21731b43848ab25"
+  },
+  "dates": 2670,
+  "seed": 954,
+  "draws": 5000,
+  "vix_edges": [
+    9.14,
+    12.788,
+    14.42,
+    17.124000000000002,
+    21.99,
+    82.69
+  ]
+}
