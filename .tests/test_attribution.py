@@ -1,9 +1,11 @@
 import unittest
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from research.dependence import blocks, hac
+
 from research.attribution import CELL
+from research.dependence import blocks, hac
 
 
 def table(name):
