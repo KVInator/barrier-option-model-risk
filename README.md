@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.3** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.3.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## Which barrier price differences survive numerical validation?
 
@@ -15,6 +15,8 @@ For the December 2019 up-and-out call, 32 independent streams gave a Heston mean
 A second experiment reconstructs listed vanilla inputs and attaches hypothetical barriers. It covers 24 sessions in January and February 2019, with 2,688 prices. The [wider Mac study](evidence/reconciliation/extended.csv) priced 27 of 29 dates. Both excluded dates were in the lowest VIX band. The mean absolute central gap was 0.17987 per 100 spot over the 27 accepted dates. The [replay](docs/model_validation.md#unified-comparison) recovered both missing dates. Combining the original 27 with the two recoveries gives 0.18022 per 100 spot across 29 selected dates. A [single Mac run](evidence/unified/run.json) reproduced all 174 daily summary fields exactly.
 
 ## How much disagreement remains after vanilla matching?
+
+The [2013–2023 review](docs/repricing_review.md) reconciles 2,670 complete sessions and 45 contract exclusions. Across 21,360 daily 5% legs the mean absolute gap was **0.20184 per 100 spot** before vanilla matching and **0.19598** afterwards. Sampling intervals were withheld on 1,562 of those legs. The [full grid](evidence/price_review/core.csv) includes weekly monitoring and two more barrier distances. These are hypothetical barrier valuations on historical vanilla inputs.
 
 In the January–February 2019 pilot, daily 5% barriers gave a mean absolute gap of **0.20520 per 100 spot** against market implied volatility and **0.18795** after matching the Heston vanilla. This covers 320 legs on 40 dates. Twenty legs had fewer than 30 positive payoffs. The pilot does not estimate long-run effects. [Protocol and full-run commands](docs/repricing.md) · [All six monitoring and distance combinations](evidence/repricing/core.csv)
 
