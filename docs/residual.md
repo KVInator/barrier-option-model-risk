@@ -28,3 +28,9 @@ The outputs are scratch/residual.zip and scratch/expanded-review-surface.zip. Ap
 ## QuantLib iteration limit
 
 If adaptive Heston repricing reaches its iteration limit, repeat the entire fit's quote panel at fixed parameters with QuantLib OptimalCV and exp-sinh tolerances of 1e-9 and 1e-11. Reject nonfinite changes or movement above 0.0001 index points. The original 0.001 point C++ agreement and refinement limits still apply. Other runtime errors propagate. In the expanded archive, fits.csv and baseline.csv record reference_method and reference_refinement for each cap. Blank refinement means the primary adaptive method succeeded.
+
+## Final Mac evidence
+
+The [last BS pair](../evidence/closure/bs.csv) agreed at all three budgets. The [register](../evidence/closure/register.csv) keeps original and follow-up estimates and overlapping flags. Of 40 comparisons, 32 were classified consistent, two sampling-sensitive, two time-sensitive, two mesh-sensitive and two unresolved. Four exceeded the combined allowance, including both time flags. One consistent lower Delta carries a coarse-grid flag. Both mesh-sensitive upper Deltas moved most under variance resolution changes. Upper knockout call Gamma on 5 February 2018 and 8 June 2020 remains unresolved. Use caution with hedge magnitudes.
+
+The [expanded fits](../evidence/closure/limits.csv) removed nine boundary hits. [Paired shifts](../evidence/closure/shifts.csv) exceeded sampling intervals on 74 of 141 reportable comparisons. Keep the original historical cap. The [January retry](../evidence/closure/retry.csv) passed the independent check. These findings concern selected stress cases.

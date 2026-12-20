@@ -1,6 +1,12 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.5.2** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.6** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+## Can Johnson SU forecast barrier crossings?
+
+Across 253 eligible month-end origins, a 5% lower barrier was hit at a daily close within 21 sessions 15.81% of the time. Johnson SU with changing volatility predicted 16.58% on average. Its Brier score of 0.12893 beat the empirical baseline of 0.14607. The paired comparison with Student-t was inconclusive. At 252 sessions the empirical baseline did better.
+
+[Walk-forward design and commands](docs/probabilities.md) · [Scores](evidence/probability-public/scores.csv) · [Paired intervals](evidence/probability-public/intervals.csv) · [40-date pricing pilot](evidence/probability-pilot/payoff.csv)
 
 ## When does barrier risk change sign?
 
@@ -107,7 +113,7 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. Sections 46–66 examine replication, PDE controls, market inputs, Greeks and the final numerical decisions. GitHub displays the saved tables and figures.
+The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. Sections 46–66 examine replication, PDE controls, market inputs, Greeks and the final numerical decisions. Sections 67–75 cover historical calibration, attribution and Greek diagnostics. Sections 76–77 compare historical forecasts and pricing measures. The probability experiments run separately using the commands above.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
