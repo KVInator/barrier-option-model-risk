@@ -1,0 +1,15 @@
+{
+  "inputs": {
+    "evidence/greeks/design.csv": "aca6544d44854dc35debc5820dcbc586a03c973470c8a0bfa7a7c3648350cec3",
+    "evidence/population/points.csv": "6fff304d16181e2aac00374dee480bb307541c1530d5c896c243de15102391a2",
+    "scratch/build/path_risk": "43f8f33bd39941e49b830192877a02ee6e8b9bbaebca8a73601e67029d15e461",
+    "research/historical_risk.py": "b650d7ccdcf04cb87a07d0cb94f3a7602532efd4a3f57c4bb0404f30cc332bf9",
+    "research/stencils.py": "e212edbf87486da4259798462ecdf6937961b12fa7ce352d8dd832f57f713255"
+  },
+  "pilot": true,
+  "dates": 2,
+  "jobs": 5,
+  "rows": 11208,
+  "design": "aca6544d44854dc35debc5820dcbc586a03c973470c8a0bfa7a7c3648350cec3",
+  "binary": "43f8f33bd39941e49b830192877a02ee6e8b9bbaebca8a73601e67029d15e461"
+}
