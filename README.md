@@ -1,10 +1,10 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.5** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.5.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## When does barrier risk change sign?
 
-The mean absolute 5% barrier gap exceeded the 10% gap in eight of eleven years. The ordering reversed in 2020, 2021 and 2022. A separate two-date sensitivity pilot found a down-and-out put Delta with the wrong sign at 8,192 paths. A fresh 262,144-path estimate of +0.01657 agreed with discrete quadrature at +0.01649. Section 72 retains both results. The full 123-date Greek and stress study awaits private checkpoint execution.
+The mean absolute 5% barrier gap exceeded the 10% gap in eight of eleven years. The ordering reversed in 2020, 2021 and 2022. A separate two-date sensitivity pilot found a down-and-out put Delta with the wrong sign at 8,192 paths. A fresh 262,144-path estimate of +0.01657 agreed with discrete quadrature at +0.01649. Section 72 retains both results. The 123-date study found 28 Black–Scholes sensitivities or prices beyond three estimated standard errors. [Section 73 and the validation notes](docs/greek_review.md) separate the historical findings from the targeted pilot checks.
 
 [Annual evidence](evidence/greeks/annual.csv) · [Sensitivity and stress protocol](docs/greeks.md) · [Delta follow-up](evidence/greeks/delta.csv) · [Frozen design](evidence/greeks/design.csv)
 

@@ -6,7 +6,7 @@ The [annual contrasts](../evidence/greeks/annual.csv) use all 2,670 priced sessi
 
 The [design](../evidence/greeks/design.csv) fixes 123 dates before simulation. Within each year sort priced dates by VIX, select the midpoint rank of each tenth and the maximum, add eligible event anchors and deduplicate. Use daily observations for all dates and weekly observations on every sixth sorted date starting at zero plus events (26 dates). Six daily dates receive the larger experiment, the eligible anchors plus any selected global extremes. This stratified stress sample overweights extremes. It cannot estimate unconditional historical frequencies.
 
-Published Greeks cover the two January 2019 dates in this design, 3 and 15 January. The first includes weekly, larger-budget, finer-grid and recalibration controls. The 123-date execution requires the private monthly strike records. No pilot estimates are substituted for those results.
+The initial pilot covers the two January 2019 dates in this design, 3 and 15 January. The first includes weekly, larger-budget, finer-grid and recalibration controls. The [123-date results and independent controls](greek_review.md) use the private monthly strike records.
 
 ## Contract and estimators
 
