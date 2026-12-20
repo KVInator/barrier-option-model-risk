@@ -136,7 +136,7 @@ class Plan:
     def change(self, name, h, node):
         self.add(name, h, [(node, 1), (self.base, -1)])
 
-    def execute(self, strike, obs, steps, paths, seed):
+    def execute(self, strike, obs, steps, paths, seed, *, audit=False):
         lines = [f"{len(self.nodes)} {len(self.rows)}"]
         lines.extend(" ".join(map(str, astuple(n))) for n in self.nodes)
         lines.extend(
@@ -144,7 +144,11 @@ class Plan:
             for w in self.rows.values()
         )
         proc = subprocess.run(
-            ["scratch/build/path_risk", *map(str, [strike, obs, steps, paths, seed])],
+            [
+                "scratch/build/path_risk",
+                *map(str, [strike, obs, steps, paths, seed]),
+                *(["audit"] if audit else []),
+            ],
             input="\n".join(lines),
             capture_output=True,
             check=False,

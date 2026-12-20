@@ -14,7 +14,8 @@ struct Node {
   double shift, scale, discount;
   HestonStep step;
   Normal rng;
-  Book value{};
+  Book value{}, vanilla{};
+  std::array<bool, 24> live{};
   Node(Heston h, double move, double factor, unsigned steps, uint64_t seed)
       : model(h), shift(move), scale(factor),
         discount(std::exp(-h.rate * h.years)),
@@ -41,17 +42,52 @@ struct Node {
         bool hit = up ? high >= level : low <= level;
         for (double sign : {1., -1.}) {
           double pv = discount * std::max(0., sign * (spot - strike));
+          vanilla[k] = vanilla[k + 1] = pv;
+          live[k] = hit;
+          live[k + 1] = !hit;
           value[k++] = hit ? pv : 0;
           value[k++] = hit ? 0 : pv;
         }
       }
   }
 };
+// Split each path around the mean activation across stencil nodes.
+struct Diagnostic {
+  unsigned switches{}, paid{}, strikes{}, nonzero{};
+  double switching{}, absolute{}, largest{}, square{}, cube{}, fourth{};
+  void add(double result, double component, bool changed, bool crossed) {
+    switches += changed;
+    paid += changed && component != 0;
+    strikes += crossed;
+    nonzero += result != 0;
+    switching += component;
+    absolute += std::abs(result);
+    largest = std::max(largest, std::abs(result));
+    double q = result * result;
+    square += q;
+    cube += q * result;
+    fourth += q * q;
+  }
+  void write(double n, double mean) const {
+    double a = square / n, b = cube / n, m = mean * mean, v = a - m;
+    double skew =
+        v > 0 ? (b - 3 * mean * a + 2 * m * mean) / std::pow(v, 1.5) : 0;
+    double excess =
+        v > 0
+            ? (fourth / n - 4 * mean * b + 6 * m * a - 3 * m * m) / (v * v) - 3
+            : 0;
+    std::cout << ',' << switches << ',' << paid << ',' << strikes << ','
+              << nonzero << ',' << switching / n << ',' << mean - switching / n
+              << ',' << (absolute ? largest / absolute : 0) << ',' << skew
+              << ',' << excess;
+  }
+};
 struct Contrast {
   std::vector<std::pair<unsigned, double>> terms;
   std::array<Moments, 24> moments{};
   std::array<unsigned, 24> support{};
-  void add(const std::vector<Node> &nodes) {
+  std::array<Diagnostic, 24> diagnostics{};
+  void add(const std::vector<Node> &nodes, bool audit) {
     for (unsigned k = 0; k < 24; ++k) {
       double result = 0;
       bool active = false;
@@ -60,6 +96,19 @@ struct Contrast {
         active |= v > 0;
         result += w * v;
       }
+      if (audit) {
+        unsigned live = 0, itm = 0;
+        double plain = 0;
+        for (auto [i, w] : terms) {
+          live += nodes[i].live[k];
+          itm += nodes[i].vanilla[k] > 0;
+          plain += w * nodes[i].vanilla[k];
+        }
+        bool changed = live && live < terms.size();
+        diagnostics[k].add(result,
+                           changed ? result - plain * live / terms.size() : 0,
+                           changed, itm && itm < terms.size());
+      }
       support[k] += active;
       moments[k].add(result);
     }
@@ -67,7 +116,8 @@ struct Contrast {
 };
 } // namespace
 int main(int argc, char **argv) try {
-  if (argc != 6)
+  bool audit = argc == 7 && std::string(argv[6]) == "audit";
+  if (argc != 6 && !audit)
     throw std::invalid_argument("Expected strike obs steps paths seed");
   double strike = read(argv[1]);
   auto obs = read<unsigned>(argv[2]), steps = read<unsigned>(argv[3]),
@@ -106,10 +156,14 @@ int main(int argc, char **argv) try {
     for (auto &node : nodes)
       node.price(strike, obs, steps / obs);
     for (auto &row : rows)
-      row.add(nodes);
+      row.add(nodes, audit);
   }
   std::cout << std::setprecision(17)
-            << "index,distance,side,right,leg,value,se,support\n";
+            << "index,distance,side,right,leg,value,se,support";
+  if (audit)
+    std::cout << ",switches,paid_switches,strike_changes,nonzero,switch_value,"
+                 "smooth_value,largest_share,skew,excess";
+  std::cout << "\n";
   for (unsigned i = 0; i < m; ++i)
     for (unsigned k = 0; k < 24; ++k) {
       auto v = rows[i].moments[k].summary();
@@ -117,7 +171,10 @@ int main(int argc, char **argv) try {
                 << (k & 4 ? "up" : "down") << ',' << (k & 2 ? "put" : "call")
                 << ',' << (k & 1 ? "out" : "in") << ','
                 << rows[i].moments[k].mean << ',' << v.se << ','
-                << rows[i].support[k] << '\n';
+                << rows[i].support[k];
+      if (audit)
+        rows[i].diagnostics[k].write(paths, rows[i].moments[k].mean);
+      std::cout << '\n';
     }
 } catch (const std::exception &e) {
   std::cerr << e.what() << '\n';
