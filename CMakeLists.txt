@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(barrier_risk VERSION 0.9.5.3 LANGUAGES CXX)
+project(barrier_risk VERSION 0.9.5.4 LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(fourier SHARED cpp/fourier.cpp)
 target_compile_features(fourier PRIVATE cxx_std_20)
