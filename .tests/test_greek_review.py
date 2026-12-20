@@ -1,0 +1,81 @@
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from research.greek_replay import pool
+from research.greek_review import surface
+from research.stencils import Node, Plan
+
+ROOT = Path("evidence/greek_review")
+
+
+class Switches(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        b = Node(100, 0.02, 0.01, 30 / 365, 0.04, 1, 0.04, 0, 0)
+        plan = Plan(b)
+        plan.pair("delta", 0.5, lambda h: replace(b, spot=100 + h))
+        plan.pair("barrier", 0.5, lambda h: replace(b, shift=h))
+        cls.x = plan.execute(100, 21, 21, 4096, 126, audit=True)
+        cls.plain = plan.execute(100, 21, 21, 4096, 126)
+
+    def test_unchanged(self):
+        pd.testing.assert_frame_equal(self.plain, self.x[self.plain.columns])
+
+    def test_switch_parity(self):
+        x = self.x
+        np.testing.assert_allclose(x.smooth_value + x.switch_value, x.value, atol=1e-12)
+        np.testing.assert_allclose(
+            x.groupby(["distance", "side", "right", "metric"]).switch_value.sum(),
+            0,
+            atol=1e-12,
+        )
+
+    def test_support(self):
+        x = self.x
+        self.assertTrue((x.paid_switches <= x.switches).all())
+        self.assertTrue((x.largest_share.between(0, 1)).all())
+        self.assertEqual(x.query("metric=='price'").switches.sum(), 0)
+        self.assertGreater(x.paid_switches.sum(), 0)
+
+    def test_wall_only(self):
+        a = self.x.query("metric=='barrier'")
+        self.assertEqual(a.strike_changes.sum(), 0)
+        np.testing.assert_allclose(a.smooth_value, 0, atol=1e-12)
+
+
+class Review(unittest.TestCase):
+    def test_pool(self):
+        x = pd.DataFrame(
+            {
+                "value": [1.0, 3.0],
+                "paths": [10, 10],
+                "se": [0.3, 0.4],
+                "switch_value": [0, 0],
+                "smooth_value": [1, 3],
+                "largest_share": [0.2, 0.4],
+                "paid_switches": [1, 2],
+            }
+        )
+        y = pool(x)
+        self.assertEqual((y.pooled, y.pooled_se, y.empirical, y.paid), (2, 0.25, 1, 3))
+
+    def test_controls(self):
+        c = pd.read_csv(ROOT / "coverage.csv")
+        self.assertEqual(c.large.sum(), len(pd.read_csv(ROOT / "exceptions.csv")))
+        self.assertEqual(c.rows.sum(), 4032)
+
+    def test_mesh(self):
+        x = pd.read_csv(ROOT / "pilot_mesh.csv")
+        self.assertEqual(len(x), 8)
+        np.testing.assert_allclose(x.gap, x.value_fine - x.mesh24, atol=1e-12)
+
+    def test_missing_surface(self):
+        x = pd.read_csv("evidence/greeks/vega.csv")
+        fits = pd.read_csv("evidence/greeks/fits.csv")
+        self.assertEqual(len(surface(x, fits)), 24)
+        with self.assertRaises(ValueError):
+            surface(x, fits.iloc[:-1])

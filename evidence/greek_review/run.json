@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "evidence/greeks/design.csv": "aca6544d44854dc35debc5820dcbc586a03c973470c8a0bfa7a7c3648350cec3",
+    "evidence/population/points.csv": "6fff304d16181e2aac00374dee480bb307541c1530d5c896c243de15102391a2",
+    "scratch/build/path_risk": "8fec8ee07740a3797de1f08e88ca878bdd0322fcfc30e1a36c1ea6e22498d85a",
+    "research/historical_risk.py": "b650d7ccdcf04cb87a07d0cb94f3a7602532efd4a3f57c4bb0404f30cc332bf9",
+    "research/stencils.py": "e212edbf87486da4259798462ecdf6937961b12fa7ce352d8dd832f57f713255"
+  },
+  "pilot": false,
+  "dates": 123,
+  "jobs": 161,
+  "rows": 390864,
+  "design": "aca6544d44854dc35debc5820dcbc586a03c973470c8a0bfa7a7c3648350cec3",
+  "binary": "8fec8ee07740a3797de1f08e88ca878bdd0322fcfc30e1a36c1ea6e22498d85a",
+  "archives": {
+    "greeks.zip": "cbc15465d89cece97b4a86d3a6f8dd45ce4da16705ebd945b9dbd68c44148db7",
+    "surface.zip": "5ce8a6caa29d2c4d9229e5a24569b1ca8bcd692d3f41c7c8f62c38b459874357"
+  }
+}

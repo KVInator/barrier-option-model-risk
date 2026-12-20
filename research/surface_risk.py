@@ -18,13 +18,15 @@ from research.stencils import Plan
 from research.validation import implied
 
 
-def refits(data):
+def refits(data, width=0.01, floor=0.01):
+    if not 0 < width <= floor:
+        raise ValueError("Invalid surface support")
     iv = np.array([implied(row, row.mid) for row in data.itertuples()])
-    keep = np.isfinite(iv) & (iv > 0.01)
+    keep = np.isfinite(iv) & (iv > floor)
     block = data.loc[keep].copy()
     if block.days.nunique() < 3 or (~block.test).sum() < 30:
         raise ValueError("Insufficient invertible mids")
-    for bump in [-0.01, 0, 0.01]:
+    for bump in [-width, 0, width]:
         block["mid"] = [
             ql.blackFormula(
                 ql.Option.Call if r.k >= 0 else ql.Option.Put,
@@ -56,6 +58,7 @@ def main():
     parser.add_argument("panel", type=Path)
     parser.add_argument("--options", type=Path, required=True)
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--review", action="store_true")
     args = parser.parse_args()
     if (
         digest(args.panel)
@@ -73,37 +76,49 @@ def main():
         print(date, flush=True)
         _, pairs = archive.inspect("spx_eod_" + date[:7].replace("-", "") + ".txt")
         data = select(pairs[pairs.date == date], market, early)
-        rows = list(refits(data))
-        fits.extend(dict(date=date, **f) for f in rows)
-        row, models = inputs(date, s, cache, p)
+        budget = paths * (8 if args.review else 2)
+        stream = seed + (40 if args.review else 30)
+        for width in [0.005, 0.01, 0.02] if args.review else [0.01]:
+            rows = list(refits(data, width, 0.02 if args.review else 0.01))
+            fits.extend(dict(date=date, width=width, **f) for f in rows)
+            row, models = inputs(date, s, cache, p)
 
-        def node(f, models=models):
-            return replace(
-                models["Heston"], initial=f["v0"], **{k: f[k] for k in NAMES[1:]}
+            def node(f, models=models):
+                return replace(
+                    models["Heston"], initial=f["v0"], **{k: f[k] for k in NAMES[1:]}
+                )
+
+            plan = Plan(node(rows[1]))
+            plan.pair(
+                "surface", width, lambda h, rows=rows: node(rows[2 if h > 0 else 0])
             )
-
-        plan = Plan(node(rows[1]))
-        plan.pair("surface", 0.01, lambda h, rows=rows: node(rows[2 if h > 0 else 0]))
-        plan.pair("initial_vol", 0.01, plan.base.vol)
-        plan.add(
-            "difference",
-            0.01,
-            [
-                (node(rows[2]), 50),
-                (node(rows[0]), -50),
-                (plan.base.vol(0.01), -50),
-                (plan.base.vol(-0.01), 50),
-            ],
-        )
-        results.append(
-            plan.execute(
-                row.strike * 100 / row.spot, row.obs, row.steps, paths * 2, seed + 30
-            ).assign(date=date, seed=seed + 30, paths=paths * 2)
-        )
+            plan.pair("initial_vol", width, plan.base.vol)
+            plan.add(
+                "difference",
+                width,
+                [
+                    (node(rows[2]), 0.5 / width),
+                    (node(rows[0]), -0.5 / width),
+                    (plan.base.vol(width), -0.5 / width),
+                    (plan.base.vol(-width), 0.5 / width),
+                ],
+            )
+            results.append(
+                plan.execute(
+                    row.strike * 100 / row.spot, row.obs, row.steps, budget, stream
+                ).assign(date=date, seed=stream, paths=budget)
+            )
     dest = Path("scratch/surface-pilot.zip" if args.pilot else "scratch/surface.zip")
+    if args.review:
+        dest = dest.with_name("review-" + dest.name)
     with ZipFile(dest, "w", ZIP_DEFLATED) as z:
         z.writestr("fits.csv", pd.DataFrame(fits).to_csv(index=False))
         z.writestr("vega.csv", pd.concat(results).to_csv(index=False))
+        if args.review:
+            from research.greek_review import surface
+
+            checks = surface(pd.concat(results), pd.DataFrame(fits))
+            z.writestr("checks.csv", checks.to_csv(index=False))
     print(dest)
 
 
