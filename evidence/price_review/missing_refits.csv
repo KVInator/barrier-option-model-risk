@@ -1,0 +1,10 @@
+date,scenario
+2020-02-27,spread_relax_rho
+2020-03-23,spread_relax_rho
+2020-06-19,points_relax_rho
+2020-12-09,spread_fast
+2020-12-09,spread_relax_kappa
+2020-12-09,spread_slow
+2022-12-14,spread_fast
+2022-12-14,spread_relax_kappa
+2022-12-14,spread_slow

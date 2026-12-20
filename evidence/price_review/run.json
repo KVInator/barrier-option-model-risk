@@ -1,0 +1,24 @@
+{
+  "archive": "e11726dd566f7c9b24fece6c21cf67d382e583a0c4aff1a27242658553bc526c",
+  "pilot_archive": "82f28831c2d2e2b4d4f8c5b6f76da586b98b182acc7dbd7f804f211b7e534977",
+  "pilot_rows": 4320,
+  "refits_priced": 335,
+  "zeros": 6553,
+  "original": {
+    "pilot": false,
+    "population": "6fff304d16181e2aac00374dee480bb307541c1530d5c896c243de15102391a2",
+    "spread_population": "4e7485ee0611e0165fb98741515bba64beb14738ed9df5de7f066087067cf1ca",
+    "manifest": "10eefcb3fa6c16ba7025d4dc7b852c98a2fec3358efe4aa17b09822fd7425b90",
+    "requested": 2715,
+    "priced": 2670,
+    "complete_dates": 2670,
+    "core": 128160,
+    "central": 21360,
+    "all_rows": 287376,
+    "exceptions": 45,
+    "max_decomposition_error": 1.298603152094513e-15,
+    "max_parity": 0.0,
+    "max_match_refinement": 3.387383458175464e-07,
+    "sparse_core": 16873
+  }
+}
