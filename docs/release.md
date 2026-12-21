@@ -87,3 +87,7 @@ The old Mac run recorded 2,714 accepted point fits and six reference failures. T
 The barrier diagnostic reports the largest price movement across a controlled 30-day ATM case at 100 spot, 5% barriers, zero yield and the session's one-month rate. It uses QE-M, 84 steps, 16,384 paths and seed 981 for both vectors. This sensitivity screen does not replace a complete historical repricing or determine acceptance.
 
 Linux checks passed 203 Python tests, nine native tests and 80 pilot fits. Individual Treasury retrieval was only partially available. Full Mac recovery remains pending.
+
+## Reconciliation in v0.9.8.2
+
+The Mac archive supersedes the pending comparison above. See [fit stability](stability.md) for the six recoveries, the separately recorded pilot drift and independent paired runs. The frozen restore now exits before scheduling any provider requests. The submitted Mac terminal log showed all five original digests and identical public and full panel hashes after restoration. The earlier live attempt had three changed files and HTTP 403 for the two FRED inputs. Rebuilding from a local snapshot and obtaining the same vintage from live providers remain separate capabilities.
