@@ -1,0 +1,20 @@
+{
+  "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "archives": {
+    "public": "0ad189b0ca6766a8f71bdd4cf652dd24f38de2b3f786b8e7189a386348b837e8",
+    "pilot": "8ef8907f450befb0d9b918e1cacfa1670637e75f84f2e8eea40476ddd32529a6",
+    "full": "73eb3ac2bdb7658fb70df644653fa1ac0115eef87fddbe62260d245668eb59f8",
+    "repricing": "e11726dd566f7c9b24fece6c21cf67d382e583a0c4aff1a27242658553bc526c"
+  },
+  "public": 33880,
+  "pilot": 480,
+  "requested": 2670,
+  "included": 2649,
+  "events": 31788,
+  "contracts": 127152,
+  "supported": 108050,
+  "mismatch_dates": 1450,
+  "max_refinement": 3.4981462171401745e-11,
+  "max_gap_error": 1.2073675392798577e-15,
+  "max_split_error": 2.7755575615628914e-15
+}
