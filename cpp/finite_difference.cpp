@@ -101,14 +101,15 @@ class Surface {
 public:
   Surface(Heston model, bool up, bool cont, int cells, int levels, int steps,
           double width, double cap)
-      : h(model), nv(levels + 1), dt(h.years / steps), upper(up),
-        continuous(cont) {
+      : h(model), nv(0), dt(0), upper(up), continuous(cont) {
     h.validate();
     if (cells < 2 || cells > 100 || levels < 2 || levels > 500 || steps < 1 ||
         steps > 20000 ||
         !(width >= .2 && width <= 2 && cap > std::max(h.initial, h.theta) &&
           cap < 20))
       throw std::invalid_argument("Invalid PDE mesh");
+    nv = levels + 1;
+    dt = h.years / steps;
     dx = std::abs(std::log(up ? 1.05 : .95)) / (cells + (cont ? 0. : .5));
     int n = std::ceil(width / dx);
     origin = cont && !up ? cells : n;

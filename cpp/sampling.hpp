@@ -42,6 +42,10 @@ struct Moments {
     m2 += d * (x - mean);
   }
   Estimate summary() const {
+    if (count < 2)
+      throw std::logic_error("Need two paths to estimate uncertainty");
+    if (!std::isfinite(mean) || !std::isfinite(m2) || m2 < 0)
+      throw std::overflow_error("Invalid sample moments");
     return {mean, std::sqrt(m2 / (count - 1) / count), positive};
   }
 };

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numbers>
 #include <stdexcept>
 
 namespace barrier {
@@ -14,6 +15,8 @@ void Market::validate(double strike) const {
     throw std::invalid_argument("Invalid carry");
 }
 bool Barrier::touched(double spot) const {
+  if (!std::isfinite(spot) || spot <= 0)
+    throw std::invalid_argument("Invalid observation");
   if (!std::isfinite(level) || level <= 0)
     throw std::invalid_argument("Invalid barrier");
   return side == Side::Down ? spot <= level : spot >= level;
@@ -30,6 +33,21 @@ Real mass(Real a, Real b) {
   const auto cdf = [](Real x) { return std::erfc(-x / std::sqrt(2.L)) / 2; };
   return cdf(b) - cdf(a);
 }
+// Normal upper tail with the Gaussian exponential factored out.
+// Beyond 12 standard deviations the Mills series reaches machine precision.
+Real scaled_tail(Real x) {
+  if (x < 12)
+    return std::exp(x * x / 2) * std::erfc(x / std::sqrt(2.L)) / 2;
+  Real term = 1, sum = 1;
+  for (int n = 1; n <= 32; ++n) {
+    term *= -(2 * n - 1) / (x * x);
+    sum += term;
+    if (std::abs(term) <= std::numeric_limits<Real>::epsilon())
+      break;
+  }
+  return sum / (x * std::sqrt(2 * std::numbers::pi_v<Real>));
+}
+
 struct Kernel {
   Real s, k, v, mu, discount;
   Right right;
@@ -37,6 +55,32 @@ struct Kernel {
       : s(m.spot), k(strike), v(m.volatility * std::sqrt(Real(m.years))),
         mu((Real(m.rate) - m.yield) * m.years - v * v / 2),
         discount(std::exp(-Real(m.rate) * m.years)), right(kind) {}
+  // The reflected mean can lie far beyond the wall. Combine the image
+  // weight with the Gaussian at the wall BEFORE taking either exponential.
+  Real reflected(Real wall, Real lo, Real hi) const {
+    if (right == Right::Call)
+      lo = std::max(lo, std::log(k / s));
+    else
+      hi = std::min(hi, std::log(k / s));
+    if (lo >= hi)
+      return 0;
+    auto tail = [&](Real endpoint, Real drift) -> Real {
+      if (!std::isfinite(endpoint))
+        return 0;
+      const Real z = (wall - drift) / v;
+      const Real distance = std::abs(endpoint - wall) / v;
+      const Real offset = std::abs(wall + drift) / v;
+      return std::exp(-z * z / 2 - distance * (offset + distance / 2)) *
+             scaled_tail(offset + distance);
+    };
+    auto integral = [&](Real drift) {
+      return std::abs(tail(lo, drift) - tail(hi, drift));
+    };
+    const Real stock = s * std::exp(mu + v * v / 2) * integral(mu + v * v);
+    const Real cash = k * integral(mu);
+    return discount * (right == Right::Call ? stock - cash : cash - stock);
+  }
+
   // Discounted integral over log(S_T/S_0) with a shifted origin.
   Real value(Real shift, Real lo, Real hi) const {
     Real cutoff = std::log(k / s);
@@ -68,8 +112,13 @@ Split continuous(const Market &m, double strike, Right right, Barrier barrier) {
   const Kernel kernel(m, strike, right);
   const Real b = std::log(Real(barrier.level) / m.spot);
   const Real lo = b < 0 ? b : -inf, hi = b < 0 ? inf : b;
-  const Real weight = std::exp(2 * b * kernel.mu / (kernel.v * kernel.v));
-  double out = kernel.value(0, lo, hi) - weight * kernel.value(2 * b, lo, hi);
+  const Real exponent = 2 * b * kernel.mu / (kernel.v * kernel.v);
+  // Both tilted and untilted image means must be outside the safe domain.
+  const Real image =
+      exponent > 300 && b * (b + kernel.mu + kernel.v * kernel.v) > 0
+          ? kernel.reflected(b, lo, hi)
+          : std::exp(exponent) * kernel.value(2 * b, lo, hi);
+  double out = kernel.value(0, lo, hi) - image;
   if (!std::isfinite(out) || out < -1e-11 * m.spot ||
       out > plain + 1e-11 * m.spot)
     throw std::overflow_error("Unstable reflection integral");
