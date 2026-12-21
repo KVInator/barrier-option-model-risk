@@ -200,7 +200,7 @@ def replay(root, mode, panel, options):
     else:
         pilot = mode == "pilot"
         run("history", "--options", options, *(["--pilot"] if pilot else []))
-        compare_history(
+        return compare_history(
             root / ("scratch/history-pilot" if pilot else "scratch/history"),
             pilot,
             panel,
@@ -252,13 +252,13 @@ def main():
                 link.symlink_to(source, target_is_directory=True)
             if link.resolve() != source:
                 raise ValueError(f"Unexpected link {link}")
-        replay(
+        result = replay(
             root,
             args.mode,
             args.panel.resolve(),
             args.options.resolve() if args.options else None,
         )
-        state = "PASS"
+        state = result or "PASS"
     except AssertionError:
         state = "REVIEW REQUIRED"
         raise

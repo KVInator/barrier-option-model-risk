@@ -28,12 +28,12 @@ def geometry(model, p, q, weights, h=1e-5):
     _, s, v = np.linalg.svd(jac, full_matrices=False)
     move = (q - p) / abs(p)
     length = np.linalg.norm(move)
-    return dict(
-        strong=s[0],
-        weak=s[-1],
-        condition=s[0] / s[-1],
-        weak_share=(v[-1] @ move / length) ** 2 if length else np.nan,
-    )
+    return {
+        "strong": s[0],
+        "weak": s[-1],
+        "condition": s[0] / s[-1],
+        "weak_share": (v[-1] @ move / length) ** 2 if length else np.nan,
+    }
 
 
 def study(panel, options):

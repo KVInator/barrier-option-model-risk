@@ -94,6 +94,12 @@ def restore(folder, expected):
                 copy.replace(RAW / name)
 
 
+def write_report(report):
+    payload = json.dumps(report, indent=2)
+    (RAW / "sources.json").write_text(payload + "\n")
+    print(payload)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frozen", type=Path)
@@ -102,6 +108,18 @@ def main():
     expected = json.loads(Path("evidence/full/summary.json").read_text())["inputs"]
     if args.frozen:
         restore(args.frozen, expected)
+        report = {
+            name: {
+                "state": "frozen",
+                "source": "verified local snapshot",
+                "sha256": digest(RAW / name),
+            }
+            for name in expected
+        }
+        if any(report[k]["sha256"] != v for k, v in expected.items()):
+            raise ValueError("Restored snapshot changed")
+        write_report(report)
+        return
     sources = json.loads(Path("config/sources.json").read_text())
     report = {}
     with ThreadPoolExecutor(5) as pool:
@@ -116,8 +134,7 @@ def main():
                     "sha256": sha,
                     "source": job.result(),
                 }
-    (RAW / "sources.json").write_text(json.dumps(report, indent=2))
-    print(json.dumps(report, indent=2))
+    write_report(report)
     if any(row["state"] == "BLOCKED" for row in report.values()):
         raise SystemExit(
             "Incomplete inputs. Retry or use --frozen with an audited raw directory."

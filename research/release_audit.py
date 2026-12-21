@@ -89,7 +89,7 @@ def audit(path):
             require(len(details) == (56 if small else 6), "Unexpected challenges")
             expected_status = "NUMERICAL DRIFT" if small else "PENDING RECOVERY"
             require(flagged.status.eq(expected_status).all(), "Unexpected verdict")
-            for key, v in details.items():
+            for v in details.values():
                 require(
                     all(
                         abs(v["fresh"][metric] - v["original"][metric]) <= 0.001
@@ -108,12 +108,12 @@ def audit(path):
                         and v["max_barrier_change"] == 0,
                         "Recovery",
                     )
-            results["pilot" if small else "history"] = dict(
-                comparisons=len(table),
-                challenged=len(details),
-                max_gap=max(v["fresh"]["gap"] for v in details.values()),
-                max_change=max(v["fresh"]["change"] for v in details.values()),
-            )
+            results["pilot" if small else "history"] = {
+                "comparisons": len(table),
+                "challenged": len(details),
+                "max_gap": max(v["fresh"]["gap"] for v in details.values()),
+                "max_change": max(v["fresh"]["change"] for v in details.values()),
+            }
         near = pd.read_csv("evidence/historical_review/targets.csv").set_index(KEY)
         require(set(near[near.failed].index) == set(details), "Failure keys")
         records = standard.set_index(KEY).loc[list(details)]
