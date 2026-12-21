@@ -1,6 +1,7 @@
 // Stream pathwise linear combinations before estimating sampling uncertainty.
 #include "arguments.hpp"
 #include "heston.hpp"
+#include "observations.hpp"
 #include <array>
 #include <iomanip>
 #include <iostream>
@@ -23,7 +24,8 @@ struct Node {
 
   void price(double strike, unsigned obs, unsigned stride) {
     State state{0, model.initial};
-    double spot = model.spot, low = spot, high = spot;
+    double spot = model.spot;
+    ObservedRange range(spot);
     for (unsigned j = 0; j < obs; ++j) {
       for (unsigned i = 0; i < stride; ++i) {
         if (model.xi == 0)
@@ -32,14 +34,13 @@ struct Node {
           step.advance_aligned(state, rng);
       }
       spot = model.spot * std::exp(state.log_return);
-      low = std::min(low, spot);
-      high = std::max(high, spot);
+      range.observe(spot);
     }
     unsigned k = 0;
     for (double d : {3., 5., 10.})
       for (bool up : {false, true}) {
         double level = (100 + (up ? d : -d)) * scale + shift;
-        bool hit = up ? high >= level : low <= level;
+        bool hit = range.touched(up ? Side::Up : Side::Down, level);
         for (double sign : {1., -1.}) {
           double pv = discount * std::max(0., sign * (spot - strike));
           vanilla[k] = vanilla[k + 1] = pv;

@@ -1,0 +1,24 @@
+#pragma once
+#include "pricing.hpp"
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace barrier {
+// Include entry. All observations and thresholds use the same units.
+class ObservedRange {
+  double minimum, maximum;
+
+public:
+  explicit ObservedRange(double entry = 0) : minimum(entry), maximum(entry) {}
+  void observe(double value) {
+    if (!std::isfinite(value))
+      throw std::overflow_error("Nonfinite monitored observation");
+    minimum = std::min(minimum, value);
+    maximum = std::max(maximum, value);
+  }
+  bool touched(Side side, double threshold) const {
+    return side == Side::Down ? minimum <= threshold : maximum >= threshold;
+  }
+};
+} // namespace barrier

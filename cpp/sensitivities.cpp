@@ -1,17 +1,19 @@
 // Same-path central differences for fixed strike single barriers.
 #include "arguments.hpp"
 #include "heston.hpp"
+#include "observations.hpp"
 #include <array>
 #include <iomanip>
 #include <iostream>
 using namespace barrier;
 namespace {
 struct Path {
-  double low = 0, high = 0, last = 0;
+  ObservedRange range;
+  double last = 0;
   double value(double spot, double level, bool up, bool call,
                bool knock_in) const {
     bool hit =
-        up ? high >= std::log(level / spot) : low <= std::log(level / spot);
+        range.touched(up ? Side::Up : Side::Down, std::log(level / spot));
     return hit == knock_in
                ? std::max(0., (call ? 1 : -1) * (spot * std::exp(last) - 100))
                : 0.;
@@ -65,8 +67,7 @@ int main(int argc, char **argv) try {
         step.advance(state, rng);
       auto observe = [&](Path &p) {
         p.last = state.log_return;
-        p.low = std::min(p.low, p.last);
-        p.high = std::max(p.high, p.last);
+        p.range.observe(p.last);
       };
       observe(path);
       if (j % 3 == 0)

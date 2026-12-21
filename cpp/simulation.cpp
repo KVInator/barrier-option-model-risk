@@ -1,5 +1,6 @@
-#include "sampling.hpp"
+#include "observations.hpp"
 #include "pricing.hpp"
+#include "sampling.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -46,8 +47,8 @@ std::array<Result, 4> simulate(const Market &m, double strike, double lower,
   if (!grid.steps || grid.paths < 2 || lower >= upper)
     throw std::invalid_argument("Invalid grid or levels");
   const Barrier down{Side::Down, lower}, up{Side::Up, upper};
-  const bool initial_down = down.touched(m.spot),
-             initial_up = up.touched(m.spot);
+  down.touched(m.spot);
+  up.touched(m.spot);
   Normal noise(grid.seed);
   const double dt = m.years / grid.steps,
                diffusion = m.volatility * std::sqrt(dt);
@@ -61,15 +62,16 @@ std::array<Result, 4> simulate(const Market &m, double strike, double lower,
   for (std::uint64_t i = 0; i < grid.paths; ++i) {
     double x = 0;
     Bridge lower_path, upper_path;
-    bool below = initial_down, above = initial_up;
+    ObservedRange range;
     for (std::uint32_t j = 0; j < grid.steps; ++j) {
       const double previous = x;
       x += drift + diffusion * noise.next();
       lower_path.advance(previous - low, x - low, variance);
       upper_path.advance(high - previous, high - x, variance);
-      below |= x <= low;
-      above |= x >= high;
+      range.observe(x);
     }
+    const bool below = range.touched(Side::Down, low),
+               above = range.touched(Side::Up, high);
     double diff = m.spot * std::exp(x) - strike;
     for (int k = 0; k < 2; ++k) {
       double pv = discount * std::max(k == 0 ? diff : -diff, 0.);

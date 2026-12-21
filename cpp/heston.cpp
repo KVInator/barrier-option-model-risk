@@ -41,7 +41,8 @@ void HestonStep::advance_euler(State &state, double z,
   if (!std::isfinite(state.variance) || !std::isfinite(state.log_return))
     throw std::overflow_error("Invalid coupled state");
 }
-void HestonStep::quadratic_exponential(State &state, Normal &rng, bool aligned) const {
+void HestonStep::quadratic_exponential(State &state, Normal &rng,
+                                       bool aligned) const {
   const double v = state.variance;
   const double residual = v * (1 - decay_loss);
   const double mean = residual + model.theta * decay_loss;

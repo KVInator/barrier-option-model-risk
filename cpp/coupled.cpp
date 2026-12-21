@@ -1,6 +1,7 @@
 // Aggregate fine Gaussian increments exactly over each coarse Euler interval.
 #include "arguments.hpp"
 #include "heston.hpp"
+#include "observations.hpp"
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
@@ -8,13 +9,10 @@ using namespace barrier;
 namespace {
 struct Trajectory {
   State state;
-  double low = 0, high = 0;
-  void observe() {
-    low = std::min(low, state.log_return);
-    high = std::max(high, state.log_return);
-  }
+  ObservedRange range{};
   double pv(bool up, bool call, bool knock_in) const {
-    bool hit = up ? high >= std::log(1.05) : low <= std::log(.95);
+    bool hit =
+        range.touched(up ? Side::Up : Side::Down, std::log(up ? 1.05 : .95));
     return hit == knock_in
                ? 100 * std::max(0.,
                                 (call ? 1 : -1) * std::expm1(state.log_return))
@@ -65,7 +63,7 @@ int main(int argc, char **argv) try {
         l.update(z, orth, i, fine / l.n);
       if (i % (fine / 21) == 0)
         for (auto &l : levels)
-          l.path.observe();
+          l.path.range.observe(l.path.state.log_return);
     }
     for (size_t j = 1; j < levels.size(); ++j)
       for (int m = 0; m < 8; ++m) {
