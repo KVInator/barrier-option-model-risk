@@ -21,6 +21,30 @@ def simulate(params, days, obs, offsets, seed, subdivisions, paths=32768):
     return pd.read_csv(StringIO(out))
 
 
+def select_dates(x: pd.DataFrame, pilot: bool):
+    x = x.copy()
+    # First origin in each calendar quarter within each observation-count class.
+    x["group"] = x.obs.eq(x.observed).map({True: "equal", False: "different"})
+    if not pilot:
+        dates = (
+            x.sort_values("date")
+            .groupby([pd.to_datetime(x.date).dt.to_period("Q"), "group"])
+            .date.first()
+        )
+        x = x[x.date.isin(dates)]
+    return x
+
+
+def summarize(result: pd.DataFrame):
+    keys = ["group", "model", "sub", "side"]
+    s = result.groupby(keys)[
+        ["baseline", "uniform", "actual", "shift", "replay_error", "hit", "SU EWMA"]
+    ].mean()
+    s["dates"] = result.groupby(keys).size()
+    s["mc_se"] = result.groupby(keys).paired_var.sum() ** 0.5 / s.dates
+    return s
+
+
 def run(panel: Path, archive: Path, pilot: bool):
     mode = "pilot" if pilot else "full"
     with ZipFile(archive) as z:
@@ -35,15 +59,7 @@ def run(panel: Path, archive: Path, pilot: bool):
         x = pd.read_csv(z.open("events.csv")).query("rule=='daily' and distance==5")
     if len(x) != 2 * (40 if pilot else 2649) or x.duplicated(["date", "side"]).any():
         raise ValueError("Incomplete daily sample")
-    # First origin in each calendar quarter within each observation-count class.
-    x["group"] = x.obs.eq(x.observed).map({True: "equal", False: "different"})
-    if not pilot:
-        dates = (
-            x.sort_values("date")
-            .groupby([pd.to_datetime(x.date).dt.to_period("Q"), "group"])
-            .date.first()
-        )
-        x = x[x.date.isin(dates)]
+    x = select_dates(x, pilot)
     index = pd.DatetimeIndex(pd.read_csv(panel).date)
     fits = (
         pd.read_csv("evidence/population/points.csv")
@@ -92,12 +108,10 @@ def run(panel: Path, archive: Path, pilot: bool):
         raise ValueError("Incomplete calendar replay")
     result = pd.concat(rows)
     result["paired_var"] = result.paired_se**2
-    keys = ["group", "model", "sub", "side"]
-    s = result.groupby(keys)[
-        ["baseline", "uniform", "actual", "shift", "replay_error", "hit", "SU EWMA"]
-    ].mean()
-    s["dates"] = result.groupby(keys).size()
-    s["mc_se"] = result.groupby(keys).paired_var.sum() ** 0.5 / s.dates
+    result = result.rename(columns={"paths": "baseline_paths"}).assign(
+        calendar_paths=32768
+    )
+    s = summarize(result)
     dest = Path("scratch/calendar-" + mode)
     dest.mkdir(exist_ok=True)
     result.to_csv(dest / "detail.csv", index=False)
