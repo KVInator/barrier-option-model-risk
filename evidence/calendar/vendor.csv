@@ -1,0 +1,5 @@
+date,checkpoint_expiry,checkpoint_days,calendar_days,day_rows,expiry_rows,selected_strike_rows,unix_agrees,rounded_dte_agrees,unix_dates,expiry,matches_archive
+2018-11-05,2018-12-05,30,30,6204,121,1,121,121,2018-12-05,2018-12-05,True
+2018-11-06,2018-12-05,29,29,6134,121,1,121,121,2018-12-05,2018-12-05,True
+2019-04-05,2019-05-05,30,30,6550,105,1,105,105,2019-05-05,2019-05-05,True
+2019-04-12,2019-05-12,30,30,6577,106,1,106,106,2019-05-12,2019-05-12,True

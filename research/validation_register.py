@@ -30,7 +30,8 @@ def register(root: Path = ROOT) -> pd.DataFrame:
     calendar = meta("challenge/calendar.json")
     historical = meta("calendar/run.json")
     if (
-        historical["panel"] != q["panel"]
+        not historical["original_inputs"]
+        or historical["panel"] != q["panel"]
         or q["panel"] != p["panel"]
         or calendar["panel"] != q["panel"]
         or calendar["archive"] != q["archives"]["pilot"]
@@ -232,7 +233,7 @@ def register(root: Path = ROOT) -> pd.DataFrame:
         "Remove only inconsistent expiries and retain original estimates",
         f"{int(x.dates.iloc[0] - x.dates.iloc[1])} exclusions and {x[['down', 'up']].diff().abs().max().max():.6g} maximum probability movement",
         "limited",
-        "Original vendor date and timestamp trace pending. No expiry substitution.",
+        "Vendor fields agree. Sunday settlement remains unverified.",
     )
     r = read("calendar/replay.csv").iloc[-1]
     record(
@@ -242,7 +243,7 @@ def register(root: Path = ROOT) -> pd.DataFrame:
         "Exact 95% binomial interval for pooled fresh streams",
         f"{int(r.hits)} hits in {int(r.paths)} paths against {r.reference:.7f}",
         "checked" if r.low <= r.reference <= r.high else "open",
-        "Reconstructed carry and volatility. Conditional test of one simulation.",
+        "Original checkpoint inputs. Conditional test of one simulation.",
     )
     x = read("closure/register.csv")
     record(
