@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.6.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.7** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/engineering.md)
 
 ## Does the calendar change the model comparison?
 
