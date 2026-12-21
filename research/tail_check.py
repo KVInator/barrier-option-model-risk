@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
@@ -12,7 +13,7 @@ from research.passage_scores import losses
 from research.physical import MODELS, History, frame
 
 
-def challenge(panel: Path, dest: Path):
+def challenge(panel: Path, dest: Path, archive: Path | None = None):
     if (
         digest(panel)
         != json.loads(Path("evidence/probability-public/run.json").read_text())["panel"]
@@ -25,6 +26,21 @@ def challenge(panel: Path, dest: Path):
         for i in np.flatnonzero(history.month)
         if 630 <= i <= len(p) - 22 and p.study_close.iloc[i : i + 22].notna().all()
     ]
+    horizons = dict.fromkeys(origins, 21)
+    if archive:
+        with ZipFile(archive) as z:
+            meta = json.loads(z.read("run.json"))
+            if meta["panel"] != digest(panel) or meta["mode"] != "full":
+                raise ValueError("Wrong matched population")
+            events = (
+                pd.read_csv(z.open("events.csv"))
+                .query("rule=='daily' and distance==10 and side=='down'")
+                .sort_values("i")
+            )
+        if len(events) != 2649 or events.date.duplicated().any():
+            raise ValueError("Incomplete tail sample")
+        sample = events.groupby(events.date.str[:7]).head(1)
+        horizons = dict(zip(sample.i, sample.h, strict=True))
     results = []
     for floor, seed, n in [
         (2.01, 71000000, 4096),
@@ -35,9 +51,9 @@ def challenge(panel: Path, dest: Path):
         if floor != history.floor:
             history = History(p, floor=floor)
         rows = []
-        for i in origins:
-            paths = history.paths(i, 21, n, seed=seed)
-            rows.extend(history.events(i, 21, paths, [10], {"daily": np.arange(21)}))
+        for i, h in horizons.items():
+            paths = history.paths(i, h, n, seed=seed)
+            rows.extend(history.events(i, h, paths, [10], {"daily": np.arange(h)}))
         x = frame(rows, p)
         for side, g in x.groupby("side"):
             b, l = losses(g, n)
@@ -57,7 +73,7 @@ def challenge(panel: Path, dest: Path):
                         l[:, j].mean(),
                     ]
                 )
-        if seed == 71000000:
+        if seed == 71000000 and not archive:
             fits = pd.read_csv("evidence/probability-public/fits.csv")
             for i in fits.session:
                 if i not in history.fits:
@@ -78,13 +94,28 @@ def challenge(panel: Path, dest: Path):
             flags.to_csv(dest / "boundaries.csv")
     table = pd.DataFrame(
         results,
-        columns="floor seed paths side model dates realised forecast zero brier logloss".split(),
+        columns=[
+            "floor",
+            "seed",
+            "paths",
+            "side",
+            "model",
+            "dates",
+            "realised",
+            "forecast",
+            "zero",
+            "brier",
+            "logloss",
+        ],
     )
-    table.to_csv(dest / "tails.csv", index=False)
+    dest.mkdir(parents=True, exist_ok=True)
+    table.to_csv(dest / ("matched.csv" if archive else "tails.csv"), index=False)
     print(table.query("side=='down' and model in ['Student','SU EWMA']"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", type=Path)
-    challenge(parser.parse_args().panel, Path("scratch/tail-check"))
+    parser.add_argument("--matched", type=Path)
+    args = parser.parse_args()
+    challenge(args.panel, Path("scratch/tail-check"), args.matched)
