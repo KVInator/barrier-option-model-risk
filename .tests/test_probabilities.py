@@ -138,3 +138,37 @@ class PassageTests(unittest.TestCase):
             np.testing.assert_allclose(
                 result.query("contrast=='H_minus_B'").estimate, 0.1
             )
+
+
+class ScheduledHits(unittest.TestCase):
+    def test_offsets_and_exact_touches(self):
+        from research.physical import PassageGrid
+
+        paths = np.random.default_rng(812).normal(0, 0.05, (7, 101, 32))
+        paths[:, 0] = 0
+        paths[:, 0, 3] = np.log1p(-0.05)
+        paths[:, 0, 7] = np.log1p(0.05)
+        paths[:, 1, 22:] = 10
+        grid = PassageGrid(paths, 21, [3, 5, 10])
+        for indices in [np.array([3, 7, 20]), np.arange(21), np.array([20])]:
+            observed = paths[:, :, indices]
+            actual = grid.counts(indices)
+            for i, level in enumerate([0.03, 0.05, 0.1]):
+                np.testing.assert_array_equal(
+                    actual[0, i], (observed.min(2) <= np.log1p(-level)).sum(1)
+                )
+                np.testing.assert_array_equal(
+                    actual[1, i], (observed.max(2) >= np.log1p(level)).sum(1)
+                )
+
+    def test_invalid_offsets_and_paths(self):
+        from research.physical import PassageGrid
+
+        paths = np.zeros((7, 2, 3))
+        grid = PassageGrid(paths, 3, [5])
+        for offsets in [[], [0], [-1, 2], [2, 2], [1, 0, 2], [0.0, 2.0], [2**32, 2]]:
+            with self.subTest(offsets=offsets), self.assertRaises(ValueError):
+                grid.counts(offsets)
+        paths[0, 1, 2] = np.nan
+        with self.assertRaises(ValueError):
+            grid.counts([2])

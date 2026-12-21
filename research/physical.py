@@ -2,7 +2,6 @@
 
 import ctypes as ct
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -25,16 +24,80 @@ MODELS = [
 
 @lru_cache
 def kernel():
-    lib = next(
-        f
-        for f in Path("scratch/build").glob("libphysical.*")
-        if f.suffix in {".so", ".dylib"}
-    )
-    fn = ct.CDLL(str(lib.resolve())).physical
-    array = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
-    fn.argtypes = [ct.c_int, ct.c_int, ct.c_uint64, array, array, ct.c_int, array]
-    fn.restype = ct.c_int
-    return fn
+    lib = np.ctypeslib.load_library("libphysical", "scratch/build")
+    real = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
+    integer = np.ctypeslib.ndpointer(dtype=np.intc, flags="C_CONTIGUOUS")
+    lib.physical.argtypes = [
+        ct.c_int,
+        ct.c_int,
+        ct.c_uint64,
+        real,
+        real,
+        ct.c_int,
+        real,
+    ]
+    lib.physical.restype = ct.c_int
+    lib.passage_counts.argtypes = [
+        real,
+        ct.c_int,
+        ct.c_int,
+        ct.c_int,
+        integer,
+        ct.c_int,
+        real,
+        ct.c_int,
+        integer,
+    ]
+    lib.passage_counts.restype = ct.c_int
+    return lib
+
+
+class PassageGrid:
+    """Shared log thresholds for the simulated and empirical paths."""
+
+    def __init__(self, paths, horizon, distances):
+        paths = np.asarray(paths)
+        if (
+            paths.ndim != 3
+            or paths.shape[0] != len(MODELS) - 1
+            or not 1 <= paths.shape[1] <= np.iinfo(np.intc).max
+            or not 1 <= horizon <= paths.shape[2] <= 252
+        ):
+            raise ValueError("Invalid passage dimensions")
+        self.paths = np.ascontiguousarray(paths, dtype=np.float64)
+        self.horizon = horizon
+        self.distances = tuple(distances)
+        if not 1 <= len(self.distances) <= 99 or not all(
+            0 < d < 100 for d in self.distances
+        ):
+            raise ValueError("Invalid barrier distances")
+        fractions = np.asarray(self.distances, dtype=float) / 100
+        self.levels = np.log1p(np.stack([-fractions, fractions]))
+
+    def counts(self, offsets):
+        offsets = np.asarray(offsets)
+        if (
+            offsets.ndim != 1
+            or not np.issubdtype(offsets.dtype, np.integer)
+            or not 1 <= offsets.size <= self.horizon
+            or offsets[0] < 0
+            or offsets[-1] != self.horizon - 1
+            or np.any(offsets[1:] <= offsets[:-1])
+        ):
+            raise ValueError("Require increasing offsets through maturity")
+        indices = np.ascontiguousarray(offsets, dtype=np.intc)
+        hits = np.empty((*self.levels.shape, self.paths.shape[0]), dtype=np.intc)
+        if kernel().passage_counts(
+            self.paths,
+            *self.paths.shape,
+            indices,
+            len(indices),
+            self.levels,
+            len(self.distances),
+            hits,
+        ):
+            raise ValueError("Invalid monitored path")
+        return hits
 
 
 def shapes(x, floor=2.01):
@@ -93,7 +156,7 @@ class History:
         if not np.isfinite(pars).all() or len(pars) != 13:
             raise ValueError("Invalid parameters")
         out = np.empty((7, n, h))
-        if kernel()(n, h, seed + i * 10, pars, blocks, len(blocks), out):
+        if kernel().physical(n, h, seed + i * 10, pars, blocks, len(blocks), out):
             raise ValueError("Invalid physical path")
         return out
 
@@ -103,24 +166,20 @@ class History:
         if len(sample) < 30:
             raise ValueError("Thin empirical sample")
         marks = self.p.iloc[i : i + h + 1]
+        grid = PassageGrid(paths, h, distances)
+        actual = np.rint(100 * marks.study_close.to_numpy()).astype(np.int64)
+        sizes = np.r_[np.full(len(MODELS) - 1, paths.shape[1]), len(sample)]
+        extremes = (marks.Low.iloc[1:].min(), marks.High.iloc[1:].max())
         for rule, idx in schedules.items():
-            if idx[-1] != h - 1:
-                raise ValueError("Maturity omitted")
-            for side, sign in [("down", -1), ("up", 1)]:
-                actual = np.rint(100 * marks.study_close.to_numpy()).astype(np.int64)
+            counts = grid.counts(idx)
+            for direction, (side, sign) in enumerate([("down", -1), ("up", 1)]):
                 peak = sign * (sign * actual[1:][idx]).max()
-                extreme = (
-                    marks.Low.iloc[1:].min() if sign < 0 else marks.High.iloc[1:].max()
-                )
-                simulated = (sign * paths[:, :, :h][:, :, idx]).max(2)
+                extreme = extremes[direction]
                 empirical = (sign * sample[:, idx]).max(1)
-                for distance in distances:
-                    level = sign * np.log1p(sign * distance / 100)
+                for j, distance in enumerate(grid.distances):
+                    level = sign * grid.levels[direction, j]
                     line = actual[0] * (100 + sign * distance)
-                    hits = np.r_[
-                        (simulated >= level).sum(1), (empirical >= level).sum()
-                    ]
-                    sizes = np.r_[np.full(7, paths.shape[1]), len(sample)]
+                    hits = np.r_[counts[direction, j], (empirical >= level).sum()]
                     yield [
                         i,
                         h,

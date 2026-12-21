@@ -1,7 +1,7 @@
 // Physical log paths for bounded events. No exponential moment is assumed.
+#include "observations.hpp"
 #include "sampling.hpp"
 #include <random>
-#include <span>
 
 namespace {
 struct Shape {
@@ -73,8 +73,48 @@ extern "C" int physical(int paths, int horizon, uint64_t seed,
       if (j % 5 == 0)
         start = blocks + 5 * pick(rng);
       x += start[j % 5];
+      if (!std::isfinite(x))
+        return 2;
       *out++ = x;
     }
+  }
+  return 0;
+}
+
+// One scheduled scan per path, regardless of how many levels are requested.
+// The horizon can be shorter than the row stride for nested forecast windows.
+extern "C" int passage_counts(const double *paths, int families, int samples,
+                              int stride, const int *offsets, int checks,
+                              const double *levels, int distances, int *hits) {
+  if (!paths || !offsets || !levels || !hits || families != 7 || samples < 1 ||
+      stride < 1 || stride > 252 || checks < 1 || checks > stride ||
+      distances < 1 || distances > 99)
+    return 1;
+  for (int i = 0; i < checks; ++i)
+    if (offsets[i] < 0 || offsets[i] >= stride ||
+        (i && offsets[i] <= offsets[i - 1]))
+      return 1;
+  for (int i = 0; i < distances; ++i)
+    if (!(levels[i] < 0 && levels[i + distances] > 0) ||
+        !std::isfinite(levels[i]) || !std::isfinite(levels[i + distances]))
+      return 1;
+  std::fill_n(hits, 2 * distances * families, 0);
+  try {
+    for (int family = 0; family < families; ++family) {
+      for (int path = 0; path < samples; ++path, paths += stride) {
+        barrier::ObservedRange range;
+        for (int j = 0; j < checks; ++j)
+          range.observe(paths[offsets[j]]);
+        for (int i = 0; i < distances; ++i) {
+          hits[i * families + family] +=
+              range.touched(barrier::Side::Down, levels[i]);
+          hits[(distances + i) * families + family] +=
+              range.touched(barrier::Side::Up, levels[distances + i]);
+        }
+      }
+    }
+  } catch (const std::overflow_error &) {
+    return 2;
   }
   return 0;
 }
