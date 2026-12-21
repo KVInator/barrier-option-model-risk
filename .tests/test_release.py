@@ -17,7 +17,8 @@ from research.workbook import NotebookRun
 
 
 class ReleaseTests(unittest.TestCase):
-    def test_frozen_results(self):
+    @patch("sys.stdout")
+    def test_frozen_results(self, _stdout):
         self.assertEqual(len(reconcile()), 64)
 
     def test_evidence_drift(self):
@@ -31,7 +32,8 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             parity(prices)
 
-    def test_calibration_drift(self):
+    @patch("sys.stdout")
+    def test_calibration_drift(self, _stdout):
         with TemporaryDirectory() as folder:
             data = pd.read_csv(EVIDENCE / "history/objectives.csv")
             data.loc[0, "rho"] += 0.01
@@ -52,7 +54,8 @@ class ReleaseTests(unittest.TestCase):
 
     @patch("research.release.reconcile", return_value="expected")
     @patch("research.release.replay")
-    def test_missing_panel(self, replay, _):
+    @patch("sys.stdout")
+    def test_missing_panel(self, _stdout, replay, _):
         with (
             patch("sys.argv", ["release", "public"]),
             patch("sys.stderr"),

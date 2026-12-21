@@ -1,5 +1,7 @@
 import subprocess
 import unittest
+from functools import partial
+from unittest.mock import patch
 
 import numpy as np
 from scipy.special import ndtr
@@ -31,9 +33,17 @@ class CalendarTests(unittest.TestCase):
         np.testing.assert_allclose(x.paired_se**2, x["shift"] * (1 - x["shift"]) / 4095)
 
     def test_invalid_dates(self):
-        for dates in [[1, 1, 30], [0, 30], [2, 12], [31], [4, 3, 30]]:
-            with self.assertRaises(subprocess.CalledProcessError):
-                simulate(self.bs, 30, 3, dates, 1, 1, 100)
+        capture = partial(subprocess.check_output, stderr=subprocess.PIPE)
+        with patch("research.calendar_check.subprocess.check_output", capture):
+            for dates in [[1, 1, 30], [0, 30], [2, 12], [31], [4, 3, 30]]:
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    simulate(self.bs, 30, 3, dates, 1, 1, 100)
+                expected = (
+                    "Expiry must be a session"
+                    if dates == [2, 12]
+                    else "Unordered close"
+                )
+                self.assertIn(expected, error.exception.stderr)
 
     def test_floor(self):
         for floor in [2, 6, np.nan]:

@@ -35,7 +35,8 @@ class TestWorkbook(unittest.TestCase):
 
     @patch("research.workbook.subprocess.run")
     @patch("pathlib.Path.is_file", return_value=True)
-    def test_reproduction_plan(self, _, run):
+    @patch("sys.stdout")
+    def test_reproduction_plan(self, _stdout, _, run):
         result = prepare("full", ".")
         self.assertEqual(result.audit, PANEL.parent)
         calls = [call.args[0] for call in run.call_args_list]
