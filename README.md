@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.7.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.6** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## Does the calendar change the model comparison?
 
@@ -29,7 +29,7 @@ Across 253 eligible month-end origins, a 5% lower barrier was hit at a daily clo
 
 ## When does barrier risk change sign?
 
-The mean absolute 5% barrier gap exceeded the 10% gap in eight of eleven years. The ordering reversed in 2020, 2021 and 2022. A separate two-date sensitivity pilot found a down-and-out put Delta with the wrong sign at 8,192 paths. A fresh 262,144-path estimate of +0.01657 agreed with discrete quadrature at +0.01649. Section 72 retains both results. The 123-date study found 28 Black–Scholes sensitivities or prices beyond three estimated standard errors. [Section 74 and the residual checks](docs/residual.md) examine the remaining complementary put pair and six unresolved upper-barrier Heston comparisons.
+The mean absolute 5% barrier gap exceeded the 10% gap in eight of eleven years. The ordering reversed in 2020, 2021 and 2022. A separate two-date sensitivity pilot found a down-and-out put Delta with the wrong sign at 8,192 paths. A fresh 262,144-path estimate of +0.01657 agreed with discrete quadrature at +0.01649. Section 7 retains both results. The 123-date study found 28 Black–Scholes sensitivities or prices beyond three estimated standard errors. [The residual checks](docs/residual.md) examine the remaining complementary put pair and six unresolved upper-barrier Heston comparisons.
 
 [Annual evidence](evidence/greeks/annual.csv) · [Sensitivity and stress protocol](docs/greeks.md) · [Delta follow-up](evidence/greeks/delta.csv) · [Frozen design](evidence/greeks/design.csv)
 
@@ -132,7 +132,16 @@ These are model values on a normalised spot of 100. Five historical VIX and Trea
 
 ## Research notebook
 
-The [notebook](notebooks/barrier_option_model_risk.ipynb) follows the evidence from SPX data checks through Johnson SU forecasts and historical first passage to independent pricing tests. Sections 20–24 separate monitoring effects from Monte Carlo error and test convergence across seeds. Sections 25–28 examine Heston variance dynamics and vanilla errors. Sections 29–32 cover calibration, identifiability and held-out pricing. Sections 33–38 cover market regimes, residuals, sensitivity and numerical refinement. Sections 39–45 compare matched barriers, attribute monitoring effects and check numerical uncertainty. Sections 46–66 examine replication, PDE controls, market inputs, Greeks and the final numerical decisions. Sections 67–75 cover historical calibration, attribution and Greek diagnostics. Sections 76–77 compare historical forecasts and pricing measures. The probability experiments run separately using the commands above.
+The [executed notebook](notebooks/barrier_option_model_risk.ipynb) opens with one question. Who receives a 4.19-point call payoff when SPX falls through a barrier and recovers before the next check?
+
+| Sections | What to look for |
+|---|---|
+| 1–3 | Follow [March 2020 closes](evidence/passage/rebased.csv) under two schedules, then compare first passage, Johnson SU forecasts and risk-neutral hit probabilities. |
+| 4–6 | Separate monitoring effects from simulation error, inspect Heston calibration and split the price gap into activation and conditional payoff contributions. |
+| 7–8 | Trace a put’s Delta, Gamma and Vega as spot approaches knock-out. Check the sign against independent estimates and inspect the calendar and numerical limitations. |
+| 9 | Run an editable contract and a calibrated Heston snapshot. |
+
+To reproduce the opening path from the audited panel, call `research.notebook_figures.historical_path(Path("scratch/full/panel.csv"))` from the repository root. It returns the first 14 study closes starting 12 March 2020, rebased to 100.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
@@ -140,11 +149,11 @@ To rerun, install the [project dependencies](#reproduce) and run the following i
 python -m pip install ipykernel==7.4.0
 ```
 
-| Section 2 mode | Inputs and behaviour |
+| Notebook mode | Inputs and behaviour |
 |---|---|
 | `published` (default) | Reads tracked aggregates offline and checks the option manifest and shared panel fingerprints. No build or private files required. |
-| `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 18 with editable contract, grid, path count and seed. Section 41 also prices a selected Heston snapshot and distance. The historical comparison stays fixed. |
-| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation followed by five-date calibration, diagnostics and barrier comparison, then repeats the fixed validation study and both listed-contract samples. |
+| `interactive` | Also runs the [compiled engine](#run-the-c-engine) in section 9 with editable contract, grid, path count and seed. The same cell also prices a selected Heston snapshot and distance. The historical comparison stays fixed. |
+| `full` | Requires the compiled engine and the OptionsDX directory in `archive`. Downloads missing public inputs, reruns the audit, diagnostics, both distribution specifications, passage, benchmark, convergence and Heston validation followed by five-date calibration, diagnostics and barrier comparison, then repeats the fixed validation study and both listed-contract samples. Later historical studies and calendar checks use frozen evidence. |
 
 Full mode replaces working results under `scratch/`. Preserve prior runs before starting. Keep private paths and custom outputs out of the published notebook.
 
