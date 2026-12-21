@@ -28,8 +28,10 @@ def register(root: Path = ROOT) -> pd.DataFrame:
     p = meta("pricing/run.json")
     q = meta("challenge/run.json")
     calendar = meta("challenge/calendar.json")
+    historical = meta("calendar/run.json")
     if (
-        q["panel"] != p["panel"]
+        historical["panel"] != q["panel"]
+        or q["panel"] != p["panel"]
         or calendar["panel"] != q["panel"]
         or calendar["archive"] != q["archives"]["pilot"]
         or q["archives"]["repricing"] != meta("price_review/run.json")["archive"]
@@ -210,15 +212,37 @@ def register(root: Path = ROOT) -> pd.DataFrame:
         "checked" if q["max_split_error"] <= 1e-10 else "open",
         "Identity only. Thin legs have no conditional split.",
     )
-    x = read("challenge/calendar.csv")
+    x = read("calendar/gaps.csv").query("quarters==4")
+    fine = x.query("sub==8")
+    coarse = x.query("sub==4")
     record(
         "Calendar",
-        "challenge/calendar.csv",
-        "Does matching observation counts remove timing effects?",
-        "Compare paired touches on actual and uniform dates",
-        f"{x.loc[x.group == 'equal', 'shift'].abs().max():.4%} largest absolute equal-count pilot mean",
+        "calendar/gaps.csv",
+        "Does monitoring change the estimated model ordering?",
+        "Compare both schedules on the same paths at each resolution",
+        f"{fine.reversals.sum()} fine and {coarse.reversals.sum()} coarse reversals in {fine.dates.sum()} comparisons",
         "limited",
-        "Quarterly historical replay requires private monthly checkpoints.",
+        "Selected dates only. Small gaps can change sign within sampling error.",
+    )
+    x = read("calendar/sensitivity.csv")
+    record(
+        "Expiry screening",
+        "calendar/sensitivity.csv",
+        "Do non-session expiries drive the 5% gap?",
+        "Remove only inconsistent expiries and retain original estimates",
+        f"{int(x.dates.iloc[0] - x.dates.iloc[1])} exclusions and {x[['down', 'up']].diff().abs().max().max():.6g} maximum probability movement",
+        "limited",
+        "Original vendor date and timestamp trace pending. No expiry substitution.",
+    )
+    r = read("calendar/replay.csv").iloc[-1]
+    record(
+        "BS replay",
+        "calendar/replay.csv",
+        "Does the selected miss persist on fresh draws?",
+        "Exact 95% binomial interval for pooled fresh streams",
+        f"{int(r.hits)} hits in {int(r.paths)} paths against {r.reference:.7f}",
+        "checked" if r.low <= r.reference <= r.high else "open",
+        "Reconstructed carry and volatility. Conditional test of one simulation.",
     )
     x = read("closure/register.csv")
     record(
