@@ -61,7 +61,9 @@ class BarrierChecks(unittest.TestCase):
             self.assertTrue((levels[7] >= levels[21] - 1e-12).all())
             losses = prices.pivot(index=keys, columns="obs", values="loss")
             expected = levels.sub(levels[21], axis=0)
-            np.testing.assert_allclose(losses.xs(leg, level="leg"), expected, atol=1e-12)
+            np.testing.assert_allclose(
+                losses.xs(leg, level="leg"), expected, atol=1e-12
+            )
 
     def test_published_experiment_design(self):
         runs = pd.read_csv("evidence/barriers/runs.csv")

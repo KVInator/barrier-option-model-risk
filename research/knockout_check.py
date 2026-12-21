@@ -17,7 +17,12 @@ def repeat(folder):
     row = prices.query(
         "date==@_date and run=='refined' and schedule=='daily' and distance==5"
     ).iloc[0]
-    p = population().query("date==@_date and scenario=='points'").iloc[0][NAMES].tolist()
+    p = (
+        population()
+        .query("date==@_date and scenario=='points'")
+        .iloc[0][NAMES]
+        .tolist()
+    )
     args = [
         row.rate,
         *p,
