@@ -37,8 +37,8 @@ def kernel():
     return fn
 
 
-def shapes(x):
-    student = fit("Student", x, df_floor=2.01)
+def shapes(x, floor=2.01):
+    student = fit("Student", x, df_floor=floor)
     su = fit("Johnson SU", x)
     a, b, loc, scale = su.params
     return [
@@ -47,11 +47,15 @@ def shapes(x):
         b,
         (su.law.mean() - loc) / scale,
         su.law.std() / scale,
-    ], student.boundary or su.boundary
+    ], (student.boundary, su.boundary)
 
 
 class History:
-    def __init__(self, panel):
+    def __init__(self, panel, *, floor=2.01):
+        if not 2 < floor <= 5:
+            raise ValueError("Require finite variance and feasible Student starts")
+        self.floor = floor
+        self.boundaries = {}
         self.p = panel
         self.r = panel.log_return.to_numpy()
         self.vol = np.sqrt(
@@ -61,7 +65,7 @@ class History:
         self.month = period_ends(panel.index, "M")
         self.fits = {}
 
-    def paths(self, i, h, n):
+    def paths(self, i, h, n, *, seed=71000000):
         origin = i - i % 21
         if origin not in self.fits:
             r = self.r[1 : origin + 1]
@@ -70,9 +74,17 @@ class History:
             x = r[valid][-504:]
             if len(x) < 504:
                 raise ValueError("Short estimation history")
-            fixed, a = shapes(x)
-            scaled, b = shapes((r[valid] / v[valid])[-504:])
-            self.fits[origin] = [x.mean(), x.std(), *fixed, *scaled, int(a), int(b)]
+            fixed, a = shapes(x, self.floor)
+            scaled, b = shapes((r[valid] / v[valid])[-504:], self.floor)
+            self.boundaries[origin] = [*a, *b]
+            self.fits[origin] = [
+                x.mean(),
+                x.std(),
+                *fixed,
+                *scaled,
+                int(any(a)),
+                int(any(b)),
+            ]
         mu, sd, *params = self.fits[origin]
         past = self.r[: i + 1]
         blocks = windows(past, 5)
@@ -81,7 +93,7 @@ class History:
         if not np.isfinite(pars).all() or len(pars) != 13:
             raise ValueError("Invalid parameters")
         out = np.empty((7, n, h))
-        if kernel()(n, h, 71000000 + i * 10, pars, blocks, len(blocks), out):
+        if kernel()(n, h, seed + i * 10, pars, blocks, len(blocks), out):
             raise ValueError("Invalid physical path")
         return out
 
