@@ -19,6 +19,7 @@ def check(built):
         suffix = ".dylib" if sys.platform == "darwin" else ".so"
         names = [
             "price",
+            "paired",
             "calendar_hits",
             "pde",
             "heston",
