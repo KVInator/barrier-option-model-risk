@@ -1,0 +1,12 @@
+{
+  "archives": {
+    "pilot": "616b8bea1e3c72644244fb4da680a408262ad86b2837f103baae7c2abbe735d8",
+    "full": "9be213ac699511ee465b6a91e7a7e08c6b17fd98a0ee517d62d58d5d85639890"
+  },
+  "panel": "5888f23f9fcf1506c7be71431e9b1333bd3f0b4731b866ba5b8cb67a1ae96063",
+  "dates": 87,
+  "overlap_rows": 12,
+  "original_inputs": false,
+  "draws": 20000,
+  "seed": 808
+}
