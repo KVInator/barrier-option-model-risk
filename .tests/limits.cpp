@@ -18,6 +18,17 @@ template <class Error, class Action> void rejects(Action action) {
 }
 
 void reflection() {
+  // Independent 60-digit integration of the discounted payoff times
+  // conditional bridge survival over the terminal normal variate.
+  Market market{100, .02, 0, .0001, 1};
+  const auto call =
+      continuous(market, 100, Right::Call, {Side::Up, 102.02013349257491});
+  check(std::abs(call.out - .9841020525397458) < 1e-10);
+  market.rate = -.02;
+  const auto put =
+      continuous(market, 100, Right::Put, {Side::Down, 98.0198668405762});
+  check(std::abs(put.out - 1.0040628239063432) < 1e-10);
+
   for (double drift : {-.02, .02}) {
     const bool up = drift > 0;
     const auto side = up ? Side::Up : Side::Down;
