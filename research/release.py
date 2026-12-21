@@ -6,13 +6,13 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
 import pandas as pd
 
 from research.chains import Archive
+from research.fit_review import compare_history
 from research.market import digest
 from research.workbook import NotebookRun, prepare, record
 
@@ -120,70 +120,6 @@ def reconcile():
     return panel
 
 
-def compare_history(folder, pilot):
-    fits = pd.read_csv(folder / "objectives.csv")
-    if pilot:
-        keys = ["date", "objective", "rho_floor"]
-        reference = pd.read_csv(EVIDENCE / "history/objectives.csv").set_index(
-            keys, verify_integrity=True
-        )
-        actual = fits.set_index(keys, verify_integrity=True)
-        columns = [
-            "status",
-            "train_n",
-            "test_n",
-            "test_mae",
-            "test_rmse",
-            "test_inside",
-            "v0",
-            "theta",
-            "rho",
-            "xi",
-            "kappa",
-        ]
-        pd.testing.assert_frame_equal(
-            actual[columns].sort_index(),
-            reference[columns].sort_index(),
-            atol=1e-7,
-            rtol=1e-5,
-            check_dtype=False,
-        )
-    else:
-        baseline = record(EVIDENCE / "historical_review")
-        meta = record(folder)
-        if (
-            meta["sessions"],
-            meta["accepted"],
-            meta["failed_fits"],
-            meta["attempts"],
-        ) != (baseline["sessions"], baseline["accepted"], baseline["failed"], 5432):
-            raise ValueError("Historical fit counts changed")
-        standard = fits.query("rho_floor==-0.98")
-        for objective in ("points", "spread"):
-            current = (
-                standard[standard.objective == objective]
-                .set_index("date", verify_integrity=True)
-                .sort_index()
-            )
-            frozen = pd.read_csv(EVIDENCE / "population" / f"{objective}.csv")
-            expected = (
-                frozen[frozen.scenario == objective]
-                .set_index("date", verify_integrity=True)
-                .sort_index()
-            )
-            pd.testing.assert_index_equal(current.index, expected.index)
-            accepted = expected.verification.eq("original")
-            if not current.status.eq("accepted").equals(accepted):
-                raise ValueError(f"Changed {objective} acceptance")
-            columns = ["v0", "kappa", "theta", "xi", "rho"]
-            pd.testing.assert_frame_equal(
-                current.loc[accepted, columns],
-                expected.loc[accepted, columns],
-                atol=1e-7,
-                rtol=1e-5,
-            )
-
-
 def replay(root, mode, panel, options):
     def run(module, *args):
         start = perf_counter()
@@ -265,7 +201,10 @@ def replay(root, mode, panel, options):
         pilot = mode == "pilot"
         run("history", "--options", options, *(["--pilot"] if pilot else []))
         compare_history(
-            root / ("scratch/history-pilot" if pilot else "scratch/history"), pilot
+            root / ("scratch/history-pilot" if pilot else "scratch/history"),
+            pilot,
+            panel,
+            options,
         )
 
 
@@ -298,17 +237,40 @@ def main():
         if not args.options:
             parser.error("Supply --options pointing to the monthly archive")
         Archive(args.options).select(args.mode == "pilot")
-    with TemporaryDirectory() as directory:
-        root = Path(directory)
+    root = Path("scratch/release", args.mode).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    print("Retained workspace", root, flush=True)
+    verdict = root / "status.json"
+    verdict.write_text(json.dumps({"state": "RUNNING"}))
+    state = "BLOCKED"
+    try:
         for name in ("config", "research", "evidence", "scratch/build"):
             source = Path(name).resolve(strict=True)
-            (root / name).parent.mkdir(exist_ok=True)
-            (root / name).symlink_to(source, target_is_directory=True)
+            link = root / name
+            link.parent.mkdir(exist_ok=True)
+            if not link.is_symlink():
+                link.symlink_to(source, target_is_directory=True)
+            if link.resolve() != source:
+                raise ValueError(f"Unexpected link {link}")
         replay(
             root,
             args.mode,
             args.panel.resolve(),
             args.options.resolve() if args.options else None,
+        )
+        state = "PASS"
+    except AssertionError:
+        state = "REVIEW REQUIRED"
+        raise
+    except ValueError:
+        state = "REGRESSION"
+        raise
+    finally:
+        verdict.write_text(
+            json.dumps(
+                {"state": state, "panel": expected, "platform": platform.platform()},
+                indent=2,
+            )
         )
 
 

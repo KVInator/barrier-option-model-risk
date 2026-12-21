@@ -1,0 +1,163 @@
+"""Compare replayed fits by key and independently challenge recoveries."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from research.calibrate import NAMES
+
+KEY = ["date", "objective", "rho_floor"]
+BASE = Path("evidence")
+METRICS = ["train_n", "test_n", "test_mae", "test_rmse", "test_inside", *NAMES]
+
+
+def baseline(pilot):
+    if pilot:
+        expected = pd.read_csv(BASE / "history/objectives.csv")
+        expected["recovery"] = False
+        return expected
+    parts = []
+    for name in ("points", "spread"):
+        data = pd.read_csv(BASE / f"population/{name}.csv")
+        parts.append(
+            data[data.scenario == name].assign(objective=name, rho_floor=-0.98)
+        )
+    expected = pd.concat(parts, ignore_index=True)
+    expected["recovery"] = expected.verification.eq("alternative")
+    return expected
+
+
+def differences(actual, expected):
+    joined = expected.merge(
+        actual,
+        on=KEY,
+        how="outer",
+        indicator=True,
+        validate="one_to_one",
+        suffixes=("_old", ""),
+    )
+    result = joined[KEY].copy()
+    drift = pd.Series(False, index=joined.index)
+    for field in METRICS:
+        if field not in expected:
+            continue
+        old, new = joined[field + "_old"], joined[field]
+        result[field + "_change"] = new - old
+        drift |= ~np.isclose(
+            new, old, rtol=0 if field.endswith("_n") else 1e-5, atol=1e-7
+        )
+    result["status"] = np.where(drift, "NUMERICAL DRIFT", "PASS")
+    result.loc[joined.recovery.eq(True), "status"] = "PENDING RECOVERY"
+    result.loc[(joined._merge != "both") | (joined.status != "accepted"), "status"] = (
+        "REGRESSION"
+    )
+    return result
+
+
+def challenge(row, panel, archive, current, frozen, early):
+    from research.calibrate import select
+    from research.challenge import reprice
+
+    date = pd.Timestamp(row.date)
+    _, pairs = archive.inspect(date.strftime("spx_eod_%Y%m.txt"))
+    data = select(pairs[pairs.date == date], panel, early)
+    params = current[NAMES].to_numpy(float)
+    check = reprice(data, params)
+    previous = reprice(data, frozen[NAMES].to_numpy(float))
+    method = current.reference_method
+    stable = method == "adaptive" or (
+        method == "exp_sinh_1e-11" and 0 <= current.reference_refinement <= 1e-4
+    )
+    verified = (
+        stable
+        and check["status"] == previous["status"] == "verified"
+        and all(0 <= current[x] <= 0.001 for x in ("refinement", "max_reprice"))
+    )
+    if verified:
+        verified = np.allclose(
+            params, frozen[NAMES].to_numpy(float), rtol=1e-5, atol=1e-7
+        ) and all(
+            abs(check[x] - previous[x]) <= 0.001 for x in ("test_mae", "test_rmse")
+        )
+    from research.model_risk import price
+    from research.reference import Case
+
+    rate = -12 * np.log(panel.loc[date, "df1m"])
+    case = Case(100, 100, 95, 105, rate, 0, np.sqrt(params[0]), 30)
+
+    def marks(vector):
+        return (
+            price(case, vector, "qem", 84, 16384, 981, [5])
+            .set_index(["obs", "right", "side", "leg"])
+            .mc
+        )
+
+    change = (marks(params) - marks(frozen[NAMES].to_numpy(float))).abs().max()
+    return {
+        "max_barrier_change": float(change),
+        "method": method,
+        "verified": bool(verified),
+        "fresh": check,
+        "original": previous,
+    }
+
+
+def compare_history(folder, pilot, panel=None, options=None):
+    fits = pd.read_csv(folder / "objectives.csv")
+    expected = baseline(pilot)
+    report = differences(fits[fits.rho_floor == -0.98], expected)
+    review = folder / "comparison-release.csv"
+    report.to_csv(review, index=False)
+    details = {}
+    if not pilot or (panel is not None and report.status.eq("NUMERICAL DRIFT").any()):
+        import exchange_calendars as xc
+
+        from research.chains import Archive
+
+        early = xc.get_calendar(
+            "XNYS", start="2012-01-01", end="2024-01-01"
+        ).early_closes
+        market = pd.read_csv(panel, index_col="date", parse_dates=["date"])
+        actual = fits.set_index(KEY, verify_integrity=True)
+        original = expected.set_index(KEY)
+        candidates = report.status.eq("PENDING RECOVERY")
+        if pilot:
+            candidates = report.status.eq("NUMERICAL DRIFT")
+        for i, row in report[candidates].iterrows():
+            key = tuple(row[KEY])
+            try:
+                outcome = challenge(
+                    row,
+                    market,
+                    Archive(options),
+                    actual.loc[key],
+                    original.loc[key],
+                    early,
+                )
+            except (ValueError, RuntimeError, ArithmeticError) as error:
+                outcome = {"verified": False, "error": str(error)}
+            details[str(key)] = outcome
+            if pilot:
+                continue
+            report.loc[i, "status"] = (
+                "VERIFIED RECOVERY" if outcome["verified"] else "REGRESSION"
+            )
+        (folder / "recovery.json").write_text(json.dumps(details, indent=2))
+        report.to_csv(review, index=False)
+    counts = report.status.value_counts().to_dict()
+    meta = json.loads((folder / "run.json").read_text()) if not pilot else {}
+    if not pilot and (
+        meta["sessions"],
+        meta["accepted"],
+        meta["attempts"],
+        meta["failed_fits"],
+        len(fits),
+        len(details),
+    ) != (2768, 2715, 5432, 0, 5432, 6):
+        counts["REGRESSION"] = counts.get("REGRESSION", 0) + 1
+    print(counts, review)
+    (folder / "verdict.json").write_text(json.dumps(counts, indent=2))
+    if "REGRESSION" in counts or "NUMERICAL DRIFT" in counts:
+        raise AssertionError(f"Review {review} before accepting the run")

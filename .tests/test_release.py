@@ -60,3 +60,43 @@ class ReleaseTests(unittest.TestCase):
         ):
             main()
         replay.assert_not_called()
+
+    def test_all_recovery_keys_require_review(self):
+        from research.fit_review import KEY, NAMES, baseline, differences
+
+        frozen = baseline(False)
+        actual = frozen[KEY + NAMES].assign(status="accepted")
+        report = differences(actual, frozen)
+        self.assertEqual(
+            report.status.value_counts().to_dict(),
+            {"PASS": 5424, "PENDING RECOVERY": 6},
+        )
+
+    def test_treasury_join(self):
+        import subprocess
+
+        from research.download import fetch
+
+        def request(url, path):
+            if "," in url:
+                raise subprocess.CalledProcessError(22, "curl")
+            path.write_text(
+                f"observation_date,{path.name}\n2012-12-31,1\n2023-12-29,2\n"
+            )
+
+        with (
+            TemporaryDirectory() as temp,
+            patch("research.download.RAW", Path(temp)),
+            patch("research.download.request", request),
+        ):
+            fetch(("rates.csv", "combined,series"))
+            self.assertEqual(pd.read_csv(Path(temp) / "rates.csv").shape, (2, 5))
+
+    def test_no_build(self):
+        from research.preflight import check
+
+        with (
+            patch("research.preflight.shutil.which", return_value=None),
+            self.assertRaisesRegex(SystemExit, "cmake"),
+        ):
+            check(True)
