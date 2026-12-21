@@ -156,3 +156,59 @@ def experiment(case, steps, paths, seed):
 
     rows = [row for _, row in run_engine(BINARY, case, steps, paths, seed)]
     return pd.DataFrame(rows).set_index(["right", "side", "leg"]).apply(pd.to_numeric)
+
+
+@dataclass(frozen=True)
+class NotebookRun:
+    """Apply scenario overrides to the single input cell in a disposable kernel."""
+
+    mode: str = "published"
+    volatility: float | None = None
+
+    def overrides(self):
+        if self.mode not in ("published", "interactive"):
+            raise ValueError("Verification cannot launch the destructive full workflow")
+        lines = [f"mode = {self.mode!r}"]
+        if self.volatility is not None:
+            from math import isfinite
+
+            if (
+                self.mode != "interactive"
+                or not isfinite(self.volatility)
+                or self.volatility <= 0
+            ):
+                raise ValueError(
+                    "Volatility requires interactive mode and a finite positive value"
+                )
+            lines.append(f"contract['vol'] = {float(self.volatility)!r}")
+        return "\n".join(lines)
+
+    def execute(self, *, embedded=False):
+        import nbformat
+        from nbclient import NotebookClient
+
+        path = Path("notebooks/barrier_option_model_risk.ipynb")
+        book = nbformat.read(path, as_version=4)
+        code = [cell for cell in book.cells if cell.cell_type == "code"]
+        if not code[0].source.startswith('mode = "published"'):
+            raise ValueError("Unexpected notebook defaults")
+        if self.mode != "published" or self.volatility is not None:
+            code[0].source += "\n" + self.overrides()
+        for cell in code:
+            cell.outputs = []
+            cell.execution_count = None
+        if embedded:
+            from IPython.core.interactiveshell import InteractiveShell
+            from IPython.utils.capture import capture_output
+
+            shell = InteractiveShell.instance()
+            for cell in code:
+                with capture_output() as captured:
+                    result = shell.run_cell(cell.source)
+                result.raise_error()
+            return [item.data for item in captured.outputs] or [captured.stdout]
+        client = NotebookClient(book, timeout=240, kernel_name="python3")
+        client.execute()
+        if any(cell.execution_count is None for cell in code):
+            raise ValueError("Unexecuted notebook cell")
+        return code[-1].outputs
