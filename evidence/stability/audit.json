@@ -1,0 +1,19 @@
+{
+  "pilot": {
+    "comparisons": 80,
+    "challenged": 56,
+    "max_gap": 2.2620527673211654e-09,
+    "max_change": 1.0945800932304905e-09
+  },
+  "history": {
+    "comparisons": 5430,
+    "challenged": 6,
+    "max_gap": 9.050926230713685e-09,
+    "max_change": 4.0878966345303525e-07
+  },
+  "archive": "ce7ba1a8d7d09a24738021198861687c9f5c536369e27c9abd5bd50139cbca55",
+  "sessions": 2768,
+  "eligible": 2715,
+  "near": 55,
+  "max_refinement": 1.6498802324349526e-10
+}
