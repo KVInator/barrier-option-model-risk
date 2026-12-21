@@ -6,7 +6,7 @@ For the 16 March 2020 down-and-out call, replacing continuous monitoring by 21 o
 
 Use the five [pricing snapshots](pricing.md), 30-day expiry, spot and strike 100, separate barriers at 95 and 105, zero dividends and zero rebate. For each date and each of 5 and 21 steps, simulate 32 seeds per path count. For zero-based date index i in chronological order, budget index j in ascending order and repeat k from 0 to 31, the seed is 5000000 + 100000i + 1000 steps + 100j + k. Different budgets use distinct streams. All eight barrier legs and both methods share paths within a run.
 
-The grid estimator checks endpoints and is benchmarked against 256-node-per-segment quadrature. The bridge estimator uses conditional crossing probabilities between endpoints and is benchmarked against QuantLib continuous values. See [notebook sections 21–24](../notebooks/barrier_option_model_risk.ipynb) for the derivation and calculations. The grid reference has residual numerical error. The analytical reference assumes continuous diffusion with constant coefficients. Neither estimator addresses jumps, stochastic volatility or a changing barrier.
+The grid estimator checks endpoints and is benchmarked against 256-node-per-segment quadrature. The bridge estimator uses conditional crossing probabilities between endpoints and is benchmarked against QuantLib continuous values. See [notebook section 4](../notebooks/barrier_option_model_risk.ipynb) for the derivation and calculations. The grid reference has residual numerical error. The analytical reference assumes continuous diffusion with constant coefficients. Neither estimator addresses jumps, stochastic volatility or a changing barrier.
 
 ## Reading the evidence
 

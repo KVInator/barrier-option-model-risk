@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.6** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.6.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
 
 ## Does the calendar change the model comparison?
 
@@ -140,6 +140,8 @@ The [executed notebook](notebooks/barrier_option_model_risk.ipynb) opens with on
 | 4–6 | Separate monitoring effects from simulation error, inspect Heston calibration and split the price gap into activation and conditional payoff contributions. |
 | 7–8 | Trace a put’s Delta, Gamma and Vega as spot approaches knock-out. Check the sign against independent estimates and inspect the calendar and numerical limitations. |
 | 9 | Run an editable contract and a calibrated Heston snapshot. |
+
+The default run re-evaluates the Johnson SU tail, integrates the discrete barrier price, checks parity and repeats the Delta calculation at half the bump. Historical comparisons use the versioned evidence.
 
 To reproduce the opening path from the audited panel, call `research.notebook_figures.historical_path(Path("scratch/full/panel.csv"))` from the repository root. It returns the first 14 study closes starting 12 March 2020, rebased to 100.
 
