@@ -1,6 +1,19 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.6** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.7** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+## Which model differences survive validation?
+
+Across 2,649 SPX dates the daily 5% downside hit probability averaged 22.42% under Heston and 17.69% under Black–Scholes. The upper barrier reversed the ordering. The models use the same uniform pricing schedule. Historical observations use actual closes.
+
+| Daily barrier | Realised | Johnson SU EWMA | Black–Scholes | Heston |
+|---|---:|---:|---:|---:|
+| 5% lower | 14.46% | 12.85% | 17.69% | 22.42% |
+| 5% upper | 16.50% | 20.41% | 17.98% | 12.46% |
+
+The physical forecast advantage over Student EWMA depends heavily on 2020. In a separate 40-contract pricing challenge, 24 differences survived numerical checks. Two upper knock-out call Gamma estimates remain unresolved.
+
+[Validation assessment and reproduction](docs/assessment.md) · [Register](evidence/challenge/register.csv) · [Numerical budget](evidence/challenge/budget.csv) · [Full probability comparison](evidence/challenge/measures.csv)
 
 ## Can Johnson SU forecast barrier crossings?
 
