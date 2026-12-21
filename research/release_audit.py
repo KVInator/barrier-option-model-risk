@@ -9,9 +9,9 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-from research.fit_review import KEY, METRICS, baseline, differences
+from research.fit_review import KEY, METRICS, baseline, differences, pilot_difference
 from research.market import digest
-from research.stability import OUT, ROOT
+from research.stability import OUT
 
 
 def require(ok, label):
@@ -30,7 +30,7 @@ def audit(path):
             if name.endswith(".json"):
                 return json.loads(raw)
 
-            return pd.read_csv(BytesIO(raw))
+            return pd.read_csv(BytesIO(raw), float_precision="round_trip")
 
         full = read("objectives.csv")
         pilot = read("objectives.csv", True)
@@ -68,14 +68,9 @@ def audit(path):
             a.equals(standard.set_index(KEY).loc[a.index, METRICS]),
             "Pilot/history mismatch",
         )
-        require(
-            a.equals(
-                pd.read_csv(ROOT / "pilot.csv", float_precision="round_trip")
-                .set_index(KEY)
-                .loc[a.index, METRICS]
-            ),
-            "Pilot freeze",
-        )
+        mismatch = pilot_difference(pilot)
+        if mismatch:
+            raise ValueError(f"Pilot freeze: {mismatch}")
         results = {}
         for small in (True, False):
             table = differences(

@@ -43,3 +43,7 @@ python -B -m research.release_audit scratch/v0981-results.zip
 ```
 
 The pilot.csv reference retains Mac fit summaries, rates and the original screen magnitudes for flagged cases. Blank prior values identify unscreened fits. No raw chains are distributed.
+
+### CSV precision in the release check
+
+The archived pilot and history use the same round-trip CSV reader and must still agree exactly on the compared fields. The committed Mac pilot was re-serialized from a different decimal parser. On the same ZIP, switching readers changed 256 numeric entries by at most 7.10e-15 relative. Only the comparison to that derived snapshot allows 1e-14 relative plus 1e-16 absolute for finite continuous fields. Keys and quote counts remain exact. Both release paths use this check. The historical calibration tolerances are unchanged.

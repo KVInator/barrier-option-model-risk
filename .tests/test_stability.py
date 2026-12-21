@@ -3,7 +3,14 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.fit_review import KEY, NAMES, baseline, differences, known_pilot
+from research.fit_review import (
+    KEY,
+    NAMES,
+    baseline,
+    differences,
+    known_pilot,
+    pilot_difference,
+)
 from research.identification import geometry, variance
 from research.stability import ROOT, inputs, simulate, summarize
 
@@ -25,6 +32,23 @@ class StabilityTests(unittest.TestCase):
         fits.loc[0, "rho"] += 1e-6
         self.assertFalse(known_pilot(fits, details))
         self.assertFalse(known_pilot(fits, {}))
+
+    def test_pilot_csv_precision(self):
+        fits = pd.read_csv(ROOT / "pilot.csv", float_precision="round_trip")
+        fits.loc[0, "kappa"] = np.nextafter(fits.loc[0, "kappa"], np.inf)
+        self.assertIsNone(pilot_difference(fits.iloc[::-1]))
+        for field, change in [
+            ("test_n", 1e-13),
+            ("rho", 1e-10),
+            ("theta", np.nan),
+            ("xi", np.inf),
+        ]:
+            with self.subTest(field=field):
+                altered = fits.copy()
+                altered[field] = altered[field].astype(float)
+                altered.loc[0, field] += change
+                self.assertIn(field, pilot_difference(altered))
+        self.assertIn("keys", pilot_difference(fits.iloc[1:]))
 
     def test_identical_models(self):
         row = inputs().iloc[0].copy()
