@@ -34,16 +34,13 @@ Escalate if either original or aligned 65,536-path screen exceeds 0.001. Only th
 
 ## Reproduce after building
 
-Run from the repository root. The first command needs only committed inputs. The second needs the audited panel and two pilot months. The third checks the original local release ZIP. Outputs go under scratch/stability. Compare peaks.csv, geometry.csv and audit.json with [the frozen results](../evidence/stability). legs.csv contains 3,696 individual comparisons including nested budgets.
+Run from the repository root. The first command needs only committed inputs. The second needs the audited panel and two pilot months. Outputs go under scratch/stability. Compare peaks.csv, and geometry.csv with [the frozen results](../evidence/stability). legs.csv contains 3,696 individual comparisons including nested budgets.
 
 ```sh
 python -B -m research.stability
 python -B -m research.identification scratch/public/panel.csv --options "$archive"
-python -B -m research.release_audit scratch/v0981-results.zip
 ```
 
 The pilot.csv reference retains Mac fit summaries, rates and the original screen magnitudes for flagged cases. Blank prior values identify unscreened fits. No raw chains are distributed.
 
-### CSV precision in the release check
-
-The archived pilot and history use the same round-trip CSV reader and must still agree exactly on the compared fields. The committed Mac pilot was re-serialized from a different decimal parser. On the same ZIP, switching readers changed 256 numeric entries by at most 7.10e-15 relative. Only the comparison to that derived snapshot allows 1e-14 relative plus 1e-16 absolute for finite continuous fields. Keys and quote counts remain exact. Both release paths use this check. The historical calibration tolerances are unchanged.
+The [archive reconciliation](../evidence/stability/audit.json) records the original Mac ZIP fingerprint and counts. Its [one-time verifier](https://github.com/KVInator/barrier-option-model-risk/blob/0eb48e9/research/release_audit.py) remains available at the original revision. New runs use the [release checks](release.md). The comparison to the re-serialized Mac pilot allows 1e-14 relative plus 1e-16 absolute for finite continuous fields to accommodate CSV rounding. Keys and quote counts remain exact.

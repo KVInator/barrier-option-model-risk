@@ -106,10 +106,8 @@ def challenge(row, panel, pairs, current, frozen, early):
     }
 
 
-def pilot_difference(fits):
+def pilot_difference(fits, expected):
     """Compare against the re-serialized Mac snapshot at CSV precision."""
-    mac = pd.read_csv(BASE / "stability/pilot.csv", float_precision="round_trip")
-    expected = mac.set_index(KEY, verify_integrity=True).sort_index()
     current = fits.set_index(KEY, verify_integrity=True).sort_index()
     if not current.index.equals(expected.index):
         return "pilot keys differ"
@@ -129,11 +127,13 @@ def pilot_difference(fits):
 
 def known_pilot(fits, details):
     """Allow only the archived alternate pilot with independent diagnostics."""
-    if pilot_difference(fits):
+    mac = (
+        pd.read_csv(BASE / "stability/pilot.csv", float_precision="round_trip")
+        .set_index(KEY, verify_integrity=True)
+        .sort_index()
+    )
+    if pilot_difference(fits, mac):
         return False
-    mac = pd.read_csv(
-        BASE / "stability/pilot.csv", float_precision="round_trip"
-    ).set_index(KEY)
     expected = {str(k) for k in mac.index[mac.prior.notna()]}
     return set(details) == expected and all(
         v.get("holdout")

@@ -35,8 +35,9 @@ class StabilityTests(unittest.TestCase):
 
     def test_pilot_csv_precision(self):
         fits = pd.read_csv(ROOT / "pilot.csv", float_precision="round_trip")
+        expected = fits.set_index(KEY).sort_index()
         fits.loc[0, "kappa"] = np.nextafter(fits.loc[0, "kappa"], np.inf)
-        self.assertIsNone(pilot_difference(fits.iloc[::-1]))
+        self.assertIsNone(pilot_difference(fits.iloc[::-1], expected))
         for field, change in [
             ("test_n", 1e-13),
             ("rho", 1e-10),
@@ -47,8 +48,8 @@ class StabilityTests(unittest.TestCase):
                 altered = fits.copy()
                 altered[field] = altered[field].astype(float)
                 altered.loc[0, field] += change
-                self.assertIn(field, pilot_difference(altered))
-        self.assertIn("keys", pilot_difference(fits.iloc[1:]))
+                self.assertIn(field, pilot_difference(altered, expected))
+        self.assertIn("keys", pilot_difference(fits.iloc[1:], expected))
 
     def test_identical_models(self):
         row = inputs().iloc[0].copy()
