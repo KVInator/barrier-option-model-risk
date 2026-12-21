@@ -1,10 +1,10 @@
 // Lewis inversion for forward-normalized Heston calls and puts.
 #include <algorithm>
 #include <array>
-#include <vector>
 #include <cmath>
 #include <complex>
 #include <numbers>
+#include <vector>
 
 namespace {
 using C = std::complex<double>;
@@ -57,6 +57,9 @@ struct Parameters {
 extern "C" int otm(const double *p, double t, int n, const double *strikes,
                    int count, const double *nodes, const double *weights,
                    double *result) {
+  if (!p || !strikes || !nodes || !weights || !result || !std::isfinite(t) ||
+      !std::all_of(p, p + 5, [](double v) { return std::isfinite(v); }))
+    return 1;
   Parameters model{p[0], p[1], p[2], p[3], p[4]};
   if (!(model.v0 > 0 && model.theta > 0 && model.kappa > 0 && model.xi > 0 &&
         std::abs(model.rho) < 1 && t > 0 && n > 0 && count > 0))
@@ -89,4 +92,35 @@ extern "C" int otm(const double *p, double t, int n, const double *strikes,
       return 2;
   }
   return 0;
+}
+
+// Batch sorted maturities so each optimizer evaluation crosses the ABI once.
+// Offsets are exclusive ends into the contiguous strike and output arrays.
+extern "C" int surface_otm(const double *parameters, int expiries,
+                           const int *ends, const double *years,
+                           const double *scales, int size,
+                           const double *strikes, int count,
+                           const double *nodes, const double *weights,
+                           double *result) {
+  if (!ends || !years || !scales || !strikes || !result || expiries < 1 ||
+      size < expiries)
+    return 1;
+  int start = 0;
+  for (int i = 0; i < expiries; ++i) {
+    const int end = ends[i];
+    if (end <= start || end > size || !(scales[i] > 0) ||
+        !std::isfinite(scales[i]) || (i && years[i] <= years[i - 1]))
+      return 1;
+    const int status = otm(parameters, years[i], end - start, strikes + start,
+                           count, nodes, weights, result + start);
+    if (status)
+      return status;
+    for (int j = start; j < end; ++j) {
+      result[j] *= scales[i];
+      if (!std::isfinite(result[j]))
+        return 2;
+    }
+    start = end;
+  }
+  return start == size ? 0 : 1;
 }

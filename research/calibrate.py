@@ -30,7 +30,8 @@ STARTS = [
 
 class Fourier:
     def __init__(self, order=192):
-        self.fn = np.ctypeslib.load_library("libfourier", "scratch/build").otm
+        library = np.ctypeslib.load_library("libfourier", "scratch/build")
+        self.fn = library.otm
         array = np.ctypeslib.ndpointer(np.float64, ndim=1, flags="C_CONTIGUOUS")
         self.fn.argtypes = [
             array,
@@ -43,6 +44,22 @@ class Fourier:
             array,
         ]
         self.fn.restype = ctypes.c_int
+        self.batch = library.surface_otm
+        offsets = np.ctypeslib.ndpointer(np.intc, ndim=1, flags="C_CONTIGUOUS")
+        self.batch.argtypes = [
+            array,
+            ctypes.c_int,
+            offsets,
+            array,
+            array,
+            ctypes.c_int,
+            array,
+            ctypes.c_int,
+            array,
+            array,
+            array,
+        ]
+        self.batch.restype = ctypes.c_int
         x, w = roots_legendre(order)
         self.u = 8 * (1 + x) / (1 - x)
         self.w = w * 16 / (1 - x) ** 2
@@ -51,8 +68,11 @@ class Fourier:
         k = np.ascontiguousarray(k, dtype=float)
         p = np.ascontiguousarray(p, dtype=float)
         result = np.empty_like(k)
-        if p.shape != (5,) or self.fn(
-            p, t, len(k), k, len(self.u), self.u, self.w, result
+        if (
+            p.shape != (5,)
+            or k.ndim != 1
+            or len(self.w) != len(self.u)
+            or self.fn(p, t, len(k), k, len(self.u), self.u, self.w, result)
         ):
             raise ValueError("Invalid Fourier input or output")
         return result
@@ -92,18 +112,60 @@ def select(pairs, panel, early):
     return data[data.days.isin(chosen)].reset_index(drop=True)
 
 
+class CalibrationSurface:
+    """Freeze the screened grid once for repeated parameter trials."""
+
+    def __init__(self, frame: pd.DataFrame, engine: Fourier):
+        if frame.empty or not frame.days.is_monotonic_increasing:
+            raise ValueError("Sort nonempty quotes by maturity before pricing")
+        days, start = np.unique(frame.days.to_numpy(float), return_index=True)
+        self.ends = np.asarray([*start[1:], len(frame)], dtype=np.intc)
+        self.years = days / 365
+        self.strikes = np.ascontiguousarray(frame.k.to_numpy(dtype=float, copy=True))
+        self.engine = engine
+        forward, discount = (
+            frame.forward.to_numpy(float),
+            frame.discount.to_numpy(float),
+        )
+        first = np.repeat(start, self.ends - start)
+        for values in (forward, discount):
+            if not (
+                np.isfinite(values).all()
+                and (values > 0).all()
+                and np.array_equal(values, values[first])
+            ):
+                raise ValueError(
+                    "Require one positive forward and discount per maturity"
+                )
+        self.scales = forward[start] * discount[start]
+
+    def __call__(self, parameters):
+        p = np.ascontiguousarray(parameters, dtype=float)
+        prices = np.empty_like(self.strikes)
+        engine = self.engine
+        if (
+            p.shape != (5,)
+            or len(engine.u) != len(engine.w)
+            or engine.batch(
+                p,
+                len(self.ends),
+                self.ends,
+                self.years,
+                self.scales,
+                len(prices),
+                self.strikes,
+                len(engine.u),
+                engine.u,
+                engine.w,
+                prices,
+            )
+        ):
+            raise ValueError("Invalid Fourier surface")
+        return prices
+
+
 def predict(frame, engine):
-    if not frame.days.is_monotonic_increasing:
-        raise ValueError("Sort by maturity before pricing")
-    groups = [
-        (days / 365, g.k.to_numpy(), g.discount.iloc[0] * g.forward.iloc[0])
-        for days, g in frame.groupby("days", sort=False)
-    ]
-
-    def evaluate(p):
-        return np.concatenate([scale * engine.price(p, t, k) for t, k, scale in groups])
-
-    return evaluate
+    return CalibrationSurface(frame, engine)
 
 
 def independent(frame, p, *, adaptive=False, exp_sinh=None):
@@ -326,9 +388,12 @@ def main():
     engine = Fourier()
     early = xc.get_calendar("XNYS").early_closes
     records = []
+    previous_file = None
     for date in PILOT if args.pilot else DATES:
         name = "spx_eod_" + date[:7].replace("-", "") + ".txt"
-        _, pairs = archive.inspect(name)
+        if name != previous_file:
+            _, pairs = archive.inspect(name)
+            previous_file = name
         data = select(pairs[pairs.date == date], panel, early)
         print(date, len(data), flush=True)
         for record in calibrate(data, engine):

@@ -29,6 +29,33 @@ class FourierChecks(unittest.TestCase):
                 actual, predict(frame, Fourier(288))(p), atol=1e-6, rtol=0
             )
 
+    def test_batch_matches_uneven_maturities(self):
+        grid = pd.DataFrame(
+            {
+                "days": [21, 21, 90, 300, 300, 300],
+                "forward": [98.0, 98.0, 99.0, 102.0, 102.0, 102.0],
+                "discount": [0.999, 0.999, 0.995, 0.97, 0.97, 0.97],
+                "k": [-0.02, 0.01, 0.0, -0.08, 0.02, 0.05],
+            }
+        )
+        engine = Fourier()
+        model = predict(grid, engine)
+        params = [0.03, 3.0, 0.09, 0.7, -0.8]
+        expected = np.concatenate(
+            [
+                engine.price(params, days / 365, g.k)
+                * (g.forward.iloc[0] * g.discount.iloc[0])
+                for days, g in grid.groupby("days")
+            ]
+        )
+        grid.loc[0, "forward"] = 97
+        with self.assertRaises(ValueError):
+            predict(grid, engine)
+        grid.loc[0, "k"] = 0.06
+        np.testing.assert_allclose(model(params), expected, rtol=1e-14, atol=1e-14)
+        with self.assertRaises(ValueError):
+            model([0.04, np.inf, 0.04, 0.3, -0.7])
+
     def test_invalid(self):
         with self.assertRaises(ValueError):
             Fourier().price([0.04, 2, 0.04, 0, -0.7], 1, [0.0])
