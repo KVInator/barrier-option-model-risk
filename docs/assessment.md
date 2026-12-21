@@ -2,7 +2,7 @@
 
 The models support comparative research on zero-rebate European barriers. The strongest evidence concerns numerical agreement under matched contract assumptions. No traded barrier quotes were observed. This is a developer-led review using independent numerical references. It cannot establish fair market prices, executable hedges or independent institutional approval.
 
-The [validation register](../evidence/challenge/register.csv) links each question to a test, outcome, use restriction and source fingerprint. Six checks met their stated criteria, thirteen constrain interpretation and one remains open. These counts describe different questions of unequal importance. They are not a score.
+The [validation register](../evidence/challenge/register.csv) links each question to a test, outcome, use restriction and source fingerprint. Seven checks met their stated criteria, fourteen constrain interpretation and one remains open. These counts describe different questions of unequal importance. They are not a score.
 
 ## Model inventory and use limits
 
@@ -55,7 +55,7 @@ On 1,450 dates the daily counts differ. Each date contributes six daily events, 
 
 For each 5% barrier, observe both rules on the same path. Run 32,768 paths with four subdivisions per union interval, then eight under Heston with an independent stream. The BS control uses the deterministic variance limit. The seed is 93,000,000 plus 100 times the panel index plus subdivisions, adding 20 for BS. Report actual minus uniform hit probabilities and paired SE. Combine independent date simulation variances for the mean. This SE excludes historical sampling and calibration uncertainty. Compare the simulated uniform grid with the archived baseline separately using replay_error. The latter includes grid and sampling effects.
 
-In the [40-date pilot](../evidence/challenge/calendar.csv), eight-substep Heston lower shifts averaged −0.273 percentage points on 27 equal-count dates and −0.277 on 13 different-count dates. The respective Monte Carlo SEs were 0.017 and 0.023 percentage points. The historical extension selects the first eligible date per quarter per count class, 44 of each before expiry screening. It requires the private checkpoint inputs. No pilot correction is extrapolated.
+In the [40-date pilot](../evidence/challenge/calendar.csv), eight-substep Heston lower shifts averaged −0.273 percentage points on 27 equal-count dates and −0.277 on 13 different-count dates. The respective Monte Carlo SEs were 0.017 and 0.023 percentage points. The historical extension selects the first eligible date per quarter per count class, 44 of each before expiry screening. The [historical reconciliation](calendar.md) covers 87 dates. No pilot correction is extrapolated.
 
 ### Conditional payoff and support
 

@@ -1,6 +1,12 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.5.7** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+**v0.9.5.7.1** · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb)
+
+## Does the calendar change the model comparison?
+
+Across 87 selected dates, using actual closes narrowed the 5% downside Heston minus Black–Scholes hit probability gap from 4.802 to 4.729 percentage points. The fine simulation retained all 174 directional rankings. The coarse run reversed two small gaps within sampling uncertainty.
+
+[Calendar reconciliation](docs/calendar.md) · [Paired intervals](evidence/calendar/gaps.csv) · [October replay](evidence/calendar/replay.csv)
 
 ## Which model differences survive validation?
 
