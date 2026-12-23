@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 import QuantLib as ql
 
+from research import BUILD
 from research.data.market import digest
 from research.data.sessions import DATES
 from research.pricing.reference import Case, analytical, quadrature
@@ -114,7 +115,7 @@ def benchmark(binary, panel, paths):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", type=Path)
-    parser.add_argument("--binary", type=Path, default=Path("scratch/build/price"))
+    parser.add_argument("--binary", type=Path, default=BUILD / "price")
     parser.add_argument("--paths", type=int, default=524288)
     args = parser.parse_args()
     if args.paths < 2:

@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from research import BUILD
+
 FIT = ["v0", "kappa", "theta", "xi", "rho"]
 LEG = ["distance", "side", "right", "leg"]
 BLOCK = 16384
@@ -33,7 +35,7 @@ def stream(job):
         5,
         10,
     ]
-    raw = subprocess.check_output(["scratch/build/heston", *map(str, args)], text=True)
+    raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
     x = pd.read_csv(StringIO(raw))
     if (
         len(x) != 24

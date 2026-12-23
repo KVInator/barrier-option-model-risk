@@ -3,7 +3,8 @@
 import argparse
 import shutil
 import sys
-from pathlib import Path
+
+from research import BUILD
 
 
 def check(built):
@@ -15,7 +16,7 @@ def check(built):
             + ". Install a C++ compiler and cmake>=3.20. See docs/release.md"
         )
     if built:
-        folder = Path("scratch/build")
+        folder = BUILD
         suffix = ".dylib" if sys.platform == "darwin" else ".so"
         names = [
             "price",

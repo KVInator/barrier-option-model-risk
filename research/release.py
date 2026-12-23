@@ -11,6 +11,7 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.calibration.fit_review import compare_history
 from research.data.chains import Archive
 from research.data.market import digest
@@ -249,7 +250,7 @@ def main():
     verdict.write_text(json.dumps({"state": "RUNNING"}))
     state = "BLOCKED"
     try:
-        for name in ("config", "research", "evidence", "scratch/build"):
+        for name in ("config", "research", "evidence", BUILD):
             source = Path(name).resolve(strict=True)
             link = root / name
             link.parent.mkdir(exist_ok=True)

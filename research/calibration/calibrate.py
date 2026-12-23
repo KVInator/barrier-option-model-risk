@@ -10,6 +10,7 @@ import pandas as pd
 from scipy.optimize import least_squares
 from scipy.special import roots_legendre
 
+from research import BUILD
 from research.calibration.reference import independent
 from research.data.carry import estimate
 from research.data.chains import Archive
@@ -29,7 +30,7 @@ STARTS = [
 
 class Fourier:
     def __init__(self, order=192):
-        library = np.ctypeslib.load_library("libfourier", "scratch/build")
+        library = np.ctypeslib.load_library("libfourier", BUILD)
         self.fn = library.otm
         array = np.ctypeslib.ndpointer(np.float64, ndim=1, flags="C_CONTIGUOUS")
         self.fn.argtypes = [

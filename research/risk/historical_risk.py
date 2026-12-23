@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import pandas as pd
 
+from research import BUILD
 from research.data.market import digest
 from research.risk.risk_design import ROOT, inputs, jobs
 from research.risk.risk_tables import report
@@ -77,7 +78,8 @@ def main():
         for f in [
             ROOT / "design.csv",
             Path("evidence/population/points.csv"),
-            Path("scratch/build/path_risk"),
+            BUILD / "path_risk",
+            Path("research/__init__.py"),
             Path("research/risk/historical_risk.py"),
             Path("research/risk/stencils.py"),
             Path("research/risk/risk_design.py"),
@@ -96,7 +98,7 @@ def main():
         "jobs": len(plan),
         "rows": len(x),
         "design": digest(ROOT / "design.csv"),
-        "binary": digest(Path("scratch/build/path_risk")),
+        "binary": digest(BUILD / "path_risk"),
     }
     with ZipFile(folder.with_suffix(".tmp"), "w", ZIP_DEFLATED) as z:
         for name, frame in {"estimates": x, **tables}.items():

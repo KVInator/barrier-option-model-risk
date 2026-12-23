@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from research import BUILD
 from research.data.market import digest
 
-BINARY = Path("scratch/build/price")
+BINARY = BUILD / "price"
 PANEL = Path("scratch/full/panel.csv")
 
 

@@ -6,6 +6,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import NAMES, Fourier
 from research.calibration.reference import implied
 from research.pricing.contracts import contract
@@ -89,7 +90,7 @@ def pde(row, p, obs, rate, yield_rate):
             row.days / 365,
             100 * row.strike / row.spot,
         ]
-        raw = subprocess.check_output(["scratch/build/pde", *map(str, args)], text=True)
+        raw = subprocess.check_output([BUILD / "pde", *map(str, args)], text=True)
         for line in raw.splitlines():
             side, right, val = line.split(",")
             values.setdefault((side, right), []).append(float(val))

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.data.sessions import DATES
 
@@ -42,7 +43,7 @@ def simulate(job):
         100,
         5,
     ]
-    raw = subprocess.check_output(["scratch/build/heston", *map(str, args)], text=True)
+    raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
     data = pd.read_csv(StringIO(raw), float_precision="round_trip")
     if not data.parity.eq(0).all() or data.isna().any().any():
         raise ValueError("Invalid simulation")

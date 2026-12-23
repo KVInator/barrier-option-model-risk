@@ -7,6 +7,8 @@ from io import StringIO
 import numpy as np
 import pandas as pd
 
+from research import BUILD
+
 
 @dataclass(frozen=True)
 class Node:
@@ -145,7 +147,7 @@ class Plan:
         )
         proc = subprocess.run(
             [
-                "scratch/build/path_risk",
+                BUILD / "path_risk",
                 *map(str, [strike, obs, steps, paths, seed]),
                 *(["audit"] if audit else []),
             ],

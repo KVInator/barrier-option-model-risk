@@ -7,6 +7,7 @@ from io import StringIO
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.validation.replicas import BASE, KEY, ROOT, cases, simulate
 
@@ -104,7 +105,7 @@ def main():
         seed = 2100000 + i
         args = [row.rate, *row[NAMES], 131072, seed]
         raw = subprocess.check_output(
-            ["scratch/build/sensitivities", *map(str, args)], text=True
+            [BUILD / "sensitivities", *map(str, args)], text=True
         )
         greeks.append(pd.read_csv(StringIO(raw)).assign(date=date, seed=seed))
     pd.concat(greeks).to_csv(ROOT / "greeks.csv", index=False)

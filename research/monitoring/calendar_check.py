@@ -9,15 +9,14 @@ from zipfile import ZipFile
 
 import pandas as pd
 
+from research import BUILD
 from research.data.market import digest
 from research.monitoring.hit_matching import inputs
 
 
 def simulate(params, days, obs, offsets, seed, subdivisions, paths=32768):
     args = [*params, days, obs, subdivisions, paths, seed, 5, *offsets]
-    out = subprocess.check_output(
-        ["scratch/build/calendar_hits", *map(str, args)], text=True
-    )
+    out = subprocess.check_output([BUILD / "calendar_hits", *map(str, args)], text=True)
     return pd.read_csv(StringIO(out))
 
 

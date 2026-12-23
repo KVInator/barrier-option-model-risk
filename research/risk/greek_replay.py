@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
@@ -113,9 +114,7 @@ def pde(r, b, cells, *, levels=None, stride=None, width=1.0, ceiling=1.0, h=0.5)
             100 * r.strike / r.spot,
             spot,
         ]
-        text = subprocess.check_output(
-            ["scratch/build/pde", *map(str, args)], text=True
-        )
+        text = subprocess.check_output([BUILD / "pde", *map(str, args)], text=True)
         prices.append(
             pd.read_csv(StringIO(text), names=["side", "right", "pv"])
             .set_index(["side", "right"])

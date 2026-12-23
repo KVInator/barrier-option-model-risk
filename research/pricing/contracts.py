@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import NAMES, PILOT, Fourier, checked_fits, select
 from research.calibration.reference import implied
 from research.data.chains import Archive
@@ -80,7 +81,7 @@ def contract(
         5,
         10,
     ]
-    raw = subprocess.check_output(["scratch/build/heston", *map(str, args)], text=True)
+    raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
     sim = pd.read_csv(StringIO(raw))
     if len(sim) != 24 or not sim.parity.eq(0).all():
         raise ValueError("Invalid allocations")

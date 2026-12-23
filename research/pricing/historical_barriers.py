@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import select
 from research.data.chains import Archive
 from research.data.market import digest
@@ -180,9 +181,9 @@ def execute(panel, root, pilot, workers, fresh):
             if p.name
             not in {"barrier_report.py", "reconcile_prices.py", "payoff_review.py"}
         ),
-        Path("scratch/build/heston"),
-        Path("scratch/build/pde"),
-        *Path("scratch/build").glob("libfourier.*"),
+        BUILD / "heston",
+        BUILD / "pde",
+        *BUILD.glob("libfourier.*"),
     ]
     identity = {str(f): digest(f) for f in files}
     jobs = [(n, root, panel, cache, identity, fresh, pilot) for n in names]

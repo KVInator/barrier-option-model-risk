@@ -15,6 +15,7 @@ import pandas as pd
 import QuantLib as ql
 import scipy
 
+from research import BUILD
 from research.calibration.calibrate import NAMES, Fourier, checked_fits, select
 from research.data.chains import Archive
 from research.data.market import digest
@@ -29,6 +30,7 @@ def signature(panel: Path):
     paths = [
         Path("research", name + ".py")
         for name in (
+            "__init__",
             "calibration/history",
             "calibration/calibrate",
             "calibration/reference",
@@ -39,7 +41,7 @@ def signature(panel: Path):
             "data/sessions",
         )
     ]
-    paths.append(Path(np.ctypeslib.load_library("libfourier", "scratch/build")._name))
+    paths.append(Path(np.ctypeslib.load_library("libfourier", BUILD)._name))
     return {
         **inputs,
         "implementation": {p.name: digest(p) for p in paths},

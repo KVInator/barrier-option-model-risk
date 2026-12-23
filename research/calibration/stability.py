@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.calibration.fit_review import KEY, NAMES, baseline
 
 ROOT = Path("evidence/stability")
@@ -33,9 +34,7 @@ def simulate(job):
         row.rate,
         *[row[x + s] for s in ("_old", "") for x in NAMES],
     ]
-    values = subprocess.check_output(
-        ["scratch/build/paired", *map(str, args)], text=True
-    )
+    values = subprocess.check_output([BUILD / "paired", *map(str, args)], text=True)
     frame = pd.read_csv(StringIO(values))
     budgets = [16384, 65536] + ([262144] if budget == 262144 else [])
     keys = ["paths", "schedule", "side", "right", "leg"]

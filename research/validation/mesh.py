@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import QuantLib as ql
 
+from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.data.sessions import DATES
 from research.pricing.reference import Case, analytical, quadrature
@@ -25,7 +26,7 @@ CONTROL = (0.04, 2, 0.04, 0, 0)
 
 def solve(rate, params, obs, mesh):
     result = subprocess.check_output(
-        ["scratch/build/pde", *map(str, (rate, *params, obs, *mesh))],
+        [BUILD / "pde", *map(str, (rate, *params, obs, *mesh))],
         text=True,
         stderr=subprocess.PIPE,
     )

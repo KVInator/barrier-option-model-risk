@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import t
 
+from research import BUILD
 from research.data.market import digest
 from research.data.sessions import DATES
 from research.pricing.benchmark import run_engine, snapshot
@@ -127,7 +128,7 @@ def paired(df):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", type=Path)
-    parser.add_argument("--binary", type=Path, default=Path("scratch/build/price"))
+    parser.add_argument("--binary", type=Path, default=BUILD / "price")
     args = parser.parse_args()
     out = Path("scratch/convergence")
     out.mkdir(exist_ok=True, parents=True)

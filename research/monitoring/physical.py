@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view as windows
 
+from research import BUILD
 from research.distributions.families import fit
 from research.distributions.first_passage import period_ends
 
@@ -24,7 +25,7 @@ MODELS = [
 
 @lru_cache
 def kernel():
-    lib = np.ctypeslib.load_library("libphysical", "scratch/build")
+    lib = np.ctypeslib.load_library("libphysical", BUILD)
     real = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
     integer = np.ctypeslib.ndpointer(dtype=np.intc, flags="C_CONTIGUOUS")
     lib.physical.argtypes = [

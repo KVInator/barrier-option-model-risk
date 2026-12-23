@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.data.market import digest
 from research.data.sessions import DATES
@@ -18,7 +19,7 @@ from research.pricing.benchmark import snapshot
 PATHS = 131072
 DISTANCES = (3, 5, 10)
 FITS = Path("evidence/validation/snapshots.csv")
-BINARY = Path("scratch/build/heston")
+BINARY = BUILD / "heston"
 
 
 def price(case, params, scheme, steps, paths, seed, distances=DISTANCES):

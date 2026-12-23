@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.pricing.historical_barriers import population
 
@@ -36,7 +37,7 @@ def repeat(folder):
         row.days / 365,
         100 * row.strike / row.spot,
     ]
-    raw = subprocess.check_output(["scratch/build/pde", *map(str, args)], text=True)
+    raw = subprocess.check_output([BUILD / "pde", *map(str, args)], text=True)
     mesh = pd.read_csv(StringIO(raw), names=["side", "right", "fine"])
     runs = []
     for seed in range(891001, 891005):
@@ -54,9 +55,7 @@ def repeat(folder):
             row.strike,
             5,
         ]
-        raw = subprocess.check_output(
-            ["scratch/build/heston", *map(str, args)], text=True
-        )
+        raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
         df = pd.read_csv(StringIO(raw)).query("leg=='out'").copy()
         runs.append(
             df.assign(

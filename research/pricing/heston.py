@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import QuantLib as ql
 
+from research import BUILD
 from research.data.market import digest
 from research.data.sessions import DATES
 from research.pricing.benchmark import snapshot
@@ -129,7 +130,7 @@ def main():
     marker = out / "run.json"
     marker.unlink(missing_ok=True)
     data = pd.concat(
-        study(pd.read_csv(args.panel, index_col="date"), Path("scratch/build/heston")),
+        study(pd.read_csv(args.panel, index_col="date"), BUILD / "heston"),
         ignore_index=True,
     )
     data.to_csv(out / "vanilla.csv", index=False)
