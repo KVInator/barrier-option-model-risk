@@ -1,5 +1,5 @@
-#include "monitored.hpp"
-#include "observations.hpp"
+#include "pricing/monitored.hpp"
+#include "core/observations.hpp"
 namespace barrier {
 namespace {
 struct Allocation {

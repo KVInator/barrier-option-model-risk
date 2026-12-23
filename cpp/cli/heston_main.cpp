@@ -1,5 +1,5 @@
-#include "arguments.hpp"
-#include "monitored.hpp"
+#include "core/arguments.hpp"
+#include "pricing/monitored.hpp"
 #include <iomanip>
 #include <iostream>
 using namespace barrier;

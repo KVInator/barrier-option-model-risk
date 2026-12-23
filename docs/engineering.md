@@ -8,8 +8,8 @@ The initial inventory comprised 408 tracked files. Static checks covered 83 rese
 
 | Area | Decision |
 |---|---|
-| Pricing, coupled refinements and sensitivity stencils | Share the entry-inclusive extrema and touch comparisons in [ObservedRange](../cpp/observations.hpp). Keep cash levels and log returns in their native coordinates. Precompute nested schedule periods. |
-| Physical forecasts | Scan each scheduled path once for both directions and every distance in [physical.cpp](../cpp/physical.cpp). Keep the horizon separate from the allocated row stride. Historical high/low comparisons, empirical paths and integer-cent observations stay in Python. |
+| Pricing, coupled refinements and sensitivity stencils | Share the entry-inclusive extrema and touch comparisons in [ObservedRange](../cpp/core/observations.hpp). Keep cash levels and log returns in their native coordinates. Precompute nested schedule periods. |
+| Physical forecasts | Scan each scheduled path once for both directions and every distance in [physical.cpp](../cpp/validation/physical.cpp). Keep the horizon separate from the allocated row stride. Historical high/low comparisons, empirical paths and integer-cent observations stay in Python. |
 | Calibration | [CalibrationSurface](../research/calibrate.py) owns a copy of the sorted strike grid. One native call per trial handles all maturities. Each group uses the existing single-expiry transform and must have consistent carry. Reuse consecutive reads of the same monthly file. |
 | Calibration and price reviews | Keep the [fit review](../research/historical_review.py), [independent inversion](../research/challenge.py), [archived price checks](../research/reconcile_prices.py) and [fresh payoff draws](../research/payoff_review.py) separate. They test different failure modes and consume different archives. |
 | Greeks, probability and calendar replays | Preserve selected adverse results and their independent repeats. Combining pooled Greek stencils with positive-payoff replication would mix different support criteria. Partition the [validation register](../research/validation_register.py) into domain checks behind a single lineage check. |
@@ -22,7 +22,7 @@ For spot and strike 100, one year, rate 2%, zero yield and volatility 0.01%, the
 
 $$2bm/v^2-(b+m)^2/(2v^2)=-(b-m)^2/(2v^2).$$
 
-The [analytical kernel](../cpp/analytics.cpp) factors this exponential out before evaluating the scaled normal tail. The stock integral uses the tilted drift $m+v^2$. The ordinary branch remains for moderate weights. The [limit checks](../.tests/limits.cpp) use independent 60-digit integration of terminal payoff times conditional bridge survival. At upper level 102.02013349257491 the call is 0.98410205254. With rate −2% and lower level 98.0198668405762 the put is 1.00406282391. Both must agree within 1e−10 price units.
+The [analytical kernel](../cpp/pricing/analytics.cpp) factors this exponential out before evaluating the scaled normal tail. The stock integral uses the tilted drift $m+v^2$. The ordinary branch remains for moderate weights. The [limit checks](../.tests/limits.cpp) use independent 60-digit integration of terminal payoff times conditional bridge survival. At upper level 102.02013349257491 the call is 0.98410205254. With rate −2% and lower level 98.0198668405762 the put is 1.00406282391. Both must agree within 1e−10 price units.
 
 Other tests cover short expiry, extreme strikes, immediate activation, near-touch survival, zero sampled payoff, correlation endpoints, attainable zero variance, deterministic variance, invalid observation offsets and nonfinite samples. Validate PDE dimensions before adding a boundary node or dividing by step count. These controlled cases have no role in fitting market parameters.
 

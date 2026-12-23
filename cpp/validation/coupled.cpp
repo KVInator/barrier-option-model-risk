@@ -1,7 +1,7 @@
 // Aggregate fine Gaussian increments exactly over each coarse Euler interval.
-#include "arguments.hpp"
-#include "heston.hpp"
-#include "observations.hpp"
+#include "core/arguments.hpp"
+#include "models/heston.hpp"
+#include "core/observations.hpp"
 #include <algorithm>
 #include <iomanip>
 #include <iostream>

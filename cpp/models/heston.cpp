@@ -1,4 +1,4 @@
-#include "heston.hpp"
+#include "models/heston.hpp"
 #include <algorithm>
 
 namespace barrier {

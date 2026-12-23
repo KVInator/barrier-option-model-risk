@@ -1,6 +1,6 @@
 # Heston vanilla validation | v0.6
 
-Can the simulated dynamics reproduce vanilla prices before we use them to study barrier crossings? The [C++ stepper](../cpp/heston.cpp) advances log returns and variance. The [Python benchmark](../research/heston.py) independently prices European calls and puts using QuantLib's analytic Heston engine.
+Can the simulated dynamics reproduce vanilla prices before we use them to study barrier crossings? The [C++ stepper](../cpp/models/heston.cpp) advances log returns and variance. The [Python benchmark](../research/heston.py) independently prices European calls and puts using QuantLib's analytic Heston engine.
 
 ## Inputs and design
 

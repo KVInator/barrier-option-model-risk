@@ -10,7 +10,7 @@ Use 21–300 calendar days, absolute log strike over forward at most 0.085, OTM 
 
 ## Estimation
 
-The [C++ library](../cpp/fourier.cpp) integrates the shifted log-forward characteristic function using 192 Gauss–Legendre nodes with the map u = 8(1+x)/(1−x). It reuses each transform across strikes. The [Python runner](../research/calibrate.py) uses bounded nonlinear least squares with Jacobian scaling and up to 250 function evaluations per start. Fit one vector per date and objective. In order of initial variance, mean reversion, long-run variance, volatility of variance and correlation, the bounds are
+The [C++ library](../cpp/models/fourier.cpp) integrates the shifted log-forward characteristic function using 192 Gauss–Legendre nodes with the map u = 8(1+x)/(1−x). It reuses each transform across strikes. The [Python runner](../research/calibrate.py) uses bounded nonlinear least squares with Jacobian scaling and up to 250 function evaluations per start. Fit one vector per date and objective. In order of initial variance, mean reversion, long-run variance, volatility of variance and correlation, the bounds are
 
 | | v0 | κ | θ | ξ | ρ |
 |---|---:|---:|---:|---:|---:|

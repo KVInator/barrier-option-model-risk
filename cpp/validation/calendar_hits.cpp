@@ -1,6 +1,6 @@
 // Simulate both monitoring schedules on a single partition of calendar time.
-#include "arguments.hpp"
-#include "heston.hpp"
+#include "core/arguments.hpp"
+#include "models/heston.hpp"
 #include <array>
 #include <iomanip>
 #include <iostream>

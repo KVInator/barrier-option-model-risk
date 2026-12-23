@@ -1,4 +1,4 @@
-#include "pricing.hpp"
+#include "core/pricing.hpp"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>

@@ -1,5 +1,5 @@
-#include "arguments.hpp"
-#include "pricing.hpp"
+#include "core/arguments.hpp"
+#include "core/pricing.hpp"
 #include <iomanip>
 #include <iostream>
 using namespace barrier;

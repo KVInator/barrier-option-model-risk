@@ -1,6 +1,6 @@
 // Backward Heston equation in log spot and variance, Douglas ADI increments.
-#include "arguments.hpp"
-#include "heston.hpp"
+#include "core/arguments.hpp"
+#include "models/heston.hpp"
 #include <algorithm>
 #include <iomanip>
 #include <iostream>

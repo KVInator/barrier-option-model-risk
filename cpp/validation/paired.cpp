@@ -1,6 +1,6 @@
-#include "arguments.hpp"
-#include "heston.hpp"
-#include "observations.hpp"
+#include "core/arguments.hpp"
+#include "models/heston.hpp"
+#include "core/observations.hpp"
 #include <array>
 #include <iomanip>
 #include <iostream>

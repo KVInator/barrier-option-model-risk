@@ -1,5 +1,5 @@
 #pragma once
-#include "sampling.hpp"
+#include "core/sampling.hpp"
 #include <vector>
 
 namespace barrier {

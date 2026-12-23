@@ -1,6 +1,6 @@
 // Physical log paths for bounded events. No exponential moment is assumed.
-#include "observations.hpp"
-#include "sampling.hpp"
+#include "core/observations.hpp"
+#include "core/sampling.hpp"
 #include <random>
 
 namespace {

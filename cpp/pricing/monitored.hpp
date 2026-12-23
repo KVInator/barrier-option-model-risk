@@ -1,5 +1,5 @@
 #pragma once
-#include "heston.hpp"
+#include "models/heston.hpp"
 
 namespace barrier {
 struct BarrierRow {

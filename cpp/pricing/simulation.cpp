@@ -1,6 +1,6 @@
-#include "observations.hpp"
-#include "pricing.hpp"
-#include "sampling.hpp"
+#include "core/observations.hpp"
+#include "core/pricing.hpp"
+#include "core/sampling.hpp"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
