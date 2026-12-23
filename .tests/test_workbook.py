@@ -1,4 +1,5 @@
 import unittest
+from importlib.util import find_spec
 from unittest.mock import patch
 
 from research.workbook import BINARY, PANEL, prepare
@@ -58,6 +59,8 @@ class TestWorkbook(unittest.TestCase):
                 "robustness",
             ],
         )
+        for command in calls:
+            self.assertIsNotNone(find_spec(command[3]), command[3])
         self.assertIn("--finite-variance", calls[4])
         self.assertTrue(all(PANEL in cmd for cmd in calls[3:]))
         self.assertEqual(result.pricing.parent, BINARY.parent.parent)

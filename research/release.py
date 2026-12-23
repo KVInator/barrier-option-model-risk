@@ -120,6 +120,71 @@ def reconcile():
     return panel
 
 
+def verify_pricing(root):
+    pricing = root / "scratch/pricing"
+    stats = record(pricing)
+    if not (
+        stats["max_analytical_error"] < 1e-10
+        and stats["max_refinement"] < 1e-8
+        and stats["max_pathwise_parity_error"] == 0
+    ):
+        raise ValueError("Pricing controls failed")
+    keys = ["date", "steps", "right", "side", "leg"]
+
+    def prices(folder):
+        return (
+            pd.read_csv(folder / "prices.csv")
+            .set_index(keys, verify_integrity=True)
+            .sort_index()
+        )
+
+    reference = prices(EVIDENCE / "pricing")
+    fresh = prices(pricing)
+    parity(fresh.reset_index())
+    pd.testing.assert_frame_equal(
+        fresh[["continuous", "discrete"]],
+        reference[["continuous", "discrete"]],
+        atol=1e-8,
+        rtol=0,
+    )
+    if not np.isfinite(fresh[["mc", "se"]]).all().all() or (fresh.se < 0).any():
+        raise ValueError("Invalid simulated estimates")
+    if (
+        (fresh.mc - reference.mc).abs() > 6 * np.hypot(fresh.se, reference.se) + 1e-10
+    ).any():
+        raise ValueError("Review MC movement beyond six combined standard errors")
+    print(
+        "Maximum MC price movement",
+        np.max(np.abs(fresh.mc.to_numpy() - reference.mc.to_numpy())),
+    )
+
+
+def verify_probabilities(root):
+    folder = root / "scratch/probability-public"
+    if record(folder) != record(EVIDENCE / "probability-public"):
+        raise ValueError("Public design changed")
+
+    def scores(path):
+        return (
+            pd.read_csv(path / "scores.csv")
+            .set_index(
+                ["h", "rule", "distance", "side", "model"], verify_integrity=True
+            )
+            .sort_index()
+        )
+
+    old, new = scores(EVIDENCE / "probability-public"), scores(folder)
+    cols = ["count", "frequency", "terminal", "recovered"]
+    pd.testing.assert_frame_equal(old[cols], new[cols], atol=1e-12, rtol=0)
+    if not new.brier.between(0, 1).all():
+        raise ValueError("Invalid Brier score")
+    movement = (new.brier - old.brier).abs().groupby(level="model").max()
+    envelope = pd.read_csv(EVIDENCE / "challenge/platform.csv").set_index("model").brier
+    print("Maximum Brier movement", movement.max())
+    if (movement > envelope.loc[movement.index] + 1e-10).any():
+        raise ValueError("Review Brier movement beyond recorded platform differences")
+
+
 def replay(root, mode, panel, options):
     def run(module, *args):
         start = perf_counter()
@@ -132,71 +197,9 @@ def replay(root, mode, panel, options):
 
     if mode == "public":
         run("pricing.benchmark")
-        pricing = root / "scratch/pricing"
-        stats = record(pricing)
-        if not (
-            stats["max_analytical_error"] < 1e-10
-            and stats["max_refinement"] < 1e-8
-            and stats["max_pathwise_parity_error"] == 0
-        ):
-            raise ValueError("Pricing controls failed")
-        keys = ["date", "steps", "right", "side", "leg"]
-
-        def prices(folder):
-            return (
-                pd.read_csv(folder / "prices.csv")
-                .set_index(keys, verify_integrity=True)
-                .sort_index()
-            )
-
-        reference = prices(EVIDENCE / "pricing")
-        fresh = prices(pricing)
-        parity(fresh.reset_index())
-        pd.testing.assert_frame_equal(
-            fresh[["continuous", "discrete"]],
-            reference[["continuous", "discrete"]],
-            atol=1e-8,
-            rtol=0,
-        )
-        if not np.isfinite(fresh[["mc", "se"]]).all().all() or (fresh.se < 0).any():
-            raise ValueError("Invalid simulated estimates")
-        if (
-            (fresh.mc - reference.mc).abs()
-            > 6 * np.hypot(fresh.se, reference.se) + 1e-10
-        ).any():
-            raise ValueError("Review MC movement beyond six combined standard errors")
-        print(
-            "Maximum MC price movement",
-            np.max(np.abs(fresh.mc.to_numpy() - reference.mc.to_numpy())),
-        )
+        verify_pricing(root)
         run("monitoring.probabilities", "public")
-        folder = root / "scratch/probability-public"
-        if record(folder) != record(EVIDENCE / "probability-public"):
-            raise ValueError("Public design changed")
-
-        def scores(path):
-            return (
-                pd.read_csv(path / "scores.csv")
-                .set_index(
-                    ["h", "rule", "distance", "side", "model"], verify_integrity=True
-                )
-                .sort_index()
-            )
-
-        old, new = scores(EVIDENCE / "probability-public"), scores(folder)
-        cols = ["count", "frequency", "terminal", "recovered"]
-        pd.testing.assert_frame_equal(old[cols], new[cols], atol=1e-12, rtol=0)
-        if not new.brier.between(0, 1).all():
-            raise ValueError("Invalid Brier score")
-        movement = (new.brier - old.brier).abs().groupby(level="model").max()
-        envelope = (
-            pd.read_csv(EVIDENCE / "challenge/platform.csv").set_index("model").brier
-        )
-        print("Maximum Brier movement", movement.max())
-        if (movement > envelope.loc[movement.index] + 1e-10).any():
-            raise ValueError(
-                "Review Brier movement beyond recorded platform differences"
-            )
+        verify_probabilities(root)
     else:
         pilot = mode == "pilot"
         run(
