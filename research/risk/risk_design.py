@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import NamedTuple
 from zipfile import ZipFile
 
 import pandas as pd
@@ -12,7 +13,21 @@ from research.risk.stencils import Node
 ROOT = Path("evidence/greeks")
 
 
-def inputs(date, schedule, cache, p):
+class RiskJob(NamedTuple):
+    """One fixed contract and stream. Reserve the next seed for Black-Scholes."""
+
+    date: str
+    schedule: str
+    cache: Path
+    parameters: pd.Series
+    kind: str
+    paths: int
+    seed: int
+    deep: bool
+
+
+def inputs(date, schedule, cache, parameters):
+    """Rebase spot to 100 and use ACT/365 years and annualised variance."""
     key = date[:7].replace("-", "")
     file = cache / (key + ".csv.gz")
     meta = json.loads((cache / (key + ".json")).read_text())
@@ -20,28 +35,37 @@ def inputs(date, schedule, cache, p):
         "evidence/population/points.csv"
     ] != digest(Path("evidence/population/points.csv")):
         raise ValueError("Stale monthly checkpoint")
-    x = pd.read_csv(file, float_precision="round_trip").query(
+    contracts = pd.read_csv(file, float_precision="round_trip").query(
         "date==@date and schedule==@schedule and scenario=='points' and run=='base' and target_days==30 and target_pct==100"
     )
     if (
-        len(x) != 24
-        or x[["spot", "strike", "rate", "yield_rate", "days", "iv", "steps", "obs"]]
+        len(contracts) != 24
+        or contracts[
+            ["spot", "strike", "rate", "yield_rate", "days", "iv", "steps", "obs"]
+        ]
         .drop_duplicates()
         .shape[0]
         != 1
     ):
-        raise ValueError("Invalid contract grid")
-    r = x.iloc[0]
-    args = [100.0, r.rate, r.yield_rate, r.days / 365]
+        raise ValueError(f"Expected 24 matching contracts for {date} {schedule}")
+    contract = contracts.iloc[0]
+    args = [100.0, contract.rate, contract.yield_rate, contract.days / 365]
     models = {
-        "BS": Node(*args, r.iv**2, 1.0, r.iv**2, 0.0, 0.0),
-        "Heston": Node(*args, p.v0, p.kappa, p.theta, p.xi, p.rho),
+        "BS": Node(*args, contract.iv**2, 1.0, contract.iv**2, 0.0, 0.0),
+        "Heston": Node(
+            *args,
+            parameters.v0,
+            parameters.kappa,
+            parameters.theta,
+            parameters.xi,
+            parameters.rho,
+        ),
     }
-    return r, models
+    return contract, models
 
 
 def jobs(pilot):
-    d = pd.read_csv(ROOT / "design.csv")
+    design_rows = pd.read_csv(ROOT / "design.csv")
     cache = Path(
         "scratch/repricing-pilot/months" if pilot else "scratch/repricing/months"
     )
@@ -50,24 +74,31 @@ def jobs(pilot):
         .query("scenario=='points'")
         .set_index("date")
     )
-    for i, row in enumerate(d.itertuples()):
+    for date_index, row in enumerate(design_rows.itertuples()):
         if pilot and not row.date.startswith("2019-01"):
             continue
         deep = row.deep or (pilot and row.weekly)
-        for j, s in enumerate(["daily", "weekly"] if row.weekly else ["daily"]):
-            for k, kind in enumerate(
-                ["base", "repeat", "fine"] if deep and not j else ["base"]
-            ):
-                n = (2048 if pilot else 8192) * (1 if not k else 4 if pilot else 8)
-                yield (
+        schedules = ("daily", "weekly") if row.weekly else ("daily",)
+        for schedule_index, schedule in enumerate(schedules):
+            refine = deep and schedule == "daily"
+            kinds = ("base", "repeat", "fine") if refine else ("base",)
+            for run_index, kind in enumerate(kinds):
+                paths = 2048 if pilot else 8192
+                if kind != "base":
+                    paths *= 4 if pilot else 8
+                # Preserve stream assignments even when the pilot skips dates.
+                seed = (
+                    55_000_000 + date_index * 100 + schedule_index * 10 + run_index * 2
+                )
+                yield RiskJob(
                     row.date,
-                    s,
+                    schedule,
                     cache,
                     fits.loc[row.date],
                     kind,
-                    n,
-                    55000000 + i * 100 + j * 10 + k * 2,
-                    deep and not j,
+                    paths,
+                    seed,
+                    refine,
                 )
 
 

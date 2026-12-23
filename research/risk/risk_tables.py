@@ -29,7 +29,6 @@ GREEKS = [
 
 
 def control(job):
-
     date, schedule, cache, p, *_ = job
     r, models = inputs(date, schedule, cache, p)
     strike = 100 * r.strike / r.spot
@@ -116,7 +115,7 @@ def control(job):
 
 
 def validate(x, jobs):
-    refs = pd.concat([control(j) for j in jobs if j[4] == "base" and j[-1]])
+    refs = pd.concat([control(j) for j in jobs if j.kind == "base" and j.deep])
     subset = x.query("distance==5 and schedule=='daily' and date in @refs.date").copy()
     h = subset.query("model=='Heston'").assign(leg="vanilla")
     # Sum marginal SEs as an upper bound, since the two legs share paths.

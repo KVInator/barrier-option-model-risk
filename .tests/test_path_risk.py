@@ -15,11 +15,11 @@ class Design(unittest.TestCase):
     def test_count(self):
         rows = list(jobs(False))
         self.assertEqual(len(rows), 161)
-        self.assertEqual(len({r[0] for r in rows}), 123)
+        self.assertEqual(len({r.date for r in rows}), 123)
 
     def test_unique_seeds(self):
         rows = list(jobs(False))
-        self.assertEqual(len({r[6] + i for r in rows for i in [0, 1]}), 2 * len(rows))
+        self.assertEqual(len({r.seed + i for r in rows for i in [0, 1]}), 2 * len(rows))
 
     def test_years(self):
         d = pd.read_csv(ROOT / "design.csv")
