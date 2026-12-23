@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.probability_review import overlap, reconcile, verify_hits
+from research.monitoring.probability_review import overlap, reconcile, verify_hits
 
 
 class ReviewTests(unittest.TestCase):

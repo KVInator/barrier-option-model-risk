@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.barriers import Paths
-from research.passage import paired_intervals, summarize
+from research.distributions.first_passage import Paths
+from research.distributions.passage import paired_intervals, summarize
 
 
 def panel(close):

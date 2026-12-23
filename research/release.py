@@ -11,9 +11,9 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
-from research.chains import Archive
-from research.fit_review import compare_history
-from research.market import digest
+from research.calibration.fit_review import compare_history
+from research.data.chains import Archive
+from research.data.market import digest
 from research.workbook import NotebookRun, prepare, record
 
 EVIDENCE = Path("evidence")
@@ -131,7 +131,7 @@ def replay(root, mode, panel, options):
         print(f"{module} elapsed {perf_counter() - start:.2f}s", flush=True)
 
     if mode == "public":
-        run("benchmark")
+        run("pricing.benchmark")
         pricing = root / "scratch/pricing"
         stats = record(pricing)
         if not (
@@ -169,7 +169,7 @@ def replay(root, mode, panel, options):
             "Maximum MC price movement",
             np.max(np.abs(fresh.mc.to_numpy() - reference.mc.to_numpy())),
         )
-        run("probabilities", "public")
+        run("monitoring.probabilities", "public")
         folder = root / "scratch/probability-public"
         if record(folder) != record(EVIDENCE / "probability-public"):
             raise ValueError("Public design changed")
@@ -199,7 +199,9 @@ def replay(root, mode, panel, options):
             )
     else:
         pilot = mode == "pilot"
-        run("history", "--options", options, *(["--pilot"] if pilot else []))
+        run(
+            "calibration.history", "--options", options, *(["--pilot"] if pilot else [])
+        )
         return compare_history(
             root / ("scratch/history-pilot" if pilot else "scratch/history"),
             pilot,

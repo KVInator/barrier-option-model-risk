@@ -4,9 +4,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from research.calibrate import NAMES, independent
-from research.challenge import buckets, probability_prices, probe, scenarios
-from research.historical_review import ROOT
+from research.calibration.calibrate import NAMES, independent
+from research.calibration.challenge import buckets, probability_prices, probe, scenarios
+from research.calibration.historical_review import ROOT
 
 
 class CalibrationReview(unittest.TestCase):
@@ -50,7 +50,7 @@ class CalibrationReview(unittest.TestCase):
                 total += 1
         self.assertEqual(total, 348)
 
-    @patch("research.challenge.independent")
+    @patch("research.calibration.challenge.independent")
     def test_localize(self, run):
         run.side_effect = [
             None,

@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import QuantLib as ql
 
-from research.heston import PROFILES, STRIKES, reference
-from research.reference import Case
+from research.pricing.heston import PROFILES, STRIKES, reference
+from research.pricing.reference import Case
 
 
 class HestonReference(unittest.TestCase):

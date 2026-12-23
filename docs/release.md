@@ -30,7 +30,7 @@ The default notebook check uses nbclient and a Python kernel. Where local socket
 
 ## Frozen and refreshed inputs
 
-For a new data vintage, run `python -B -m research.download` and `python -B -m research.audit` in a fresh clone. Inspect scratch/public/summary.json for provider hashes. Preserve the original panel. A changed vintage requires its own analysis. The release controls require the panel fingerprint in [the original population](../evidence/population/run.json). Either the public or full audit panel works if its bytes agree.
+For a new data vintage, run `python -B -m research.data.download` and `python -B -m research.data.audit` in a fresh clone. Inspect scratch/public/summary.json for provider hashes. Preserve the original panel. A changed vintage requires its own analysis. The release controls require the panel fingerprint in [the original population](../evidence/population/run.json). Either the public or full audit panel works if its bytes agree.
 
 ```bash
 panel=scratch/public/panel.csv
@@ -80,6 +80,6 @@ On the same frozen fit pairs, Linux and macOS matched all 3,696 paired pricing r
 
 ## Input recovery and diagnostics
 
-For an offline restore, use `python -B -m research.download --frozen /path/to/original/scratch/raw`. All five files must match the original hashes. Preserve any conflicting cache separately. The Mac restore produced identical public and full panel fingerprints. Live requests encountered HTTP 403 from FRED and changed provider files. A new download may produce a different vintage. Never substitute zero for unavailable observations.
+For an offline restore, use `python -B -m research.data.download --frozen /path/to/original/scratch/raw`. All five files must match the original hashes. Preserve any conflicting cache separately. The Mac restore produced identical public and full panel fingerprints. Live requests encountered HTTP 403 from FRED and changed provider files. A new download may produce a different vintage. Never substitute zero for unavailable observations.
 
 Read `scratch/release/MODE/status.json` first. Under that workspace, `scratch/history` or `scratch/history-pilot` contains keyed changes in `comparison-release.csv`, independent diagnostics in `recovery.json` when applicable and counts in `verdict.json`. New unexplained drift stops the run. Ignore stale diagnostics after an interrupted run.

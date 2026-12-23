@@ -13,8 +13,8 @@ The [Heston replay](../evidence/residual/mesh.csv) found 36 consistent, six samp
 Keep the original monthly checkpoints and build in Release mode. Run at the repository root.
 
 ```bash
-python -B -m research.residual
-python -B -m research.surface_risk scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --expanded
+python -B -m research.risk.residual
+python -B -m research.risk.surface_risk scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --expanded
 ```
 
 The outputs are scratch/residual.zip and scratch/expanded-review-surface.zip. Append --pilot to either command for 3 January 2019. Pilot budgets are smaller and the calibration baseline is interior. The pilot exercises the workflow only. Full follow-up results require the private checkpoints.

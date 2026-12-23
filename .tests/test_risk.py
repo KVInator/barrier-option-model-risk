@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.budget import verify
-from research.replicas import KEY, design
-from research.shocks import shifts
+from research.validation.budget import verify
+from research.validation.replicas import KEY, design
+from research.validation.shocks import shifts
 
 
 class DesignTests(unittest.TestCase):
@@ -72,7 +72,7 @@ class DesignTests(unittest.TestCase):
         np.testing.assert_allclose(sums.up, sums.down, atol=1e-12)
         self.assertEqual(len(data), 16)
         self.assertTrue(data.se.gt(0).all())
-        from research.replicas import simulate
+        from research.validation.replicas import simulate
 
         p = np.array([0.04, 2, 0.04, 0.3, -0.7])
         # Compare paired changes with independent marginal simulations.

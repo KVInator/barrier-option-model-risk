@@ -29,7 +29,7 @@ The [January pilot](../evidence/greek_review/pilot_replication.csv) reconciled f
 Keep the original archives and monthly checkpoints. Build the Release binaries first. The first command writes summaries to scratch/greek-review. The next two write scratch/replay55.zip and scratch/review-surface.zip. Append --pilot to each of the last two for the January experiment. The full six-date replay requires the private strike records and chains. The [six-date results and follow-up design](residual.md) retain the original exceptions.
 
 ```bash
-python -B -m research.greek_review scratch
-python -B -m research.greek_replay
-python -B -m research.surface_risk scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --review
+python -B -m research.risk.greek_review scratch
+python -B -m research.risk.greek_replay
+python -B -m research.risk.surface_risk scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --review
 ```

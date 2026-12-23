@@ -33,9 +33,9 @@ Run from the project root with the Release binaries. Keep the original history.z
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.historical_review scratch/history.zip scratch/history-pilot.zip scratch/full/panel.csv
-python -B -m research.review_quotes scratch/history.zip scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.review_quotes scratch/history.zip scratch/full/panel.csv --options "$archive"
+python -B -m research.calibration.historical_review scratch/history.zip scratch/history-pilot.zip scratch/full/panel.csv
+python -B -m research.calibration.review_quotes scratch/history.zip scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.calibration.review_quotes scratch/history.zip scratch/full/panel.csv --options "$archive"
 ```
 
 The two replay commands create scratch/review-pilot.zip and scratch/review.zip with inversion, refit and held-out bucket summaries. The replay runs sequentially with no checkpoint reuse. It leaves historical checkpoints untouched. Inspect status columns before interpreting any changes. Raw chains and private strike identifiers stay local.

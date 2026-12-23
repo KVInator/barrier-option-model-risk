@@ -28,16 +28,16 @@ For the 29 dates and any primary Feller ratio below 0.1, repeat the central stri
 
 ## Execution
 
-Run from the root after a Release build. The [frozen inputs](../evidence/population) mean no calibration rerun is needed. To reconstruct those tables separately, run `python -B -m research.population scratch/history.zip scratch/review.zip scratch/full/panel.csv` and compare scratch/population.
+Run from the root after a Release build. The [frozen inputs](../evidence/population) mean no calibration rerun is needed. To reconstruct those tables separately, run `python -B -m research.calibration.population scratch/history.zip scratch/review.zip scratch/full/panel.csv` and compare scratch/population.
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.historical_barriers scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.historical_barriers scratch/full/panel.csv --options "$archive" --workers 2
+python -B -m research.pricing.historical_barriers scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.pricing.historical_barriers scratch/full/panel.csv --options "$archive" --workers 2
 ```
 
 Use the same command after interruption. Each completed month is checked against its file digest, inputs, Python pricing code and binaries. Use --fresh only after inspecting changed inputs. Keep monthly strike records private. The summary ZIP includes normalized model differences, diagnostic counts, Monte Carlo uncertainty, daily central means, grouped sensitivity changes, exceptions and PDE checks. Inspect complete_dates and exceptions before using results. Primary rows alone define the core study. Daily central means use the 5% barriers and eight legs. The full archive requires all 132 monthly files.
 
 ## Follow-up to the January control
 
-The original down-and-out put estimate differed from the second PDE mesh by −0.00845 per 100, about −2.48 sampling standard errors. Because this discrepancy prompted the follow-up, retain the original row. Run `python -B -m research.knockout_check scratch/repricing-pilot` after the pilot to repeat all four knockouts on four new streams of 65,536 paths and a third mesh (36 barrier cells, 144 variance intervals and 36 time steps per observation). The [repeat](../evidence/repricing/repeat.csv) gave 0.324612 for that put versus 0.325435 on the third mesh. The pooled standard error is the root sum of squared stream errors divided by four, 0.001726. All four repeat means were within 0.69 pooled standard errors of that mesh. This is a selected diagnostic on one date.
+The original down-and-out put estimate differed from the second PDE mesh by −0.00845 per 100, about −2.48 sampling standard errors. Because this discrepancy prompted the follow-up, retain the original row. Run `python -B -m research.validation.knockout_check scratch/repricing-pilot` after the pilot to repeat all four knockouts on four new streams of 65,536 paths and a third mesh (36 barrier cells, 144 variance intervals and 36 time steps per observation). The [repeat](../evidence/repricing/repeat.csv) gave 0.324612 for that put versus 0.325435 on the third mesh. The pooled standard error is the root sum of squared stream errors divided by four, 0.001726. All four repeat means were within 0.69 pooled standard errors of that mesh. This is a selected diagnostic on one date.

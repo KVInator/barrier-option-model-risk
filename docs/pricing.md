@@ -45,7 +45,7 @@ The Python benchmark propagates surviving Gaussian mass by Gauss–Legendre inte
 Build and test as shown in the [README](../README.md#run-the-c-engine). With Python dependencies installed, run the following from the repository root.
 
 ```sh
-python -B -m research.benchmark scratch/full/panel.csv
+python -B -m research.pricing.benchmark scratch/full/panel.csv
 ```
 
 Use --paths 8192 for a smoke test. Outputs in scratch/pricing include run.json written last. The published run used GCC 14.2, Release mode and Python 3.12. Platform math libraries may change last digits. The benchmark requires only VIX and df1m at the listed dates. Its recorded hash covers the full panel.

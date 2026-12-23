@@ -37,13 +37,13 @@ Use the existing Release build, frozen panel and original probability, calendar 
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
-python -B -m research.calendar_closure scratch/full/panel.csv
+python -B -m research.monitoring.calendar_closure scratch/full/panel.csv
 ```
 
 For the original-input check use the following command instead. It verifies the two monthly OptionsDX files against the manifest, reads the November 2018 and April 2019 repricing checkpoints, and compares the October 2017 checkpoint carry and IV with the reconstruction within 10⁻⁸ before replaying the original inputs.
 
 ```bash
-python -B -m research.calendar_closure scratch/full/panel.csv \
+python -B -m research.monitoring.calendar_closure scratch/full/panel.csv \
   --options "$HOME/GitHub/local-vol-spx/scratch/data/raw"
 ```
 

@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from research.baseline import ROOT, compare, reference, verify_inputs
+from research.pricing.baseline import ROOT, compare, reference, verify_inputs
 
 
 class MarketBaseline(unittest.TestCase):

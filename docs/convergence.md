@@ -22,7 +22,7 @@ The 5-step and 21-step bridge log RMSE slopes are −0.520 and −0.477. The gri
 Build the [C++ executable](../README.md#run-the-c-engine) and use the audited daily panel. The convergence command needs only the five snapshots. A public panel also works, though its file hash may differ. The private option archive is unnecessary for this command.
 
 ```sh
-python -B -m research.convergence scratch/full/panel.csv
+python -B -m research.pricing.convergence scratch/full/panel.csv
 ```
 
 The command writes the four tables and run record under scratch/convergence, including a local seeds.csv with per-seed estimates, standard errors, counts and references. The run record appears last. The published results used Python 3.12, GCC 14.2 in Release mode and the pinned dependencies. Math libraries can change last digits.

@@ -51,8 +51,8 @@ The min30, min50 and min100 filters require a reported interval and at least the
 From the repository root with the pinned requirements, keep history.zip, repricing.zip, repricing-pilot.zip, payoff.zip and payoff-pilot.zip together under scratch. The first three must match the frozen Mac exports. Replication checks compare original legs, seeds, stream estimates, standard errors, intervals and pooled summaries. Input fingerprints are recorded in run.json.
 
 ```sh
-python -B -m research.attribution scratch
-python -B -m research.attribution_plots
+python -B -m research.risk.attribution scratch
+python -B -m research.visualisation.attribution_plots
 python -B -m unittest discover -s .tests
 ```
 

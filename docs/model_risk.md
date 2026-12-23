@@ -56,8 +56,8 @@ Each configuration has one seed. Legs sharing paths and contrasts sharing a base
 [Build the C++ targets](../README.md#run-the-c-engine) and install the Python requirements. With an audited panel run
 
 ```sh
-python -B -m research.model_risk scratch/full/panel.csv
-python -B -m research.barrier_plot
+python -B -m research.pricing.model_risk scratch/full/panel.csv
+python -B -m research.visualisation.barrier_plot
 ```
 
 The default uses retained parameters and also accepts scratch/public/panel.csv. To use fresh local fits, append `--fits scratch/calibration-snapshots/fits.csv` to the first command. Full precision and optimiser differences can move results. Each run replaces outputs under scratch/barriers. Check the [completion record](../evidence/barriers/run.json) for both input hashes. Random streams may differ across C++ libraries.

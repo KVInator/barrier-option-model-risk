@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.calendar_check import select_dates
-from research.calendar_closure import validate_paths
-from research.calendar_effects import exclusions, interval
+from research.monitoring.calendar_check import select_dates
+from research.monitoring.calendar_closure import validate_paths
+from research.monitoring.calendar_effects import exclusions, interval
 
 
 class CalendarClosureTests(unittest.TestCase):

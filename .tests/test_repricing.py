@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.calibrate import NAMES, independent
-from research.historical_barriers import plans, population
-from research.reprice import compare, decompose
+from research.calibration.calibrate import NAMES, independent
+from research.pricing.historical_barriers import plans, population
+from research.pricing.reprice import compare, decompose
 
 
 class Repricing(unittest.TestCase):

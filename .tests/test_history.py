@@ -6,9 +6,9 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
-from research.baseline import reference
-from research.calibrate import NAMES, Fourier
-from research.history import checksum, load_month
+from research.calibration.calibrate import NAMES, Fourier
+from research.calibration.history import checksum, load_month
+from research.pricing.baseline import reference
 
 
 class HistoricalCalibration(unittest.TestCase):

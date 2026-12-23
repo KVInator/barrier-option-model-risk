@@ -75,12 +75,12 @@ With the Release build and pinned requirements, run the following from the repos
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
-python -B -m research.validation_register
-python -B -m research.probability_review scratch/full/panel.csv
-python -B -m research.tail_check scratch/full/panel.csv
-python -B -m research.tail_check scratch/full/panel.csv --matched scratch/probability-full.zip
-python -B -m research.calendar_check scratch/full/panel.csv scratch/probability-pilot.zip --pilot
-python -B -m research.calendar_check scratch/full/panel.csv scratch/probability-full.zip
+python -B -m research.validation.validation_register
+python -B -m research.monitoring.probability_review scratch/full/panel.csv
+python -B -m research.monitoring.tail_check scratch/full/panel.csv
+python -B -m research.monitoring.tail_check scratch/full/panel.csv --matched scratch/probability-full.zip
+python -B -m research.monitoring.calendar_check scratch/full/panel.csv scratch/probability-pilot.zip --pilot
+python -B -m research.monitoring.calendar_check scratch/full/panel.csv scratch/probability-full.zip
 ```
 
 The local output folders are validation-register, probability-review, tail-check, calendar-pilot and calendar-full under scratch. The calendar commands also write ZIPs containing simulation detail, summary and provenance. The review checks the original repricing archive hash. A repacked ZIP has a different fingerprint even if its tables are unchanged.

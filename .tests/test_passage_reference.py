@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.barriers import Paths
+from research.distributions.first_passage import Paths
 
 
 def reference(panel, h, direction, distance):

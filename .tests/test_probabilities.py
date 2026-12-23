@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 from scipy.special import ndtr
 
-from research.hit_matching import Case, crossing, decompose
-from research.passage_scores import losses
-from research.physical import MODELS, History
+from research.monitoring.hit_matching import Case, crossing, decompose
+from research.monitoring.passage_scores import losses
+from research.monitoring.physical import MODELS, History
 
 
 class PassageTests(unittest.TestCase):
@@ -105,7 +105,7 @@ class PassageTests(unittest.TestCase):
     def test_matched_intervals(self):
         import tempfile
 
-        from research.passage_scores import matched_tables
+        from research.monitoring.passage_scores import matched_tables
 
         x = pd.DataFrame({name: np.full(100, 0.2) for name in MODELS}).assign(
             rule="daily",
@@ -142,7 +142,7 @@ class PassageTests(unittest.TestCase):
 
 class ScheduledHits(unittest.TestCase):
     def test_offsets_and_exact_touches(self):
-        from research.physical import PassageGrid
+        from research.monitoring.physical import PassageGrid
 
         paths = np.random.default_rng(812).normal(0, 0.05, (7, 101, 32))
         paths[:, 0] = 0
@@ -162,7 +162,7 @@ class ScheduledHits(unittest.TestCase):
                 )
 
     def test_invalid_offsets_and_paths(self):
-        from research.physical import PassageGrid
+        from research.monitoring.physical import PassageGrid
 
         paths = np.zeros((7, 2, 3))
         grid = PassageGrid(paths, 3, [5])

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research import notebook_figures as figures
+from research.visualisation import notebook_figures as figures
 
 
 class NotebookFigures(unittest.TestCase):

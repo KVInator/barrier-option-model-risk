@@ -36,9 +36,9 @@ After the Release build and [five-date calibration](calibration.md#reproduction)
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.validation scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.validation scratch/full/panel.csv --options "$archive"
-python -B -m research.refinement
+python -B -m research.calibration.validation scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.calibration.validation scratch/full/panel.csv --options "$archive"
+python -B -m research.calibration.refinement
 ```
 
 The first two commands write buckets.csv, shocks.csv, orders.csv, feller.csv and run.json under scratch/validation-pilot and scratch/validation-snapshots. The final command needs no archive and writes scratch/controls.csv. Full notebook mode regenerates local snapshot fits before diagnostics. Published mode preserves the pilot and the original Mac summary separately.
@@ -60,8 +60,8 @@ The original December 2019 holdout discrepancies were 0.007048 and 0.003403. The
 After rebuilding, run the control grid and the independent market replay from the repository root.
 
 ```sh
-python -B -m research.recheck
-python -B -m research.recheck --options "$HOME/GitHub/local-vol-spx/scratch/data/raw"
+python -B -m research.calibration.quadrature
+python -B -m research.calibration.quadrature --options "$HOME/GitHub/local-vol-spx/scratch/data/raw"
 ```
 
 The second command uses only the verified December 2019 file and scratch/full/panel.csv. It checks 64 holdout strikes, reproduces the archived 192-node discrepancy within 0.000001 and tests the revised tolerance without refitting. Results go to scratch/recheck-market.csv. The [Mac replay](../evidence/validation/recheck-market.csv) on cf4bf70 passed all 128 comparisons. The retained console values are rounded to six decimal places. The largest refined gap was 0.000011 points.

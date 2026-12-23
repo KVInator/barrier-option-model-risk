@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from research.calibrate import certify, checked_fits
-from research.contracts import nonnegative
+from research.calibration.calibrate import certify, checked_fits
+from research.pricing.contracts import nonnegative
 
 
 class Reconciliation(unittest.TestCase):
@@ -16,7 +16,7 @@ class Reconciliation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 nonnegative(x, 3000, structural)
 
-    @patch("research.calibrate.calibrate")
+    @patch("research.calibration.calibrate.calibrate")
     def test_auxiliary_failure(self, fit):
         point = {"selected": True, "test_mae": 1.0}
         fit.side_effect = [[point], ValueError("spread")]
@@ -24,7 +24,7 @@ class Reconciliation(unittest.TestCase):
         self.assertIs(checked_fits(None, None, "2017-05-24", log), point)
         self.assertEqual([x["status"] for x in log], ["accepted", "failed"])
 
-    @patch("research.calibrate.calibrate")
+    @patch("research.calibration.calibrate.calibrate")
     def test_no_substitution(self, fit):
         fit.side_effect = [ValueError("points"), [{"selected": True, "test_mae": 1.0}]]
         log = []
@@ -32,15 +32,15 @@ class Reconciliation(unittest.TestCase):
             checked_fits(None, None, "2018-07-06", log)
         self.assertEqual(log[1]["status"], "accepted")
 
-    @patch("research.calibrate.calibrate")
+    @patch("research.calibration.calibrate.calibrate")
     def test_floor_study_keeps_primary(self, fit):
         fit.side_effect = [[{"selected": True, "test_mae": i}] for i in range(4)]
         log = []
         self.assertEqual(checked_fits(None, None, "2022-12-19", log)["test_mae"], 0)
         self.assertEqual([x["rho_floor"] for x in log], [-0.98, -0.98, -0.95, -0.995])
 
-    @patch("research.calibrate.independent", return_value=np.array([1.0]))
-    @patch("research.calibrate.predict")
+    @patch("research.calibration.calibrate.independent", return_value=np.array([1.0]))
+    @patch("research.calibration.calibrate.predict")
     def test_refinement_gate(self, predict, reference):
         predict.side_effect = [
             lambda p: np.array([1.0001]),
@@ -52,8 +52,11 @@ class Reconciliation(unittest.TestCase):
         self.assertGreater(log["change_288"], 0.001)
         self.assertTrue(reference.call_args.kwargs["adaptive"])
 
-    @patch("research.calibrate.independent", return_value=np.array([1.0]))
-    @patch("research.calibrate.predict", return_value=lambda p: np.array([1.002]))
+    @patch("research.calibration.calibrate.independent", return_value=np.array([1.0]))
+    @patch(
+        "research.calibration.calibrate.predict",
+        return_value=lambda p: np.array([1.002]),
+    )
     def test_stable_but_wrong(self, *_):
         log = {}
         with self.assertRaises(ValueError):

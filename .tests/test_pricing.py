@@ -6,7 +6,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.stats import norm
 
-from research.reference import Case, analytical, quadrature
+from research.pricing.reference import Case, analytical, quadrature
 
 
 class ReferenceChecks(unittest.TestCase):

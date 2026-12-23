@@ -52,13 +52,13 @@ Use the Release build and pinned environment from the README. Keep the existing 
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.risk_design scratch/full/panel.csv scratch
-python -B -m research.historical_risk --pilot
-python -B -m research.surface_risk scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.delta_review
-python -B -m research.risk_exhibits
-python -B -m research.historical_risk --workers 2
-python -B -m research.surface_risk scratch/full/panel.csv --options "$archive"
+python -B -m research.risk.risk_design scratch/full/panel.csv scratch
+python -B -m research.risk.historical_risk --pilot
+python -B -m research.risk.surface_risk scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.risk.delta_review
+python -B -m research.risk.risk_exhibits
+python -B -m research.risk.historical_risk --workers 2
+python -B -m research.risk.surface_risk scratch/full/panel.csv --options "$archive"
 ```
 
 The design rebuild writes scratch/design55. The runner consumes the committed design. Pilot exhibits go to scratch/exhibits55. The two full commands generate scratch/greeks.zip and scratch/surface.zip. Keep the raw option files and private checkpoints local.

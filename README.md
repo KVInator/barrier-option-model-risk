@@ -143,7 +143,7 @@ The [executed notebook](notebooks/barrier_option_model_risk.ipynb) opens with on
 
 The default run re-evaluates the Johnson SU tail, integrates the discrete barrier price, checks parity and repeats the Delta calculation at half the bump. Historical comparisons use the versioned evidence.
 
-To reproduce the opening path from the audited panel, call `research.notebook_figures.historical_path(Path("scratch/full/panel.csv"))` from the repository root. It returns the first 14 study closes starting 12 March 2020, rebased to 100.
+To reproduce the opening path from the audited panel, call `research.visualisation.notebook_figures.historical_path(Path("scratch/full/panel.csv"))` from the repository root. It returns the first 14 study closes starting 12 March 2020, rebased to 100.
 
 To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
@@ -177,7 +177,7 @@ The executable takes spot, strike, lower and upper levels, rate, dividend yield,
 After the build and Python setup, run the following at the repository root. The simulation has four nested path budgets across 32 seeds and can take several minutes. The [notebook](notebooks/barrier_option_model_risk.ipynb) displays the retained results immediately.
 
 ```sh
-python -B -m research.robustness
+python -B -m research.validation.robustness
 ```
 
 ## Historical first passage
@@ -228,25 +228,25 @@ python3 -m venv scratch/venv
 source scratch/venv/bin/activate
 python -m pip install -r requirements.txt
 python -B -m unittest discover -s .tests
-python -B -m research.download
-python -B -m research.audit
-python -B -m research.benchmark scratch/public/panel.csv
-python -B -m research.convergence scratch/public/panel.csv
-python -B -m research.heston scratch/public/panel.csv
-python -B -m research.model_risk scratch/public/panel.csv
-python -B -m research.barrier_plot
-python -B -m research.passage scratch/public/panel.csv
-python -B -m research.study scratch/public/panel.csv
+python -B -m research.data.download
+python -B -m research.data.audit
+python -B -m research.pricing.benchmark scratch/public/panel.csv
+python -B -m research.pricing.convergence scratch/public/panel.csv
+python -B -m research.pricing.heston scratch/public/panel.csv
+python -B -m research.pricing.model_risk scratch/public/panel.csv
+python -B -m research.visualisation.barrier_plot
+python -B -m research.distributions.passage scratch/public/panel.csv
+python -B -m research.distributions.study scratch/public/panel.csv
 ```
 
 Obtain [OptionsDX SPX End of Day](https://www.optionsdx.com/product/spx-option-chain/) monthly files separately. Point to the existing unmodified archive for the [local volatility study](https://github.com/KVInator/local-vol-spx/blob/main/docs/data.md) or another directory with the same files.
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.audit --options "$archive" --pilot
-python -B -m research.diagnose scratch/pilot
-python -B -m research.audit --options "$archive"
-python -B -m research.diagnose scratch/full
+python -B -m research.data.audit --options "$archive" --pilot
+python -B -m research.data.diagnose scratch/pilot
+python -B -m research.data.audit --options "$archive"
+python -B -m research.data.diagnose scratch/full
 ```
 
 With existing v0.1.1 outputs, run only the final diagnose command after updating dependencies. It preserves the inputs and writes scratch/quality-full/classified.csv, diagnostic tables, diagnostics.json and negative.svg. Use quality for downstream selection. The original status column describes within-expiry checks only.

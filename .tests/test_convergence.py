@@ -4,7 +4,7 @@ import unittest
 
 import pandas as pd
 
-from research.convergence import paired, summarize
+from research.pricing.convergence import paired, summarize
 
 
 class ConvergenceTests(unittest.TestCase):

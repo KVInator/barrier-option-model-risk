@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import QuantLib as ql
 
-from research.validation import implied, unpack
+from research.calibration.validation import implied, unpack
 
 
 class Diagnostics(unittest.TestCase):
@@ -24,7 +24,7 @@ class Diagnostics(unittest.TestCase):
             self.assertLessEqual(p[3] ** 2, 2 * p[1] * p[2] + 1e-14)
 
     def test_numerical_gate(self):
-        from research.calibrate import verify_prices
+        from research.calibration.calibrate import verify_prices
 
         zero = np.zeros(2)
         for gap in (0.007047588, 0.003403071, np.nan, np.inf):

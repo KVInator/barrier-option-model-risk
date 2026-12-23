@@ -34,9 +34,9 @@ Use the pinned environment, Release build and original panel. The public run use
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
-python -B -m research.probabilities scratch/full/panel.csv public
-python -B -m research.probabilities scratch/full/panel.csv pilot
-python -B -m research.probabilities scratch/full/panel.csv full
+python -B -m research.monitoring.probabilities scratch/full/panel.csv public
+python -B -m research.monitoring.probabilities scratch/full/panel.csv pilot
+python -B -m research.monitoring.probabilities scratch/full/panel.csv full
 ```
 
-Each creates a probability-<mode> folder and ZIP under scratch. Keep row-level archives local. The earlier Greek closure uses python -B -m research.close_greeks scratch and requires residual.zip and both expanded surface archives.
+Each creates a probability-<mode> folder and ZIP under scratch. Keep row-level archives local. The earlier Greek closure uses python -B -m research.risk.close_greeks scratch and requires residual.zip and both expanded surface archives.

@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.historical_risk import jobs
-from research.risk_design import ROOT
-from research.stencils import Node, Plan
+from research.risk.historical_risk import jobs
+from research.risk.risk_design import ROOT
+from research.risk.stencils import Node, Plan
 
 BASE = Node(100, 0.03, 0.01, 30 / 365, 0.04, 2, 0.04, 0.35, -0.7)
 
@@ -123,7 +123,7 @@ class Kernel(unittest.TestCase):
 
 class Diagnostics(unittest.TestCase):
     def test_domain_exclusion(self):
-        from research.risk_tables import skipped_shocks
+        from research.risk.risk_tables import skipped_shocks
 
         p = Plan(replace(BASE, initial=0.048**2, rho=-0.98))
         p.stresses()

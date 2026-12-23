@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from research.market import digest
+from research.data.market import digest
 
 BINARY = Path("scratch/build/price")
 PANEL = Path("scratch/full/panel.csv")
@@ -115,19 +115,24 @@ def prepare(mode, archive=None):
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")
     for module, *args in [
-        ("download",),
-        ("audit", "--options", Path(archive).expanduser()),
-        ("diagnose", PANEL.parent),
-        ("study", PANEL),
-        ("study", PANEL, "--finite-variance"),
-        ("passage", PANEL),
-        ("benchmark", PANEL),
-        ("convergence", PANEL),
-        ("heston", PANEL),
-        ("calibrate", PANEL, "--options", Path(archive).expanduser()),
-        ("validation", PANEL, "--options", Path(archive).expanduser()),
-        ("model_risk", PANEL, "--fits", Path("scratch/calibration-snapshots/fits.csv")),
-        ("robustness", PANEL, "--options", Path(archive).expanduser()),
+        ("data.download",),
+        ("data.audit", "--options", Path(archive).expanduser()),
+        ("data.diagnose", PANEL.parent),
+        ("distributions.study", PANEL),
+        ("distributions.study", PANEL, "--finite-variance"),
+        ("distributions.passage", PANEL),
+        ("pricing.benchmark", PANEL),
+        ("pricing.convergence", PANEL),
+        ("pricing.heston", PANEL),
+        ("calibration.calibrate", PANEL, "--options", Path(archive).expanduser()),
+        ("calibration.validation", PANEL, "--options", Path(archive).expanduser()),
+        (
+            "pricing.model_risk",
+            PANEL,
+            "--fits",
+            Path("scratch/calibration-snapshots/fits.csv"),
+        ),
+        ("validation.robustness", PANEL, "--options", Path(archive).expanduser()),
     ]:
         print(f"Running research.{module}", flush=True)
         subprocess.run(
@@ -152,7 +157,7 @@ def prepare(mode, archive=None):
 
 def experiment(case, steps, paths, seed):
     """Preserve the engine's distinct continuous and grid-monitored columns."""
-    from research.benchmark import run_engine
+    from research.pricing.benchmark import run_engine
 
     rows = [row for _, row in run_engine(BINARY, case, steps, paths, seed)]
     return pd.DataFrame(rows).set_index(["right", "side", "leg"]).apply(pd.to_numeric)

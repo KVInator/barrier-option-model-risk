@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.calibrate import Fourier, independent, predict
+from research.calibration.calibrate import Fourier, independent, predict
 
 
 @unittest.skipUnless(
@@ -63,8 +63,8 @@ class FourierChecks(unittest.TestCase):
 
 class SelectionTests(unittest.TestCase):
     def test_holdout_cannot_move_forward(self):
-        from research.calibrate import select
-        from research.market import NODES
+        from research.calibration.calibrate import select
+        from research.data.market import NODES
 
         date = pd.Timestamp("2019-01-02")
         panel = pd.DataFrame(

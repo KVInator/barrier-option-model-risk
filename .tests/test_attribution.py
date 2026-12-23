@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.attribution import CELL
-from research.dependence import blocks, hac
+from research.risk.attribution import CELL
+from research.risk.dependence import blocks, hac
 
 
 def table(name):

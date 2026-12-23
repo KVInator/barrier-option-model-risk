@@ -38,7 +38,7 @@ With a previously audited panel, run from the repository root.
 
 ```sh
 python -B -m unittest discover -s .tests
-python -B -m research.passage scratch/full/panel.csv
+python -B -m research.distributions.passage scratch/full/panel.csv
 ```
 
 A fresh public checkout may instead use scratch/public/panel.csv after the download and public audit commands in the [README](../README.md). No options archive or v0.2 forecast rerun is needed. The [run record](../evidence/passage/run.json) hashes the entire input including unused columns. A different file hash warrants comparison of the actual market fields.

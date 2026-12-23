@@ -89,13 +89,13 @@ Over 21 historical sessions a 5% downside terminal breach occurred in 10.08% of 
 
 ## Reproduction
 
-Use the [build and environment instructions](../README.md#reproduce). The reference run used Linux, GCC 14.2, C++20 Release, Python 3.12 and the pinned numerical dependencies. Each engine uses explicit seeds. The [design](../research/replicas.py) specifies every stream. Floating-point and library differences can move marginal classifications.
+Use the [build and environment instructions](../README.md#reproduce). The reference run used Linux, GCC 14.2, C++20 Release, Python 3.12 and the pinned numerical dependencies. Each engine uses explicit seeds. The [design](../research/validation/replicas.py) specifies every stream. Floating-point and library differences can move marginal classifications.
 
 ```sh
-python -B -m research.robustness
+python -B -m research.validation.robustness
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.contracts scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.contracts scratch/full/panel.csv --options "$archive"
+python -B -m research.pricing.contracts scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.pricing.contracts scratch/full/panel.csv --options "$archive"
 ```
 
 The first command uses tracked data and writes scratch/validation9. Optionally append `--mac scratch/barrier-results.zip` to reproduce the archived v0.8 comparison. The other commands need two and 26 verified monthly files respectively. Outputs are under scratch/contracts-pilot and scratch/contracts. Keep local strike panels private. Run the notebook in published mode for a quick offline review. Full mode also rebuilds all earlier experiments from the 132-month archive. Preserve existing scratch results first.
@@ -128,8 +128,8 @@ Six pilot and fourteen extended Black–Scholes estimates were slightly negative
 Run at the repository root after building. The first command reproduces the stress controls alone. Supply the original v09-results.zip as its optional argument to rebuild the Mac reconciliation. The second command reads only three verified months and writes scratch/contracts-replay, preserving the original date indices and simulation seeds. The complete 29-date command above remains available.
 
 ```sh
-python -B -m research.reconciliation
-python -B -m research.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --replay
+python -B -m research.validation.reconciliation
+python -B -m research.pricing.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --replay
 ```
 
 Inspect objectives.csv for the per-objective status, selected parameters when available, correlation floor and integration history. Review sessions.csv and run.json before interpreting price summaries. Keep prices.csv and the raw archive private. The archived replay used the original monthly files.
@@ -143,8 +143,8 @@ The baseline uses 27 original dates plus two recoveries. December 2022 agrees wi
 Run from the repository root after building. The first command needs the original replay ZIP only to regenerate the tracked replay tables under scratch/baseline. The second independently reconstructs the 29 sessions from the monthly archive.
 
 ```sh
-python -B -m research.baseline scratch/v0941-replay.zip
-python -B -m research.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --unified
+python -B -m research.pricing.baseline scratch/v0941-replay.zip
+python -B -m research.pricing.contracts scratch/full/panel.csv --options "$HOME/GitHub/local-vol-spx/scratch/data/raw" --unified
 ```
 
 The second command writes scratch/contracts-unified and bundles six summary files in scratch/contracts-unified.zip. Individual prices stay local. Inspect changes.csv for signed differences (fresh minus combined) and objectives.csv for failed auxiliary fits. Completion requires 29 daily records and eight distinct central legs per date. A completed run may still have differences requiring review.

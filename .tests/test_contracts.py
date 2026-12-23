@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.contracts import contract, targets
-from research.regimes import dates
+from research.data.sessions import dates
+from research.pricing.contracts import contract, targets
 
 
 class ListedContracts(unittest.TestCase):

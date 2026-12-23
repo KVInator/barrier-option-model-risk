@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.greek_replay import pool
-from research.greek_review import surface
-from research.stencils import Node, Plan
+from research.risk.greek_replay import pool
+from research.risk.greek_review import surface
+from research.risk.stencils import Node, Plan
 
 ROOT = Path("evidence/greek_review")
 

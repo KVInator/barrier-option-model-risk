@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.validation_register import register, verify
+from research.validation.validation_register import register, verify
 
 
 class RegisterTests(unittest.TestCase):

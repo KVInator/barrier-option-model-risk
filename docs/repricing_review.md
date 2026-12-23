@@ -35,9 +35,9 @@ Keep the original ZIPs and private monthly checkpoints in place. A new historica
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.reconcile_prices scratch/repricing.zip scratch/repricing-pilot.zip
-python -B -m research.payoff_review scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.payoff_review scratch/full/panel.csv --options "$archive" --workers 2
+python -B -m research.validation.reconcile_prices scratch/repricing.zip scratch/repricing-pilot.zip
+python -B -m research.validation.payoff_review scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.validation.payoff_review scratch/full/panel.csv --options "$archive" --workers 2
 ```
 
 Inspect scratch/payoff-pilot.zip and scratch/payoff.zip for selection traces, stream estimates, contract summaries and run metadata. The [completed attribution study](attribution.md) reconciles all 45 exclusions and the 24-date run.

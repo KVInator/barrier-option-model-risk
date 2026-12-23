@@ -37,8 +37,8 @@ Escalate if either original or aligned 65,536-path screen exceeds 0.001. Only th
 Run from the repository root. The first command needs only committed inputs. The second needs the audited panel and two pilot months. Outputs go under scratch/stability. Compare peaks.csv, and geometry.csv with [the frozen results](../evidence/stability). legs.csv contains 3,696 individual comparisons including nested budgets.
 
 ```sh
-python -B -m research.stability
-python -B -m research.identification scratch/public/panel.csv --options "$archive"
+python -B -m research.calibration.stability
+python -B -m research.calibration.identification scratch/public/panel.csv --options "$archive"
 ```
 
 The pilot.csv reference retains Mac fit summaries, rates and the original screen magnitudes for flagged cases. Blank prior values identify unscreened fits. No raw chains are distributed.

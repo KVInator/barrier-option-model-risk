@@ -1,6 +1,6 @@
 # Heston vanilla validation | v0.6
 
-Can the simulated dynamics reproduce vanilla prices before we use them to study barrier crossings? The [C++ stepper](../cpp/models/heston.cpp) advances log returns and variance. The [Python benchmark](../research/heston.py) independently prices European calls and puts using QuantLib's analytic Heston engine.
+Can the simulated dynamics reproduce vanilla prices before we use them to study barrier crossings? The [C++ stepper](../cpp/models/heston.cpp) advances log returns and variance. The [Python benchmark](../research/pricing/heston.py) independently prices European calls and puts using QuantLib's analytic Heston engine.
 
 ## Inputs and design
 
@@ -27,7 +27,7 @@ Build both targets using the [README](../README.md#run-the-c-engine). The CLI ta
 
 ```sh
 scratch/build/heston qem 100 0.03 0.01 1 0.04 2 0.04 0.3 -0.7 64 131072 42 95 100 105
-python -B -m research.heston scratch/full/panel.csv
+python -B -m research.pricing.heston scratch/full/panel.csv
 ```
 
 The first command illustrates the interface. The second produces scratch/heston/vanilla.csv and run.json from the audited panel. The public panel also works. The recorded run used GCC 14.2 Release, Python 3.12 and QuantLib 1.44.1. Platform math libraries can change individual paths near branch thresholds. Calibration and Heston barrier monitoring remain open.

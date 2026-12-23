@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from research.distributions import FAMILIES, Fit, fit, objective
-from research.evaluate import interval
-from research.forecast import ks, predict, tasks
-from research.returns import transform
+from research.distributions.evaluate import interval
+from research.distributions.families import FAMILIES, Fit, fit, objective
+from research.distributions.forecast import ks, predict, tasks
+from research.distributions.returns import transform
 
 
 class DistributionTests(unittest.TestCase):

@@ -3,18 +3,18 @@ from unittest.mock import patch
 
 import numpy as np
 
-from research.calibrate import certify
+from research.calibration.calibrate import certify
 
 
 class ReferenceRetry(unittest.TestCase):
-    @patch("research.calibrate.independent")
+    @patch("research.calibration.calibrate.independent")
     def test_other_failure_propagates(self, price):
         price.side_effect = [np.ones(1), RuntimeError("invalid model")]
         with self.assertRaisesRegex(RuntimeError, "invalid model"):
             certify(None, None, np.ones(1), {})
         self.assertEqual(price.call_count, 2)
 
-    @patch("research.calibrate.independent")
+    @patch("research.calibration.calibrate.independent")
     def test_unstable_reference(self, price):
         price.side_effect = [
             np.ones(1),
@@ -25,8 +25,8 @@ class ReferenceRetry(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unstable QuantLib"):
             certify(None, None, np.ones(1), {})
 
-    @patch("research.calibrate.predict")
-    @patch("research.calibrate.independent")
+    @patch("research.calibration.calibrate.predict")
+    @patch("research.calibration.calibrate.independent")
     def test_retry_keeps_repricing_gate(self, price, predict):
         price.side_effect = [
             np.ones(1),

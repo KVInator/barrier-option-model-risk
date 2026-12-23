@@ -10,7 +10,7 @@ Use 21–300 calendar days, absolute log strike over forward at most 0.085, OTM 
 
 ## Estimation
 
-The [C++ library](../cpp/models/fourier.cpp) integrates the shifted log-forward characteristic function using 192 Gauss–Legendre nodes with the map u = 8(1+x)/(1−x). It reuses each transform across strikes. The [Python runner](../research/calibrate.py) uses bounded nonlinear least squares with Jacobian scaling and up to 250 function evaluations per start. Fit one vector per date and objective. In order of initial variance, mean reversion, long-run variance, volatility of variance and correlation, the bounds are
+The [C++ library](../cpp/models/fourier.cpp) integrates the shifted log-forward characteristic function using 192 Gauss–Legendre nodes with the map u = 8(1+x)/(1−x). It reuses each transform across strikes. The [Python runner](../research/calibration/calibrate.py) uses bounded nonlinear least squares with Jacobian scaling and up to 250 function evaluations per start. Fit one vector per date and objective. In order of initial variance, mean reversion, long-run variance, volatility of variance and correlation, the bounds are
 
 | | v0 | κ | θ | ξ | ρ |
 |---|---:|---:|---:|---:|---:|
@@ -34,8 +34,8 @@ After the [Release build](../README.md#run-the-c-engine) and full audit, run fro
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.calibrate scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.calibrate scratch/full/panel.csv --options "$archive"
+python -B -m research.calibration.calibrate scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.calibration.calibrate scratch/full/panel.csv --options "$archive"
 ```
 
 The first command uses January and February 2019. The second uses December 2018, December 2019, March 2020, June 2022 and December 2023, matching the earlier pricing snapshots. Only those monthly files are needed for each command. Keep raw quotes private. Each command writes fits.csv and then run.json beneath scratch/calibration-pilot or scratch/calibration-snapshots. The pilot evidence uses Python 3.12, GCC 14.2 and pinned requirements. Small platform differences can change the selected start among close solutions.

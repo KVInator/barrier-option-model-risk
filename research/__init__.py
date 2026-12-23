@@ -1,1 +1,1 @@
-"""Market preparation for SPX barrier research."""
+"""SPX barrier pricing and model risk research."""

@@ -21,10 +21,10 @@ A calibrated lower 1% forecast would average about 45 breaches. Johnson SU came 
 Run from the repository root after installing requirements. The distribution experiment needs only the public panel. An existing full audit can supply scratch/full/panel.csv instead.
 
 ```sh
-python -B -m research.download
-python -B -m research.audit
-python -B -m research.study scratch/public/panel.csv
-python -B -m research.study scratch/public/panel.csv --finite-variance
+python -B -m research.data.download
+python -B -m research.data.audit
+python -B -m research.distributions.study scratch/public/panel.csv
+python -B -m research.distributions.study scratch/public/panel.csv --finite-variance
 ```
 
 Outputs go to scratch/study and scratch/finite-study. The second command variant repeats the rolling comparison with Student degrees of freedom bounded below at 2.01. Each run writes run.json last. Inspect fits.csv for optimisation status and predictions.csv for dates, realised returns, scales, predictive probabilities and quantiles. Only aggregates are published. The supplied full Mac panel was used here. Regenerated public discount factors can differ at floating-point precision, changing the file hash. The return and VIX columns matched exactly.

@@ -4,8 +4,8 @@ From the repository root after the Release build, use the full audited panel for
 
 ```sh
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
-python -B -m research.history scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.history scratch/full/panel.csv --options "$archive" --workers 2
+python -B -m research.calibration.history scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.calibration.history scratch/full/panel.csv --options "$archive" --workers 2
 ```
 
 Each process reads one month at a time. The default is two workers. Use one to reduce memory use. Avoid concurrent runs in the same folder. Restart the same command after interruption. Completed month files are replaced atomically and checked against their contents, session dates, panel, archive manifest, source modules, numerical library and dependency versions. Raw monthly hashes are checked again on reuse. An unfinished month runs again. Use `--fresh` to recompute the selected scope after a rebuild or code change.

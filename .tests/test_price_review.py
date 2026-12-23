@@ -3,9 +3,9 @@ from itertools import product
 
 import pandas as pd
 
-from research.barrier_report import contrasts
-from research.payoff_review import LEG, eligibility, pool
-from research.reconcile_prices import ROOT
+from research.pricing.barrier_report import contrasts
+from research.validation.payoff_review import LEG, eligibility, pool
+from research.validation.reconcile_prices import ROOT
 
 
 class PriceReview(unittest.TestCase):

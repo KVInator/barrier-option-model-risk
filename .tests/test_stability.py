@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.fit_review import (
+from research.calibration.fit_review import (
     KEY,
     NAMES,
     baseline,
@@ -11,8 +11,8 @@ from research.fit_review import (
     known_pilot,
     pilot_difference,
 )
-from research.identification import geometry, variance
-from research.stability import ROOT, inputs, simulate, summarize
+from research.calibration.identification import geometry, variance
+from research.calibration.stability import ROOT, inputs, simulate, summarize
 
 
 class StabilityTests(unittest.TestCase):
@@ -78,7 +78,7 @@ class StabilityTests(unittest.TestCase):
     def test_restore_skips_network(self):
         from unittest.mock import patch
 
-        from research import download
+        from research.data import download
 
         with (
             patch("sys.argv", ["download", "--frozen", "local"]),

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.residual import INDEX, ROOT, assess
+from research.risk.residual import INDEX, ROOT, assess
 
 
 class Residual(unittest.TestCase):

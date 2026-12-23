@@ -3,9 +3,9 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.comparison import estimates, matched, terminal_prices
-from research.model_risk import BINARY, price
-from research.reference import Case, analytical, quadrature
+from research.pricing.comparison import estimates, matched, terminal_prices
+from research.pricing.model_risk import BINARY, price
+from research.pricing.reference import Case, analytical, quadrature
 
 
 class BarrierChecks(unittest.TestCase):

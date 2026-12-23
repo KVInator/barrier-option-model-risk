@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from research.quality import annotate
+from research.data.quality import annotate
 
 
 class QualityTests(unittest.TestCase):

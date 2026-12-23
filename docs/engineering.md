@@ -10,9 +10,9 @@ The initial inventory comprised 408 tracked files. Static checks covered 83 rese
 |---|---|
 | Pricing, coupled refinements and sensitivity stencils | Share the entry-inclusive extrema and touch comparisons in [ObservedRange](../cpp/core/observations.hpp). Keep cash levels and log returns in their native coordinates. Precompute nested schedule periods. |
 | Physical forecasts | Scan each scheduled path once for both directions and every distance in [physical.cpp](../cpp/validation/physical.cpp). Keep the horizon separate from the allocated row stride. Historical high/low comparisons, empirical paths and integer-cent observations stay in Python. |
-| Calibration | [CalibrationSurface](../research/calibrate.py) owns a copy of the sorted strike grid. One native call per trial handles all maturities. Each group uses the existing single-expiry transform and must have consistent carry. Reuse consecutive reads of the same monthly file. |
-| Calibration and price reviews | Keep the [fit review](../research/historical_review.py), [independent inversion](../research/challenge.py), [archived price checks](../research/reconcile_prices.py) and [fresh payoff draws](../research/payoff_review.py) separate. They test different failure modes and consume different archives. |
-| Greeks, probability and calendar replays | Preserve selected adverse results and their independent repeats. Combining pooled Greek stencils with positive-payoff replication would mix different support criteria. Partition the [validation register](../research/validation_register.py) into domain checks behind a single lineage check. |
+| Calibration | [CalibrationSurface](../research/calibration/calibrate.py) owns a copy of the sorted strike grid. One native call per trial handles all maturities. Each group uses the existing single-expiry transform and must have consistent carry. Reuse consecutive reads of the same monthly file. |
+| Calibration and price reviews | Keep the [fit review](../research/calibration/historical_review.py), [independent inversion](../research/calibration/challenge.py), [archived price checks](../research/validation/reconcile_prices.py) and [fresh payoff draws](../research/validation/payoff_review.py) separate. They test different failure modes and consume different archives. |
+| Greeks, probability and calendar replays | Preserve selected adverse results and their independent repeats. Combining pooled Greek stencils with positive-payoff replication would mix different support criteria. Partition the [validation register](../research/validation/validation_register.py) into domain checks behind a single lineage check. |
 | Parallel work | Monthly workers already isolate data and calibration state. Keep random streams and reductions ordered. No new threading or fast-math flags were introduced. |
 | Remaining complexity | The contract runner and attribution study still combine multiple stages. Keep the archived selection and aggregation protocols fixed pending complete historical replay. No historical exception was removed. |
 
@@ -49,10 +49,10 @@ Use fresh scratch directories in separate checkouts. Follow [the build instructi
 export OPENBLAS_NUM_THREADS=1
 scratch/build/price 100 100 95 105 .03 .01 .2 1 21 65536 42
 scratch/build/heston qem 100 .03 .01 1 .04 2 .04 .3 -.7 84 32768 42 --barriers 100 3 5 10
-python -B -m research.benchmark scratch/full/panel.csv
-python -B -m research.probabilities scratch/full/panel.csv public
-python -B -m research.calibrate scratch/full/panel.csv --options "$archive" --pilot
-python -B -m research.history scratch/full/panel.csv --options "$archive" --pilot --workers 2
+python -B -m research.pricing.benchmark scratch/full/panel.csv
+python -B -m research.monitoring.probabilities scratch/full/panel.csv public
+python -B -m research.calibration.calibrate scratch/full/panel.csv --options "$archive" --pilot
+python -B -m research.calibration.history scratch/full/panel.csv --options "$archive" --pilot --workers 2
 ```
 
 For the event microbenchmark, build History from the frozen panel and take the 2 January 2019 origin. Generate 4,096 paths per simulated family for 252 sessions with the default seed. Time materialising History.events with 5, 10, 15, 20 and 30 percent levels, daily offsets 0 through 251 and every fifth offset from 1 through 251. For the surface control, bind predict once using 192 nodes, maturities 30, 60, 90, 180 and 270 days, each with 60 equally spaced log strikes from −0.08 to 0.08, forward 3,000 and discount 0.99. Use parameters (0.04, 2, 0.04, 0.3, −0.7). The single strike uses log strike zero and 0.1 years.

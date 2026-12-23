@@ -65,7 +65,7 @@ class ReleaseTests(unittest.TestCase):
         replay.assert_not_called()
 
     def test_all_recovery_keys_require_review(self):
-        from research.fit_review import KEY, NAMES, baseline, differences
+        from research.calibration.fit_review import KEY, NAMES, baseline, differences
 
         frozen = baseline(False)
         actual = frozen[KEY + NAMES].assign(status="accepted")
@@ -78,7 +78,7 @@ class ReleaseTests(unittest.TestCase):
     def test_treasury_join(self):
         import subprocess
 
-        from research.download import fetch
+        from research.data.download import fetch
 
         def request(url, path):
             if "," in url:
@@ -89,8 +89,8 @@ class ReleaseTests(unittest.TestCase):
 
         with (
             TemporaryDirectory() as temp,
-            patch("research.download.RAW", Path(temp)),
-            patch("research.download.request", request),
+            patch("research.data.download.RAW", Path(temp)),
+            patch("research.data.download.request", request),
         ):
             fetch(("rates.csv", "combined,series"))
             self.assertEqual(pd.read_csv(Path(temp) / "rates.csv").shape, (2, 5))

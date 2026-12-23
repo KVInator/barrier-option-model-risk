@@ -2,8 +2,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from research.mesh import CONTROL, MESHES, solve
-from research.reference import Case, analytical, quadrature
+from research.pricing.reference import Case, analytical, quadrature
+from research.validation.mesh import CONTROL, MESHES, solve
 
 
 @unittest.skipUnless(Path("scratch/build/pde").is_file(), "Build the PDE benchmark")

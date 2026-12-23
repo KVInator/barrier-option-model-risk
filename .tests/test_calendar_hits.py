@@ -6,8 +6,8 @@ from unittest.mock import patch
 import numpy as np
 from scipy.special import ndtr
 
-from research.calendar_check import simulate
-from research.physical import History
+from research.monitoring.calendar_check import simulate
+from research.monitoring.physical import History
 
 
 class CalendarTests(unittest.TestCase):
@@ -34,7 +34,9 @@ class CalendarTests(unittest.TestCase):
 
     def test_invalid_dates(self):
         capture = partial(subprocess.check_output, stderr=subprocess.PIPE)
-        with patch("research.calendar_check.subprocess.check_output", capture):
+        with patch(
+            "research.monitoring.calendar_check.subprocess.check_output", capture
+        ):
             for dates in [[1, 1, 30], [0, 30], [2, 12], [31], [4, 3, 30]]:
                 with self.assertRaises(subprocess.CalledProcessError) as error:
                     simulate(self.bs, 30, 3, dates, 1, 1, 100)
