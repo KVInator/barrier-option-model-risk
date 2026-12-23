@@ -11,7 +11,8 @@ import pandas as pd
 import QuantLib as ql
 
 from research.data.market import digest
-from research.pricing.benchmark import DATES, snapshot
+from research.data.sessions import DATES
+from research.pricing.benchmark import snapshot
 
 STRIKES = (95, 100, 105)
 PATHS = 131072

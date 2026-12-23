@@ -6,7 +6,6 @@ from dataclasses import replace
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 import QuantLib as ql
@@ -21,7 +20,8 @@ from research.calibration.calibrate import (
 )
 from research.calibration.validation import implied
 from research.data.market import digest
-from research.risk.historical_risk import inputs, jobs
+from research.data.sessions import study_calendar
+from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
 
@@ -87,7 +87,7 @@ def main():
     ):
         raise ValueError("Changed panel")
     market = pd.read_csv(args.panel, index_col="date", parse_dates=["date"])
-    early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
+    early = study_calendar().early_closes
     archive = Archive(args.options)
     results = []
     fits = []

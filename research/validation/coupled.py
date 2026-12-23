@@ -6,7 +6,9 @@ from io import StringIO
 
 import pandas as pd
 
-from research.validation.replicas import DATES, NAMES, ROOT, cases
+from research.calibration.calibrate import NAMES
+from research.data.sessions import DATES
+from research.validation.replicas import ROOT, cases
 
 
 def evaluate(job):

@@ -9,8 +9,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from research.calibration.calibrate import NAMES
 from research.pricing.comparison import crosscheck
-from research.validation.replicas import BASE, NAMES, ROOT, cases, simulate
+from research.validation.replicas import BASE, ROOT, cases, simulate
 
 
 def repeat():

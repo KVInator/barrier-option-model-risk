@@ -164,13 +164,12 @@ def eligibility(data):
 
 
 def investigate(root, panel, dates):
-    import exchange_calendars as xc
-
     from research.calibration.calibrate import select
     from research.data.chains import Archive
+    from research.data.sessions import study_calendar
 
     market = pd.read_csv(panel, index_col="date", parse_dates=["date"])
-    early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
+    early = study_calendar().early_closes
     archive = Archive(root)
     records = []
     for month, days in dates.groupby(dates.str[:7]):

@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from research.calibration.calibrate import NAMES
-from research.pricing.benchmark import DATES
+from research.data.sessions import DATES
 
 ROOT = Path("scratch/validation9")
 BASE = Path("evidence/barriers")

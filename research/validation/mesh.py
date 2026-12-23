@@ -6,8 +6,10 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import QuantLib as ql
 
+from research.calibration.calibrate import NAMES
+from research.data.sessions import DATES
 from research.pricing.reference import Case, analytical, quadrature
-from research.validation.replicas import DATES, NAMES, ROOT, cases
+from research.validation.replicas import ROOT, cases
 
 # Log distance in cells, variance intervals, time steps, log half-width, variance cap
 MESHES = {

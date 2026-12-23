@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from research.risk.greek_replay import KEY, pde, pool, replay
-from research.risk.historical_risk import inputs, jobs
+from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
 ROOT = Path("evidence/residual")

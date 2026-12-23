@@ -1,9 +1,8 @@
-"""Check the two retained December 2019 fits over the supported pricing domain."""
+"""Compare Fourier orders against independent vanilla prices."""
 
 import argparse
 from pathlib import Path
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 
@@ -15,7 +14,31 @@ from research.calibration.calibrate import (
     select,
     verify_prices,
 )
+from research.calibration.validation import shocks
 from research.data.chains import Archive
+from research.data.sessions import study_calendar
+
+
+def controls(fits):
+    frame = pd.DataFrame(
+        {
+            "days": np.repeat([21, 30, 60, 90, 180, 270], 17),
+            "k": np.tile(np.linspace(-0.08, 0.08, 17), 6),
+            "forward": 100.0,
+            "discount": 1.0,
+        }
+    )
+    frame["strike"] = 100 * np.exp(frame.k)
+    for _, fit in fits.iterrows():
+        p = fit[NAMES].to_numpy(float)
+        ref = independent(frame, p)
+        row = {"date": fit.date, "objective": fit.objective}
+        for order in (128, 192, 288, 384):
+            error = abs(predict(frame, Fourier(order))(p) - ref)
+            row[f"max_{order}"] = error.max()
+        for factor, sign, delta in shocks(frame, p, Fourier(384)):
+            row[f"{factor}_{sign}"] = abs(delta).mean()
+        yield row
 
 
 def grid():
@@ -48,11 +71,24 @@ def inspect(frame, p):
 
 
 if __name__ == "__main__":
-    mac = pd.read_csv("evidence/validation/mac/feller.csv")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--options", type=Path)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--options", type=Path)
+    source.add_argument(
+        "--controls",
+        action="store_true",
+        help="Run the ten snapshot controls instead of the December stress grid",
+    )
     parser.add_argument("--panel", type=Path, default=Path("scratch/full/panel.csv"))
     args = parser.parse_args()
+    if args.controls:
+        snapshots = pd.read_csv("evidence/validation/snapshots.csv")
+        result = pd.DataFrame(controls(snapshots))
+        result.to_csv("scratch/controls.csv", index=False)
+        print(result.iloc[:, :6].to_string(index=False))
+        raise SystemExit(0)
+
+    mac = pd.read_csv("evidence/validation/mac/feller.csv")
     name = "recheck.csv"
     if args.options:
         _, pairs = Archive(args.options).inspect("spx_eod_201912.txt")
@@ -60,7 +96,7 @@ if __name__ == "__main__":
         data = select(
             pairs[pairs.date == "2019-12-31"],
             panel,
-            xc.get_calendar("XNYS").early_closes,
+            study_calendar().early_closes,
         )
         frame = data[data.test]
         if len(frame) != 64:

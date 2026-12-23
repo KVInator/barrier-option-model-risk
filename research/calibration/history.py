@@ -18,6 +18,7 @@ import scipy
 from research.calibration.calibrate import NAMES, Fourier, checked_fits, select
 from research.data.chains import Archive
 from research.data.market import digest
+from research.data.sessions import study_calendar
 
 
 def signature(panel: Path):
@@ -74,7 +75,7 @@ def month(job):
     start = perf_counter()
     key = name[8:14]
     panel = pd.read_csv(panel_path, index_col="date", parse_dates=["date"])
-    cal = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01")
+    cal = study_calendar()
     dates = (
         cal.sessions[cal.sessions.strftime("%Y%m") == key].strftime("%Y-%m-%d").tolist()
     )

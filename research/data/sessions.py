@@ -1,9 +1,15 @@
 """Select dates before observing vanilla calibration or exotic prices."""
 
+import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 
-from research.pricing.benchmark import DATES
+DATES = ["2018-12-21", "2019-12-31", "2020-03-16", "2022-06-13", "2023-12-29"]
+
+
+def study_calendar():
+    """Cover the entire 2013 to 2023 chain archive regardless of the runtime date."""
+    return xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01")
 
 
 def dates(panel: pd.DataFrame) -> list[str]:

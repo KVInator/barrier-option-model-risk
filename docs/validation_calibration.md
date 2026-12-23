@@ -38,7 +38,7 @@ After the Release build and [five-date calibration](calibration.md#reproduction)
 archive="$HOME/GitHub/local-vol-spx/scratch/data/raw"
 python -B -m research.calibration.validation scratch/full/panel.csv --options "$archive" --pilot
 python -B -m research.calibration.validation scratch/full/panel.csv --options "$archive"
-python -B -m research.calibration.refinement
+python -B -m research.calibration.quadrature --controls
 ```
 
 The first two commands write buckets.csv, shocks.csv, orders.csv, feller.csv and run.json under scratch/validation-pilot and scratch/validation-snapshots. The final command needs no archive and writes scratch/controls.csv. Full notebook mode regenerates local snapshot fits before diagnostics. Published mode preserves the pilot and the original Mac summary separately.

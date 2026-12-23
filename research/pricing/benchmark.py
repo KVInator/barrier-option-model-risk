@@ -12,10 +12,9 @@ import pandas as pd
 import QuantLib as ql
 
 from research.data.market import digest
+from research.data.sessions import DATES
 from research.pricing.reference import Case, analytical, quadrature
 from research.visualisation.pricing_plot import render
-
-DATES = ["2018-12-21", "2019-12-31", "2020-03-16", "2022-06-13", "2023-12-29"]
 
 
 def run_engine(binary, c, steps, paths, seed):

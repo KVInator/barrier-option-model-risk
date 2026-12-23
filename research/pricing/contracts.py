@@ -7,7 +7,6 @@ from dataclasses import replace
 from io import StringIO
 from pathlib import Path
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 
@@ -15,8 +14,7 @@ from research.calibration.calibrate import NAMES, PILOT, Fourier, checked_fits, 
 from research.calibration.validation import implied
 from research.data.chains import Archive
 from research.data.market import digest
-from research.data.sessions import dates
-from research.pricing.benchmark import DATES
+from research.data.sessions import DATES, dates, study_calendar
 from research.pricing.reference import Case, analytical, quadrature
 
 
@@ -271,7 +269,7 @@ def main():
             raise FileNotFoundError(
                 f"Missing {len(missing)} selected months, starting with {missing[0]}"
             )
-    early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
+    early = study_calendar().early_closes
     engine = Fourier()
     diagnostics = []
     records = []

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.risk.historical_risk import inputs, jobs
+from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
 

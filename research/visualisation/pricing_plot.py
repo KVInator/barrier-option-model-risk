@@ -2,6 +2,8 @@
 
 import matplotlib
 
+from research.visualisation.export import save_svg
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -70,8 +72,5 @@ def render(data, out, paths):
             fontsize=10,
         )
         path = out / "monitoring.svg"
-        fig.savefig(path, metadata={"Date": None})
+        save_svg(fig, path)
         plt.close(fig)
-        path.write_text(
-            "\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n"
-        )

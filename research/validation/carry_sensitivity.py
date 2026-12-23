@@ -5,9 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
+from research.calibration.calibrate import NAMES
 from research.pricing.model_risk import price
 from research.pricing.reference import Case
-from research.validation.replicas import KEY, NAMES, ROOT, cases
+from research.validation.replicas import KEY, ROOT, cases
 
 
 def estimate(job):

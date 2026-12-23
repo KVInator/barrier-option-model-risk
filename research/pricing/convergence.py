@@ -9,7 +9,8 @@ import pandas as pd
 from scipy.stats import t
 
 from research.data.market import digest
-from research.pricing.benchmark import DATES, run_engine, snapshot
+from research.data.sessions import DATES
+from research.pricing.benchmark import run_engine, snapshot
 from research.pricing.reference import analytical, quadrature
 
 BUDGETS = (4096, 16384, 65536)

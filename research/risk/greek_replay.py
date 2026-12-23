@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 import pandas as pd
 
-from research.risk.historical_risk import inputs, jobs
+from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
 KEY = ["distance", "side", "right", "leg", "metric", "bump"]

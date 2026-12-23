@@ -4,7 +4,6 @@ import argparse
 import json
 from pathlib import Path
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 import QuantLib as ql
@@ -22,6 +21,7 @@ from research.calibration.calibrate import (
 )
 from research.data.chains import Archive
 from research.data.market import digest
+from research.data.sessions import study_calendar
 
 
 def implied(row, price):
@@ -206,7 +206,7 @@ def main():
     marker.unlink(missing_ok=True)
     panel = pd.read_csv(args.panel, index_col="date", parse_dates=["date"])
     archive = Archive(args.options)
-    early = xc.get_calendar("XNYS").early_closes
+    early = study_calendar().early_closes
     engine = Fourier()
     tables = {name: [] for name in ("buckets", "orders", "shocks", "feller")}
     fits = pd.read_csv(source / "fits.csv").query("selected")

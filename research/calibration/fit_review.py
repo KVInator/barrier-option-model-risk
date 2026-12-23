@@ -152,13 +152,10 @@ def compare_history(folder, pilot, panel=None, options=None):
     report.to_csv(review, index=False)
     details = {}
     if not pilot or (panel is not None and report.status.eq("NUMERICAL DRIFT").any()):
-        import exchange_calendars as xc
-
         from research.data.chains import Archive
+        from research.data.sessions import study_calendar
 
-        early = xc.get_calendar(
-            "XNYS", start="2012-01-01", end="2024-01-01"
-        ).early_closes
+        early = study_calendar().early_closes
         market = pd.read_csv(panel, index_col="date", parse_dates=["date"])
         actual = fits.set_index(KEY, verify_integrity=True)
         original = expected.set_index(KEY)

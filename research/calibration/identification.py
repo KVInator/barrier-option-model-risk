@@ -4,7 +4,6 @@ import argparse
 import json
 from pathlib import Path
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 
@@ -12,6 +11,7 @@ from research.calibration.calibrate import Fourier, predict, select
 from research.calibration.stability import NAMES, OUT, inputs
 from research.data.chains import Archive
 from research.data.market import digest
+from research.data.sessions import study_calendar
 
 
 def variance(p, days):
@@ -42,7 +42,7 @@ def study(panel, options):
         != json.loads(Path("evidence/history/run.json").read_text())["panel"]
     ):
         raise ValueError("Wrong pilot panel")
-    early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
+    early = study_calendar().early_closes
     market = pd.read_csv(panel, index_col="date", parse_dates=["date"])
     archive = Archive(options)
     engine = Fourier()

@@ -5,8 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.risk.historical_risk import jobs
-from research.risk.risk_design import ROOT
+from research.risk.risk_design import ROOT, jobs
 from research.risk.stencils import Node, Plan
 
 BASE = Node(100, 0.03, 0.01, 30 / 365, 0.04, 2, 0.04, 0.35, -0.7)

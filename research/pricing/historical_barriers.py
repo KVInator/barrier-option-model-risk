@@ -7,13 +7,12 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import exchange_calendars as xc
 import pandas as pd
 
 from research.calibration.calibrate import select
 from research.data.chains import Archive
 from research.data.market import digest
-from research.pricing.benchmark import DATES
+from research.data.sessions import DATES, study_calendar
 from research.pricing.contracts import targets
 from research.pricing.reprice import compare
 
@@ -117,7 +116,7 @@ def month(job):
         return marker
     marker.unlink(missing_ok=True)
     panel = pd.read_csv(panel_path, index_col="date", parse_dates=["date"])
-    early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
+    early = study_calendar().early_closes
     _, pairs = archive.inspect(name)
     fits = population()
     detail = set(pd.read_csv("evidence/contracts/design.csv").date)

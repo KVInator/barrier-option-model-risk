@@ -6,6 +6,7 @@ import QuantLib as ql
 
 from research.calibration.calibrate import Fourier
 from research.pricing.reference import Case, quadrature
+from research.risk.risk_design import inputs
 from research.risk.stencils import Plan
 
 KEY = ["date", "schedule", "distance", "right", "side", "leg", "metric", "bump"]
@@ -28,7 +29,6 @@ GREEKS = [
 
 
 def control(job):
-    from research.risk.historical_risk import inputs
 
     date, schedule, cache, p, *_ = job
     r, models = inputs(date, schedule, cache, p)

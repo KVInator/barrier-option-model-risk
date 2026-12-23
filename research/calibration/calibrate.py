@@ -5,7 +5,6 @@ import ctypes
 import json
 from pathlib import Path
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 import QuantLib as ql
@@ -16,7 +15,7 @@ from research.data.carry import estimate
 from research.data.chains import Archive
 from research.data.market import digest
 from research.data.quality import annotate
-from research.pricing.benchmark import DATES
+from research.data.sessions import DATES, study_calendar
 
 PILOT = ["2019-01-02", "2019-01-16", "2019-02-01", "2019-02-15"]
 NAMES = ["v0", "kappa", "theta", "xi", "rho"]
@@ -386,7 +385,7 @@ def main():
     panel = pd.read_csv(args.panel, index_col="date", parse_dates=["date"])
     archive = Archive(args.options)
     engine = Fourier()
-    early = xc.get_calendar("XNYS").early_closes
+    early = study_calendar().early_closes
     records = []
     previous_file = None
     for date in PILOT if args.pilot else DATES:

@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 
@@ -14,6 +13,7 @@ from research.calibration.challenge import buckets, probe, refits, reprice
 from research.calibration.historical_review import ROOT, audited, targets
 from research.data.chains import Archive
 from research.data.market import digest
+from research.data.sessions import study_calendar
 
 
 def run(path, panel, options, pilot):
@@ -23,7 +23,7 @@ def run(path, panel, options, pilot):
     _, sessions, d, _, _ = audited(path, panel)
     market = pd.read_csv(panel, index_col="date", parse_dates=["date"])
     archive = Archive(options)
-    early = xc.get_calendar("XNYS", start="2012-01-01", end="2024-01-01").early_closes
+    early = study_calendar().early_closes
     engine = Fourier()
     out = Path("scratch/review-pilot" if pilot else "scratch/review")
     out.mkdir(exist_ok=True, parents=True)

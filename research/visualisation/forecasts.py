@@ -2,6 +2,8 @@
 
 import matplotlib
 
+from research.visualisation.export import save_svg
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -79,7 +81,7 @@ def plot(out, data):
         "Higher scores favour Johnson SU. The dotted line on the right marks the nominal 1% frequency.",
         fontsize=10,
     )
-    fig.savefig(out / "forecasts.svg", metadata={"Date": None})
+    save_svg(fig, out / "forecasts.svg")
     plt.close(fig)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
     fig.subplots_adjust(left=0.09, right=0.97, bottom=0.18, top=0.86, wspace=0.35)
@@ -100,10 +102,5 @@ def plot(out, data):
         ax.set_title(title, loc="left", weight="bold")
         ax.set(xlabel="Fitted quantile", ylabel="Empirical quantile")
         ax.legend(frameon=False)
-    fig.savefig(out / "qq.svg", metadata={"Date": None})
+    save_svg(fig, out / "qq.svg")
     plt.close(fig)
-    for name in ("forecasts.svg", "qq.svg"):
-        path = out / name
-        path.write_text(
-            "\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n"
-        )

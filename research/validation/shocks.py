@@ -7,7 +7,8 @@ from io import StringIO
 import numpy as np
 import pandas as pd
 
-from research.validation.replicas import BASE, KEY, NAMES, ROOT, cases, simulate
+from research.calibration.calibrate import NAMES
+from research.validation.replicas import BASE, KEY, ROOT, cases, simulate
 
 
 def shifts(p):
