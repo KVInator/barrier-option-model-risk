@@ -4,7 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import QuantLib as ql
 
-from research.calibration.validation import implied, unpack
+from research.calibration.reference import implied
+from research.calibration.validation import unpack
 
 
 class Diagnostics(unittest.TestCase):

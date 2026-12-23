@@ -18,7 +18,7 @@ from research.calibration.calibrate import (
     calibrate,
     select,
 )
-from research.calibration.validation import implied
+from research.calibration.reference import implied
 from research.data.market import digest
 from research.data.sessions import study_calendar
 from research.risk.risk_design import inputs, jobs

@@ -8,9 +8,10 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 import pandas as pd
 
-from research.calibration.calibrate import NAMES, Fourier, independent, select
+from research.calibration.calibrate import NAMES, Fourier, select
 from research.calibration.challenge import buckets, probe, refits, reprice
 from research.calibration.historical_review import ROOT, audited, targets
+from research.calibration.reference import independent
 from research.data.chains import Archive
 from research.data.market import digest
 from research.data.sessions import study_calendar

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import QuantLib as ql
 from scipy.optimize import least_squares
 
 from research.calibration.calibrate import (
@@ -14,32 +13,14 @@ from research.calibration.calibrate import (
     NAMES,
     STARTS,
     Fourier,
-    independent,
     predict,
     select,
     verify_prices,
 )
+from research.calibration.reference import implied, independent
 from research.data.chains import Archive
 from research.data.market import digest
 from research.data.sessions import study_calendar
-
-
-def implied(row, price):
-    kind = ql.Option.Call if row.k >= 0 else ql.Option.Put
-    try:
-        return ql.blackFormulaImpliedStdDev(
-            kind,
-            float(row.strike),
-            float(row.forward),
-            float(price),
-            float(row.discount),
-            0.0,
-            ql.nullDouble(),
-            1e-12,
-            200,
-        ) / np.sqrt(row.days / 365)
-    except RuntimeError:
-        return np.nan
 
 
 def unpack(x):

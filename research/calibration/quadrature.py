@@ -9,11 +9,11 @@ import pandas as pd
 from research.calibration.calibrate import (
     NAMES,
     Fourier,
-    independent,
     predict,
     select,
     verify_prices,
 )
+from research.calibration.reference import independent
 from research.calibration.validation import shocks
 from research.data.chains import Archive
 from research.data.sessions import study_calendar

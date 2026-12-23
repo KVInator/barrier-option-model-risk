@@ -4,9 +4,10 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from research.calibration.calibrate import NAMES, independent
+from research.calibration.calibrate import NAMES
 from research.calibration.challenge import buckets, probability_prices, probe, scenarios
 from research.calibration.historical_review import ROOT
+from research.calibration.reference import independent
 
 
 class CalibrationReview(unittest.TestCase):
@@ -34,6 +35,20 @@ class CalibrationReview(unittest.TestCase):
                 rtol=0,
                 atol=1e-6,
             )
+
+    def test_reference_order_with_interleaved_expiries(self):
+        params = [0.04, 2, 0.04, 0.3, -0.7]
+        order = [0, 3, 1, 2]
+        interleaved = self.frame.iloc[order].copy()
+        interleaved.index = [1, 1, 3, 3]
+        expected = independent(self.frame, params)[order]
+        for method in (independent, probability_prices):
+            with self.subTest(method=method.__name__):
+                np.testing.assert_allclose(
+                    method(interleaved, params), expected, atol=1e-7, rtol=0
+                )
+                with self.assertRaisesRegex(ValueError, "maturity"):
+                    method(interleaved.assign(days=np.nan), params)
 
     def test_population(self):
         self.assertEqual(self.d.failed.sum(), 6)

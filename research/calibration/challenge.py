@@ -9,17 +9,20 @@ from research.calibration.calibrate import (
     BOUNDS,
     NAMES,
     Fourier,
-    independent,
     predict,
     verify_prices,
 )
+from research.calibration.reference import independent
 
 
 def probability_prices(frame, p):
     """Integrate the two Heston tail probabilities on the positive half-line."""
     v, kappa, theta, xi, rho = p
-    results = []
-    for days, g in frame.groupby("days", sort=False):
+    if frame.days.isna().any():
+        raise ValueError("Missing inversion maturity")
+    results = np.empty(len(frame))
+    for days, positions in frame.groupby("days", sort=False).indices.items():
+        g = frame.iloc[positions]
         t = days / 365
         k = g.k.to_numpy()
         scale = g.forward.iloc[0] * g.discount.iloc[0]
@@ -48,8 +51,8 @@ def probability_prices(frame, p):
         )
         if not info.success or not np.isfinite(error) or error * scale / np.pi > 1e-5:
             raise ValueError("Unresolved probability integral")
-        results.append(scale * (integral / np.pi - 0.5 * np.abs(np.expm1(k))))
-    return np.concatenate(results)
+        results[positions] = scale * (integral / np.pi - 0.5 * np.abs(np.expm1(k)))
+    return results
 
 
 def probe(data, p, key, failures):

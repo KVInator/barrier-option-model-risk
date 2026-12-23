@@ -4,7 +4,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.calibration.calibrate import Fourier, independent, predict
+from research.calibration.calibrate import Fourier, predict
+from research.calibration.reference import independent
 
 
 @unittest.skipUnless(

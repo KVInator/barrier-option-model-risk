@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from research.calibration.calibrate import NAMES, PILOT, Fourier, checked_fits, select
-from research.calibration.validation import implied
+from research.calibration.reference import implied
 from research.data.chains import Archive
 from research.data.market import digest
 from research.data.sessions import DATES, dates, study_calendar

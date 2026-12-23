@@ -7,10 +7,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import QuantLib as ql
 from scipy.optimize import least_squares
 from scipy.special import roots_legendre
 
+from research.calibration.reference import independent
 from research.data.carry import estimate
 from research.data.chains import Archive
 from research.data.market import digest
@@ -165,36 +165,6 @@ class CalibrationSurface:
 
 def predict(frame, engine):
     return CalibrationSurface(frame, engine)
-
-
-def independent(frame, p, *, adaptive=False, exp_sinh=None):
-    v0, kappa, theta, xi, rho = map(float, p)
-    today = ql.Settings.instance().evaluationDate
-    zero = ql.YieldTermStructureHandle(ql.FlatForward(today, 0.0, ql.Actual365Fixed()))
-    values = []
-    for days, g in frame.groupby("days", sort=False):
-        f = float(g.forward.iloc[0])
-        process = ql.HestonProcess(
-            zero, zero, ql.QuoteHandle(ql.SimpleQuote(f)), v0, kappa, theta, xi, rho
-        )
-        settings = (1e-10, 10000) if adaptive else (192,)
-        if exp_sinh is not None:
-            settings = (
-                ql.AnalyticHestonEngine.OptimalCV,
-                ql.FourierIntegration.expSinh(exp_sinh),
-                1e-12,
-            )
-        engine = ql.AnalyticHestonEngine(ql.HestonModel(process), *settings)
-        for row in g.itertuples():
-            option = ql.VanillaOption(
-                ql.PlainVanillaPayoff(
-                    ql.Option.Call if row.k >= 0 else ql.Option.Put, float(row.strike)
-                ),
-                ql.EuropeanExercise(today + int(days)),
-            )
-            option.setPricingEngine(engine)
-            values.append(row.discount * option.NPV())
-    return np.array(values)
 
 
 def verify_prices(values, refined, reference):

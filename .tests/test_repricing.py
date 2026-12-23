@@ -4,7 +4,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.calibration.calibrate import NAMES, independent
+from research.calibration.calibrate import NAMES
+from research.calibration.reference import independent
 from research.pricing.historical_barriers import plans, population
 from research.pricing.reprice import compare, decompose
 

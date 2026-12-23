@@ -31,6 +31,7 @@ def signature(panel: Path):
         for name in (
             "calibration/history",
             "calibration/calibrate",
+            "calibration/reference",
             "data/carry",
             "data/quality",
             "data/chains",

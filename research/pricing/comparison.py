@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import QuantLib as ql
 
-from research.calibration.calibrate import NAMES, independent
+from research.calibration.calibrate import NAMES
+from research.calibration.reference import independent
 from research.pricing.reference import Case, analytical, quadrature
 
 KEY = ["date", "obs", "distance", "right", "side", "leg"]

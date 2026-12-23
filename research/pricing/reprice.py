@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from research.calibration.calibrate import NAMES, Fourier
-from research.calibration.validation import implied
+from research.calibration.reference import implied
 from research.pricing.contracts import contract
 
 
