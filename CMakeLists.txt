@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(barrier_risk VERSION 0.9.8.2 LANGUAGES CXX)
+project(barrier_risk VERSION 0.9.9.1 LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 option(BARRIER_SANITIZERS "Check native code with ASan and UBSan" OFF)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
