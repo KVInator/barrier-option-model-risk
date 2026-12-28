@@ -6,6 +6,7 @@ import QuantLib as ql
 
 from research.calibration.calibrate import NAMES
 from research.calibration.reference import independent
+from research.native import half_widths
 from research.pricing.reference import Case, analytical, quadrature
 
 KEY = ["date", "obs", "distance", "right", "side", "leg"]
@@ -110,8 +111,7 @@ def crosscheck(row, seed):
 
 
 def estimates(data):
-    valid = (data.positive >= 30) & (data.se > 0)
-    half = (1.96 * data.se).where(valid)
+    half = half_widths(data.se, data.positive, 1.96)
     return data.assign(lower=data.mc - half, upper=data.mc + half)
 
 

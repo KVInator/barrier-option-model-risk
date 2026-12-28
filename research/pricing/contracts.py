@@ -2,20 +2,18 @@
 
 import argparse
 import json
-import subprocess
 from dataclasses import replace
-from io import StringIO
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from research import BUILD
 from research.calibration.calibrate import NAMES, PILOT, Fourier, checked_fits, select
 from research.calibration.reference import implied
 from research.data.chains import Archive
 from research.data.market import digest
 from research.data.sessions import DATES, dates, study_calendar
+from research.native import monitored
 from research.pricing.reference import Case, analytical, quadrature
 
 
@@ -65,24 +63,16 @@ def contract(
     if not np.isfinite(vol) or vol <= 0:
         raise ValueError("Invalid listed implied volatility")
     steps = obs * int(np.ceil(minimum / obs))
-    args = [
+    sim = monitored(
+        [row.spot, r, q, t, *params],
         scheme,
-        row.spot,
-        r,
-        q,
-        t,
-        *params,
         steps,
         paths,
         seed,
-        f"--obs={obs}",
         row.strike,
-        3,
-        5,
-        10,
-    ]
-    raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
-    sim = pd.read_csv(StringIO(raw))
+        (3, 5, 10),
+        (obs,),
+    )
     if len(sim) != 24 or not sim.parity.eq(0).all():
         raise ValueError("Invalid allocations")
     sim["distance"] = np.rint(100 * abs(sim.level / row.spot - 1)).astype(int)

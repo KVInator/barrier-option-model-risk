@@ -9,6 +9,7 @@ import pandas as pd
 from research import BUILD
 from research.calibration.calibrate import NAMES, Fourier
 from research.calibration.reference import implied
+from research.native import half_widths
 from research.pricing.contracts import contract
 
 
@@ -40,7 +41,7 @@ def decompose(frame):
     x["repricing100"] = (x.matched_bs - x.bs) * scale
     x["se100"] = x.se * scale
     x["sparse"] = x.positive.lt(30)
-    x["half95"] = np.where(~x["sparse"] & (x.se > 0), 1.95996398454 * x.se100, np.nan)
+    x["half95"] = half_widths(x.se100, x.positive)
     x["residual100"] = (x.vanilla - x.matched_plain) * scale
     x["vanilla_se100"] = x.vanilla_se * scale
     if (

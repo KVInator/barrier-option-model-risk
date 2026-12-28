@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(barrier_risk VERSION 0.9.9.1 LANGUAGES CXX)
+project(barrier_risk VERSION 0.9.9.2 LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 option(BARRIER_SANITIZERS "Check native code with ASan and UBSan" OFF)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
@@ -20,6 +20,11 @@ target_compile_features(fourier PRIVATE cxx_std_20)
 add_library(pricing cpp/pricing/analytics.cpp cpp/pricing/simulation.cpp cpp/models/heston.cpp cpp/pricing/monitored.cpp)
 target_compile_features(pricing PUBLIC cxx_std_20)
 target_include_directories(pricing PUBLIC cpp)
+set_target_properties(pricing PROPERTIES POSITION_INDEPENDENT_CODE ON)
+add_library(barrier_native SHARED
+    cpp/pricing/batch.cpp cpp/pricing/attribution.cpp
+    cpp/risk/stencils.cpp cpp/core/replication.cpp)
+target_link_libraries(barrier_native PRIVATE pricing)
 add_executable(paired cpp/validation/paired.cpp)
 target_link_libraries(paired PRIVATE pricing)
 add_executable(calendar_hits cpp/validation/calendar_hits.cpp)

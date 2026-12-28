@@ -60,6 +60,7 @@ def check(built):
             "coupled",
             "sensitivities",
             "libphysical" + suffix,
+            "libbarrier_native" + suffix,
             "libfourier" + suffix,
         ]
         absent = [name for name in names if not (folder / name).is_file()]
@@ -68,6 +69,14 @@ def check(built):
                 "BLOCKED: rebuild scratch/build before testing. Missing "
                 + ", ".join(absent)
             )
+        from research.native import verify_library
+
+        try:
+            verify_library()
+        except (OSError, AttributeError) as exc:
+            raise SystemExit(
+                f"BLOCKED: rebuild the native interface in {folder}. {exc}"
+            ) from exc
 
 
 if __name__ == "__main__":

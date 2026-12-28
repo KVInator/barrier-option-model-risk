@@ -14,6 +14,7 @@ from research.calibration.calibrate import select
 from research.data.chains import Archive
 from research.data.market import digest
 from research.data.sessions import DATES, study_calendar
+from research.native import LIBRARY
 from research.pricing.contracts import targets
 from research.pricing.reprice import compare
 
@@ -181,7 +182,7 @@ def execute(panel, root, pilot, workers, fresh):
             if p.name
             not in {"barrier_report.py", "reconcile_prices.py", "payoff_review.py"}
         ),
-        BUILD / "heston",
+        LIBRARY,
         BUILD / "pde",
         *BUILD.glob("libfourier.*"),
     ]

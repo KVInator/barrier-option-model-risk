@@ -9,6 +9,7 @@ import pandas as pd
 
 from research.data.market import digest
 from research.monitoring.physical import History, frame
+from research.native import attribution
 from research.pricing.reference import Case, quadrature
 
 
@@ -40,15 +41,10 @@ def inputs(pilot):
 
 def decompose(data):
     x = data.copy()
-    x["ph"] = np.where(x.leg == "in", x.Heston, 1 - x.Heston)
-    x["pb"] = np.where(x.leg == "in", x.BS, 1 - x.BS)
-    x["total"] = 100 * (x.heston - x.bs) / x.spot
-    ok = (x.ph * x.paths >= 30) & (x.pb * x.paths >= 30) & (x.positive >= 30)
-    discount = np.exp(-x.rate * x.days / 365)
-    for name, price, prob in [("mh", x.heston, x.ph), ("mb", x.bs, x.pb)]:
-        x[name] = 100 * price / x.spot / discount / prob.where(ok)
-    x["activation"] = discount * (x.ph - x.pb) * (x.mh + x.mb) / 2
-    x["conditional"] = discount * (x.mh - x.mb) * (x.ph + x.pb) / 2
+    x[["ph", "pb", "total", "mh", "mb", "activation", "conditional"]] = attribution(
+        data
+    )
+    ok = x.activation.notna()
     np.testing.assert_allclose(
         (x.activation + x.conditional)[ok], x.total[ok], atol=1e-10
     )

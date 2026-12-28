@@ -1,16 +1,14 @@
 """Independent streams for time grids, common prefixes for path budgets."""
 
 import argparse
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from io import StringIO
 from pathlib import Path
 
 import pandas as pd
 
-from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.data.sessions import DATES
+from research.native import monitored
 
 ROOT = Path("scratch/validation9")
 BASE = Path("evidence/barriers")
@@ -29,22 +27,17 @@ def cases():
 
 def simulate(job):
     date, rate, params, scheme, steps, paths, seed, schedules = job
-    args = [
+    counts = {"standard": (1, 7, 21), "--dense": (1, 7, 21, 84, 336), "--five": (5,)}
+    data = monitored(
+        [100, rate, 0, 30 / 365, *params],
         scheme,
-        100,
-        rate,
-        0,
-        30 / 365,
-        *params,
         steps,
         paths,
         seed,
-        "--barriers" if schedules == "standard" else schedules,
         100,
-        5,
-    ]
-    raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
-    data = pd.read_csv(StringIO(raw), float_precision="round_trip")
+        (5,),
+        counts[schedules],
+    )
     if not data.parity.eq(0).all() or data.isna().any().any():
         raise ValueError("Invalid simulation")
     return data.assign(date=date, scheme=scheme, steps=steps, paths=paths, seed=seed)

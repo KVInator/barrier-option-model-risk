@@ -1,15 +1,13 @@
 """Compare independent streams and their pooled estimate on frozen contracts."""
 
 import argparse
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from io import StringIO
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from research import BUILD
+from research.native import half_widths, monitored, pool_streams
 
 FIT = ["v0", "kappa", "theta", "xi", "rho"]
 LEG = ["distance", "side", "right", "leg"]
@@ -19,24 +17,16 @@ STREAMS = 8
 
 def stream(job):
     row, p, seed = job
-    args = [
+    x = monitored(
+        [row.spot, row.rate, row.yield_rate, row.days / 365, *p],
         "qem",
-        row.spot,
-        row.rate,
-        row.yield_rate,
-        row.days / 365,
-        *p,
         row.steps,
         BLOCK,
         seed,
-        f"--obs={row.obs}",
         row.strike,
-        3,
-        5,
-        10,
-    ]
-    raw = subprocess.check_output([BUILD / "heston", *map(str, args)], text=True)
-    x = pd.read_csv(StringIO(raw))
+        (3, 5, 10),
+        (row.obs,),
+    )
     if (
         len(x) != 24
         or x.parity.ne(0).any()
@@ -53,10 +43,8 @@ def stream(job):
 
 def pool(x):
     stats = x.groupby(LEG).agg(
-        pooled=("mc100", "mean"),
         positive_high=("positive", "sum"),
         replicas=("seed", "nunique"),
-        se_high=("se100", lambda v: np.linalg.norm(v) / len(v)),
     )
     if (
         len(stats) != 24
@@ -64,9 +52,16 @@ def pool(x):
         or len(x) != 24 * STREAMS
     ):
         raise ValueError("Incomplete replication")
-    stats["half95_high"] = (1.95996398454 * stats.se_high).where(
-        (stats.positive_high >= 30) & (stats.se_high > 0)
+    ordered = x.sort_values(LEG + ["seed"])
+    pooled = pool_streams(
+        *(
+            ordered[k].to_numpy().reshape(len(stats), STREAMS)
+            for k in ("mc100", "se100")
+        )
     )
+    stats["pooled"], stats["se_high"] = pooled[:, 0], pooled[:, 2]
+    stats = stats[["pooled", "positive_high", "replicas", "se_high"]]
+    stats["half95_high"] = half_widths(stats.se_high, stats.positive_high)
     for name in ("bs100", "matched_bs100"):
         stats[name + "_uplift"] = (x.mc100 - x[name]).abs().groupby(
             [x[k] for k in LEG]

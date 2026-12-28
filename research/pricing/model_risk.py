@@ -2,45 +2,35 @@
 
 import argparse
 import json
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from io import StringIO
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from research import BUILD
 from research.calibration.calibrate import NAMES
 from research.data.market import digest
 from research.data.sessions import DATES
+from research.native import LIBRARY, monitored
 from research.pricing.benchmark import snapshot
 
+BINARY = LIBRARY
 PATHS = 131072
 DISTANCES = (3, 5, 10)
 FITS = Path("evidence/validation/snapshots.csv")
-BINARY = BUILD / "heston"
 
 
 def price(case, params, scheme, steps, paths, seed, distances=DISTANCES):
-    args = [
+    data = monitored(
+        [case.spot, case.rate, case.dividend, case.years, *params],
         scheme,
-        case.spot,
-        case.rate,
-        case.dividend,
-        case.years,
-        *params,
         steps,
         paths,
         seed,
-        "--barriers",
         case.strike,
-        *distances,
-    ]
-    output = subprocess.check_output(
-        [str(BINARY.resolve()), *map(str, args)], text=True
+        distances,
+        (1, 7, 21),
     )
-    data = pd.read_csv(StringIO(output), float_precision="round_trip")
     if (
         len(data) != 24 * len(distances)
         or not data.parity.eq(0).all()
