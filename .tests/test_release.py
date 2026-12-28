@@ -121,3 +121,45 @@ class ReleaseTests(unittest.TestCase):
             self.assertRaisesRegex(SystemExit, "cmake"),
         ):
             check(True)
+
+
+class ResearchConclusions(unittest.TestCase):
+    def test_matching_across_block_lengths(self):
+        root = EVIDENCE / "model_risk/attribution"
+        contracts = pd.read_csv(root / "contracts.csv")
+        reduction = (contracts.mean_abs - contracts.matched).mean()
+        intervals = pd.read_csv(root / "intervals.csv").query("contrast == 'matching'")
+        self.assertCountEqual(intervals.block, [5, 21, 63])
+        self.assertTrue(intervals.estimate.sub(reduction).abs().lt(1e-12).all())
+        self.assertTrue(intervals.low.gt(0).all())
+        self.assertAlmostEqual(contracts.matched.mean() / contracts.mean_abs.mean(), 0.955, 3)
+
+    def test_forecast_claim_depends_on_sample(self):
+        pairs = pd.read_csv(EVIDENCE / "validation/challenge/paired.csv")
+        scores = pairs.query(
+            "contrast == 'Student EWMA' and loss == 'brier' and block == 21"
+        ).set_index("sample", verify_integrity=True)
+        full, omitted = scores.loc["full"], scores.loc["omit 2020"]
+        self.assertEqual(full.dates, omitted.dates + scores.loc["2020", "dates"])
+        self.assertLess(full.high, 0)
+        self.assertLess(omitted.low, 0)
+        self.assertGreater(omitted.high, 0)
+
+    def test_identification_and_scope(self):
+        geometry = pd.read_csv(EVIDENCE / "reproducibility/geometry.csv")
+        flagged = geometry.loc[geometry.drift, "weak_share"]
+        self.assertEqual((len(geometry), flagged.count()), (80, 56))
+        self.assertAlmostEqual(flagged.median(), 0.9946, 4)
+        budget = pd.read_csv(EVIDENCE / "validation/robustness/budget.csv")
+        self.assertEqual((budget.resolved.sum(), len(budget)), (24, 40))
+
+    def test_open_sensitivity_cases(self):
+        cases = pd.read_csv(EVIDENCE / "greeks/closure/register.csv")
+        unresolved = cases.loc[cases.decision == "unresolved"]
+        self.assertCountEqual(
+            unresolved[["date", "side", "right", "metric"]].itertuples(index=False, name=None),
+            [
+                ("2018-02-05", "up", "call", "gamma"),
+                ("2020-06-08", "up", "call", "gamma"),
+            ],
+        )

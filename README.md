@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.9.4** · [Native batch pricing and benchmarks](docs/architecture.md#native-barrier-valuation) · [Architecture and command map](docs/architecture.md#execution-paths) · [Calibration reproducibility](docs/calibration.md#identification-and-reproducibility) · [Verify a clean checkout](docs/reproduction.md#execution-and-verification) · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/architecture.md#numerical-safeguards-and-benchmarks)
+**v0.9.9.5** · [Research conclusions and supporting evidence](docs/validation.md#research-conclusions) · [Native batch pricing and benchmarks](docs/architecture.md#native-barrier-valuation) · [Architecture and command map](docs/architecture.md#execution-paths) · [Calibration reproducibility](docs/calibration.md#identification-and-reproducibility) · [Verify a clean checkout](docs/reproduction.md#execution-and-verification) · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/architecture.md#numerical-safeguards-and-benchmarks)
 
 ## Does the calendar change the model comparison?
 
@@ -17,7 +17,7 @@ Across 2,649 SPX dates the daily 5% downside hit probability averaged 22.42% und
 | 5% lower | 14.46% | 12.85% | 17.69% | 22.42% |
 | 5% upper | 16.50% | 20.41% | 17.98% | 12.46% |
 
-The physical forecast advantage over Student EWMA depends heavily on 2020. In a separate 40-contract pricing challenge, 24 differences survived numerical checks. Two upper knock-out call Gamma estimates remain unresolved.
+The physical forecast advantage over Student EWMA depends heavily on 2020. In a separate 40-contract pricing challenge, 24 differences cleared the sampling, grid and applicable PDE checks. Two upper knock-out call Gamma estimates remain unresolved.
 
 [Validation assessment and reproduction](docs/validation.md#evidence-and-use-restrictions) · [Register](evidence/validation/challenge/register.csv) · [Numerical budget](evidence/validation/challenge/budget.csv) · [Full probability comparison](evidence/validation/challenge/measures.csv)
 
