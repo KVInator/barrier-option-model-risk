@@ -1,4 +1,5 @@
 #include "core/observations.hpp"
+#include "core/payoff.hpp"
 #include "core/pricing.hpp"
 #include "core/sampling.hpp"
 #include <algorithm>
@@ -72,9 +73,10 @@ std::array<Result, 4> simulate(const Market &m, double strike, double lower,
     }
     const bool below = range.touched(Side::Down, low),
                above = range.touched(Side::Up, high);
-    double diff = m.spot * std::exp(x) - strike;
+    const auto payoffs =
+        discounted_payoffs(m.spot * std::exp(x), strike, discount);
     for (int k = 0; k < 2; ++k) {
-      double pv = discount * std::max(k == 0 ? diff : -diff, 0.);
+      double pv = payoffs[k];
       books[2 * k].observe(pv, below, lower_path);
       books[2 * k + 1].observe(pv, above, upper_path);
     }

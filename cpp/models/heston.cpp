@@ -1,4 +1,5 @@
 #include "models/heston.hpp"
+#include "core/payoff.hpp"
 #include <algorithm>
 
 namespace barrier {
@@ -127,9 +128,9 @@ Simulation simulate(const Heston &h, Scheme scheme, Grid grid,
     spot.add(discount * terminal);
     variance.add(state.variance);
     for (size_t j = 0; j < strikes.size(); ++j) {
-      const double diff = terminal - strikes[j];
-      calls[j].add(discount * std::max(diff, 0.));
-      puts[j].add(discount * std::max(-diff, 0.));
+      const auto pv = discounted_payoffs(terminal, strikes[j], discount);
+      calls[j].add(pv[0]);
+      puts[j].add(pv[1]);
     }
   }
   const double count = double(grid.paths) * grid.steps;

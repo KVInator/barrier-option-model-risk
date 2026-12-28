@@ -2,6 +2,7 @@
 #include "core/pricing.hpp"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <random>
 #include <stdexcept>
@@ -30,6 +31,11 @@ public:
     return radius * std::cos(angle);
   }
 };
+inline double half_width(double se, std::uint64_t support, double critical) {
+  return support >= 30 && se > 0 ? critical * se
+                                 : std::numeric_limits<double>::quiet_NaN();
+}
+
 struct Moments {
   std::uint64_t count = 0, positive = 0;
   double mean = 0, m2 = 0;
