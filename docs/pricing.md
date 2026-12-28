@@ -22,7 +22,7 @@ Changing continuous monitoring to 21 dates increases value by 1.752382 because t
 
 ### Inputs and scope
 
-Use the [public panel](../README.md#reproduce) or scratch/full/panel.csv. The study uses 21 December 2018, 31 December 2019, 16 March 2020, 13 June 2022 and 29 December 2023 as illustrative snapshots across different volatility conditions. These are selected examples. No traded barrier quotes enter the study.
+Use the [public panel](reproduction.md#frozen-and-refreshed-inputs) or scratch/full/panel.csv. The study uses 21 December 2018, 31 December 2019, 16 March 2020, 13 June 2022 and 29 December 2023 as illustrative snapshots across different volatility conditions. These are selected examples. No traded barrier quotes enter the study.
 
 For each date set volatility to VIX divided by 100 and the continuous rate to −12 log(df1m) from the lagged Treasury curve. A flat VIX proxy cannot reproduce a volatility smile. Assume zero dividend yield to isolate monitoring under controlled carry. Use 30/365 years, spot and strike 100 and levels 95 and 105. The C++ engine accepts other positive spots, strikes, times, volatilities and barrier levels, including nonzero dividend yields and negative rates. A lower and an upper scenario are priced separately on shared paths. There is no double barrier. Equality triggers the event, including at inception. Historical barrier state before inception is outside scope.
 
@@ -50,7 +50,7 @@ The Python benchmark propagates surviving Gaussian mass by Gauss–Legendre inte
 
 ### Reproduction
 
-Build and test as shown in the [README](../README.md#run-the-c-engine). With Python dependencies installed, run the following from the repository root.
+Build and test as shown in the [reproduction guide](reproduction.md#clean-checkout). With Python dependencies installed, run the following from the repository root.
 
 ```sh
 python -B -m research.pricing.benchmark scratch/full/panel.csv
