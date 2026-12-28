@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.9.1** · [Architecture and command map](docs/architecture.md) · [Calibration reproducibility](docs/stability.md) · [Verify a clean checkout](docs/release.md) · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/engineering.md)
+**v0.9.9.1.1** · [Architecture and command map](docs/architecture.md) · [Calibration reproducibility](docs/stability.md) · [Verify a clean checkout](docs/release.md) · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/engineering.md)
 
 ## Does the calendar change the model comparison?
 
@@ -145,10 +145,11 @@ The default run re-evaluates the Johnson SU tail, integrates the discrete barrie
 
 To reproduce the opening path from the audited panel, call `research.visualisation.notebook_figures.historical_path(Path("scratch/full/panel.csv"))` from the repository root. It returns the first 14 study closes starting 12 March 2020, rebased to 100.
 
-To rerun, install the [project dependencies](#reproduce) and run the following in the same environment. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
+To rerun, install the [project dependencies](#reproduce) including the notebook runtime. In VS Code select that Python environment as the kernel, open the notebook and choose **Run All**. Start in the repository root or the notebooks directory.
 
 ```sh
-python -m pip install ipykernel==7.4.0
+python -m pip check
+python -B -m research.preflight
 ```
 
 | Notebook mode | Inputs and behaviour |

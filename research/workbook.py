@@ -190,6 +190,9 @@ class NotebookRun:
         return "\n".join(lines)
 
     def execute(self, *, embedded=False):
+        from research.preflight import check_dependencies
+
+        check_dependencies()
         import nbformat
         from nbclient import NotebookClient
 
@@ -213,8 +216,23 @@ class NotebookRun:
                     result = shell.run_cell(cell.source)
                 result.raise_error()
             return [item.data for item in captured.outputs] or [captured.stdout]
-        client = NotebookClient(book, timeout=240, kernel_name="python3")
-        client.execute()
+        class ProjectClient(NotebookClient):
+            def create_kernel_manager(self):
+                manager = super().create_kernel_manager()
+                # A user-installed python3 kernelspec may point at another environment.
+                manager.kernel_spec.argv = [
+                    sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"
+                ]
+                return manager
+
+        client = ProjectClient(book, timeout=240, kernel_name="python3")
+        try:
+            client.execute()
+        except (OSError, RuntimeError) as exc:
+            raise SystemExit(
+                f"Notebook execution failed with {sys.executable}: {exc}\n"
+                "If local kernel sockets are restricted, retry with --embedded."
+            ) from exc
         if any(cell.execution_count is None for cell in code):
             raise ValueError("Unexecuted notebook cell")
         return code[-1].outputs

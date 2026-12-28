@@ -12,7 +12,7 @@ cd barrier-option-model-risk
 python3.12 -m venv .venv
 source .venv/bin/activate
 export OPENBLAS_NUM_THREADS=1
-python -m pip install -r requirements.txt -r config/notebook.txt
+python -m pip install -r requirements.txt
 python -m pip check
 python -m pip install 'cmake>=3.20'
 python -B -m research.preflight
@@ -26,7 +26,7 @@ python -B -m research.release interactive
 python -B -m research.release interactive --volatility 0.25
 ```
 
-The default notebook check uses nbclient and a Python kernel. Where local sockets are disabled, append `--embedded` to either notebook command to evaluate the cleared cells in a fresh IPython process. This exercises cell logic without testing kernel transport or browser layout. The runner applies changes in memory to the first code cell. At volatility 0.20 and 0.25 the continuous vanilla call changes from 9.22701 to 11.12376. The calibrated snapshot and historical tables stay fixed. The verifier cannot invoke the notebook's full mode.
+After updating an existing checkout, rerun `python -m pip install -r requirements.txt` in the active environment. Preflight checks each direct dependency for the pinned version and a successful import. Both notebook modes repeat this check before execution. The default notebook check starts ipykernel with the Python interpreter running the release command. Where local sockets are disabled, append `--embedded` to either notebook command to evaluate the cleared cells in a fresh IPython process. This exercises cell logic without testing kernel transport or browser layout. The runner applies changes in memory to the first code cell. At volatility 0.20 and 0.25 the continuous vanilla call changes from 9.22701 to 11.12376. The calibrated snapshot and historical tables stay fixed. The verifier cannot invoke the notebook's full mode.
 
 ## Frozen and refreshed inputs
 
