@@ -34,7 +34,7 @@ On Linux, both layouts passed the native and Python suites. The new regression a
 
 ## Module inventory
 
-The first 88 rows trace the original Python files at `dfdd788`. The last two rows describe shared code extracted from those files. Retain includes mechanical relocations. Refactor changes responsibilities or shared inputs. Consolidate combines a repeated calculation or command. Of the original files, 57 retain their responsibilities, 25 are refactored and six share consolidated logic. No independent study was retired. Eight package initialisers group the implementations. The evidence column identifies the principal study supported by each module, including consumers and checks. Some published results came from archived runs. The import column includes subprocess targets and omits third-party packages.
+The first 88 rows trace the original Python files at `dfdd788`. The following rows describe shared calculations and the native interface. Retain includes mechanical relocations. Refactor changes responsibilities or shared inputs. Consolidate combines a repeated calculation or command. Of the original files, 57 retain their responsibilities, 25 are refactored and six share consolidated logic. No independent study was retired. Eight package initialisers group the implementations. The evidence column identifies the principal study supported by each module, including consumers and checks. Some published results came from archived runs. The import column includes subprocess targets and omits third-party packages.
 
 | Former stem | Decision | Current module | Direct project dependencies | Evidence |
 |---|---|---|---|---|
@@ -71,38 +71,38 @@ The first 88 rows trace the original Python files at `dfdd788`. The last two row
 | `calendar_effects` | Retain | [`monitoring.calendar_effects`](../research/monitoring/calendar_effects.py) | None | [calendar](../evidence/calendar) |
 | `calendar_replay` | Retain | [`monitoring.calendar_replay`](../research/monitoring/calendar_replay.py) | monitoring.calendar_check, pricing.reference | [calendar](../evidence/calendar) |
 | `expiry_review` | Retain | [`monitoring.expiry_review`](../research/monitoring/expiry_review.py) | data.chains, data.market, monitoring.calendar_replay | [calendar](../evidence/calendar) |
-| `hit_matching` | Retain | [`monitoring.hit_matching`](../research/monitoring/hit_matching.py) | data.market, monitoring.physical, pricing.reference | [probability-pilot](../evidence/probability-pilot) |
+| `hit_matching` | Retain | [`monitoring.hit_matching`](../research/monitoring/hit_matching.py) | data.market, monitoring.physical, pricing.reference, native | [probability-pilot](../evidence/probability-pilot) |
 | `passage_scores` | Retain | [`monitoring.passage_scores`](../research/monitoring/passage_scores.py) | monitoring.physical, risk.dependence | [probability-public](../evidence/probability-public) |
 | `physical` | Retain | [`monitoring.physical`](../research/monitoring/physical.py) | package root, distributions.families, distributions.first_passage | [probability-public](../evidence/probability-public) |
 | `probabilities` | Retain | [`monitoring.probabilities`](../research/monitoring/probabilities.py) | data.market, monitoring.hit_matching, monitoring.passage_scores, monitoring.physical | [probability-pilot](../evidence/probability-pilot) |
 | `probability_review` | Retain | [`monitoring.probability_review`](../research/monitoring/probability_review.py) | data.market, monitoring.passage_scores, monitoring.physical, risk.dependence | [challenge](../evidence/challenge) |
 | `tail_check` | Retain | [`monitoring.tail_check`](../research/monitoring/tail_check.py) | data.market, monitoring.passage_scores, monitoring.physical | [challenge](../evidence/challenge) |
-| `preflight` | Retain | [`preflight`](../research/preflight.py) | package root | Repository |
+| `preflight` | Retain | [`preflight`](../research/preflight.py) | package root, native | Repository |
 | `barrier_report` | Retain | [`pricing.barrier_report`](../research/pricing/barrier_report.py) | None | [repricing](../evidence/repricing) |
 | `baseline` | Retain | [`pricing.baseline`](../research/pricing/baseline.py) | data.market | [unified](../evidence/unified) |
 | `benchmark` | Refactor | [`pricing.benchmark`](../research/pricing/benchmark.py) | package root, data.market, data.sessions, pricing.reference, visualisation.pricing_plot | [pricing](../evidence/pricing) |
-| `comparison` | Retain | [`pricing.comparison`](../research/pricing/comparison.py) | calibration.calibrate, calibration.reference, pricing.reference | [barriers](../evidence/barriers) |
-| `contracts` | Refactor | [`pricing.contracts`](../research/pricing/contracts.py) | package root, calibration.calibrate, calibration.reference, data.chains, data.market, data.sessions, pricing.baseline, pricing.reference | [contracts](../evidence/contracts) |
+| `comparison` | Retain | [`pricing.comparison`](../research/pricing/comparison.py) | calibration.calibrate, calibration.reference, pricing.reference, native | [barriers](../evidence/barriers) |
+| `contracts` | Refactor | [`pricing.contracts`](../research/pricing/contracts.py) | calibration.calibrate, calibration.reference, data.chains, data.market, data.sessions, pricing.baseline, pricing.reference, native | [contracts](../evidence/contracts) |
 | `convergence` | Retain | [`pricing.convergence`](../research/pricing/convergence.py) | package root, data.market, data.sessions, pricing.benchmark, pricing.reference | [convergence](../evidence/convergence) |
 | `heston` | Retain | [`pricing.heston`](../research/pricing/heston.py) | package root, data.market, data.sessions, pricing.benchmark | [heston](../evidence/heston) |
-| `historical_barriers` | Refactor | [`pricing.historical_barriers`](../research/pricing/historical_barriers.py) | package root, calibration.calibrate, data.chains, data.market, data.sessions, pricing.barrier_report, pricing.contracts, pricing.reprice | [repricing](../evidence/repricing) |
-| `model_risk` | Retain | [`pricing.model_risk`](../research/pricing/model_risk.py) | package root, calibration.calibrate, data.market, data.sessions, pricing.benchmark, pricing.comparison | [barriers](../evidence/barriers) |
+| `historical_barriers` | Refactor | [`pricing.historical_barriers`](../research/pricing/historical_barriers.py) | package root, calibration.calibrate, data.chains, data.market, data.sessions, pricing.barrier_report, pricing.contracts, pricing.reprice, native | [repricing](../evidence/repricing) |
+| `model_risk` | Retain | [`pricing.model_risk`](../research/pricing/model_risk.py) | calibration.calibrate, data.market, data.sessions, pricing.benchmark, pricing.comparison, native | [barriers](../evidence/barriers) |
 | `reference` | Retain | [`pricing.reference`](../research/pricing/reference.py) | None | [pricing](../evidence/pricing) |
-| `reprice` | Refactor | [`pricing.reprice`](../research/pricing/reprice.py) | package root, calibration.calibrate, calibration.reference, pricing.contracts | [repricing](../evidence/repricing) |
+| `reprice` | Refactor | [`pricing.reprice`](../research/pricing/reprice.py) | package root, calibration.calibrate, calibration.reference, pricing.contracts, native | [repricing](../evidence/repricing) |
 | `release` | Refactor | [`release`](../research/release.py) | package root, calibration.fit_review, calibration.history, data.chains, data.market, monitoring.probabilities, pricing.benchmark, workbook | Repository |
 | `attribution` | Retain | [`risk.attribution`](../research/risk/attribution.py) | risk.attribution_sample, risk.dependence | [attribution](../evidence/attribution) |
 | `historical_sample` | Retain | [`risk.attribution_sample`](../research/risk/attribution_sample.py) | data.market, pricing.barrier_report, validation.payoff_review, validation.reconcile_prices | [attribution](../evidence/attribution) |
 | `close_greeks` | Retain | [`risk.close_greeks`](../research/risk/close_greeks.py) | risk.residual | [closure](../evidence/closure) |
 | `delta_review` | Retain | [`risk.delta_review`](../research/risk/delta_review.py) | risk.risk_design, risk.stencils | [greeks](../evidence/greeks) |
 | `dependence` | Retain | [`risk.dependence`](../research/risk/dependence.py) | None | [attribution](../evidence/attribution) |
-| `greek_replay` | Retain | [`risk.greek_replay`](../research/risk/greek_replay.py) | package root, risk.risk_design, risk.stencils | [greek_review](../evidence/greek_review) |
+| `greek_replay` | Retain | [`risk.greek_replay`](../research/risk/greek_replay.py) | package root, risk.risk_design, risk.stencils, native | [greek_review](../evidence/greek_review) |
 | `greek_review` | Retain | [`risk.greek_review`](../research/risk/greek_review.py) | data.market, risk.risk_tables | [greek_review](../evidence/greek_review) |
-| `historical_risk` | Refactor | [`risk.historical_risk`](../research/risk/historical_risk.py) | package root, data.market, risk.risk_design, risk.risk_tables, risk.stencils | [greeks](../evidence/greeks) |
+| `historical_risk` | Refactor | [`risk.historical_risk`](../research/risk/historical_risk.py) | package root, data.market, risk.risk_design, risk.risk_tables, risk.stencils, native | [greeks](../evidence/greeks) |
 | `residual` | Retain | [`risk.residual`](../research/risk/residual.py) | risk.greek_replay, risk.risk_design, risk.stencils | [residual](../evidence/residual) |
 | `risk_design` | Refactor | [`risk.risk_design`](../research/risk/risk_design.py) | data.market, risk.stencils | [greeks](../evidence/greeks) |
 | `risk_exhibits` | Retain | [`risk.risk_exhibits`](../research/risk/risk_exhibits.py) | risk.risk_design | [greeks](../evidence/greeks) |
 | `risk_tables` | Refactor | [`risk.risk_tables`](../research/risk/risk_tables.py) | calibration.calibrate, pricing.reference, risk.risk_design, risk.stencils | [greeks](../evidence/greeks) |
-| `stencils` | Retain | [`risk.stencils`](../research/risk/stencils.py) | package root | [greeks](../evidence/greeks) |
+| `stencils` | Retain | [`risk.stencils`](../research/risk/stencils.py) | package root, native | [greeks](../evidence/greeks) |
 | `surface_risk` | Refactor | [`risk.surface_risk`](../research/risk/surface_risk.py) | calibration.calibrate, calibration.reference, data.market, data.sessions, risk.greek_review, risk.risk_design, risk.stencils | [greeks](../evidence/greeks) |
 | `budget` | Retain | [`validation.budget`](../research/validation/budget.py) | data.market, validation.replicas | [robustness](../evidence/robustness) |
 | `inputs` | Refactor | [`validation.carry_sensitivity`](../research/validation/carry_sensitivity.py) | calibration.calibrate, pricing.model_risk, pricing.reference, validation.replicas | [robustness](../evidence/robustness) |
@@ -110,11 +110,11 @@ The first 88 rows trace the original Python files at `dfdd788`. The last two row
 | `decision` | Retain | [`validation.gap_plot`](../research/validation/gap_plot.py) | validation.replicas | [robustness](../evidence/robustness) |
 | `knockout_check` | Retain | [`validation.knockout_check`](../research/validation/knockout_check.py) | package root, calibration.calibrate, pricing.historical_barriers | [repricing](../evidence/repricing) |
 | `mesh` | Refactor | [`validation.mesh`](../research/validation/mesh.py) | package root, calibration.calibrate, data.sessions, pricing.reference, validation.replicas | [robustness](../evidence/robustness) |
-| `payoff_review` | Refactor | [`validation.payoff_review`](../research/validation/payoff_review.py) | package root, calibration.calibrate, data.chains, data.market, data.sessions, pricing.contracts, validation.reconcile_prices | [price_review](../evidence/price_review) |
+| `payoff_review` | Refactor | [`validation.payoff_review`](../research/validation/payoff_review.py) | calibration.calibrate, data.chains, data.market, data.sessions, pricing.contracts, validation.reconcile_prices, native | [price_review](../evidence/price_review) |
 | `replay` | Refactor | [`validation.platform_replay`](../research/validation/platform_replay.py) | calibration.calibrate, pricing.comparison, validation.replicas | [robustness](../evidence/robustness) |
 | `reconcile_prices` | Retain | [`validation.reconcile_prices`](../research/validation/reconcile_prices.py) | data.market, pricing.barrier_report | [price_review](../evidence/price_review) |
 | `reconciliation` | Retain | [`validation.reconciliation`](../research/validation/reconciliation.py) | calibration.calibrate, calibration.quadrature, data.market, pricing.contracts | [reconciliation](../evidence/reconciliation) |
-| `replicas` | Refactor | [`validation.replicas`](../research/validation/replicas.py) | package root, calibration.calibrate, data.sessions | [robustness](../evidence/robustness) |
+| `replicas` | Refactor | [`validation.replicas`](../research/validation/replicas.py) | calibration.calibrate, data.sessions, native | [robustness](../evidence/robustness) |
 | `robustness` | Refactor | [`validation.robustness`](../research/validation/robustness.py) | pricing.contracts, validation.budget, validation.carry_sensitivity, validation.coupled, validation.gap_plot, validation.mesh, validation.platform_replay, validation.replicas, validation.shocks | [robustness](../evidence/robustness) |
 | `shocks` | Refactor | [`validation.shocks`](../research/validation/shocks.py) | package root, calibration.calibrate, validation.replicas | [robustness](../evidence/robustness) |
 | `validation_register` | Retain | [`validation.validation_register`](../research/validation/validation_register.py) | data.market | [challenge](../evidence/challenge) |
@@ -128,29 +128,35 @@ The first 88 rows trace the original Python files at `dfdd788`. The last two row
 | `workbook` | Refactor | [`workbook`](../research/workbook.py) | package root, calibration.calibrate, calibration.validation, data.audit, data.diagnose, data.download, data.market, distributions.passage, distributions.study, pricing.benchmark, pricing.convergence, pricing.heston, pricing.model_risk, validation.robustness | Repository |
 | `Shared SVG output` | Consolidate | [`visualisation.export`](../research/visualisation/export.py) | None | [pricing](../evidence/pricing) |
 | `QuantLib controls` | Refactor | [`calibration.reference`](../research/calibration/reference.py) | None | [validation](../evidence/validation) |
+| `native` | Shared | [`native`](../research/native.py) | package root | [Paired valuation and controls](native.md) |
 
 ## Native inputs
 
-CMake owns the build graph. The pricing library links the model, analytical, simulation and monitored kernels. The Fourier and physical shared libraries use NumPy bindings. Other applications exchange tabular output with the Python runners.
+CMake owns the build graph. The pricing library links the model, analytical, simulation and monitored kernels. The Fourier and physical shared libraries use NumPy bindings. The [barrier library](native.md) accepts arrays through ctypes. Standalone executables retain their tabular interfaces.
 
 | Source | Local headers | Python consumers of the target |
 |---|---|---|
-| [cpp/cli/heston_main.cpp](../cpp/cli/heston_main.cpp) | core/arguments.hpp, pricing/monitored.hpp | pricing.contracts, pricing.heston, pricing.historical_barriers, pricing.model_risk, validation.knockout_check, validation.payoff_review, validation.replicas |
+| [cpp/cli/heston_main.cpp](../cpp/cli/heston_main.cpp) | core/arguments.hpp, pricing/monitored.hpp | pricing.heston, validation.knockout_check |
 | [cpp/cli/main.cpp](../cpp/cli/main.cpp) | core/arguments.hpp, core/pricing.hpp | pricing.benchmark, pricing.convergence, workbook |
 | [cpp/core/arguments.hpp](../cpp/core/arguments.hpp) | None | Library or header |
 | [cpp/core/observations.hpp](../cpp/core/observations.hpp) | core/pricing.hpp | Library or header |
 | [cpp/core/pricing.hpp](../cpp/core/pricing.hpp) | None | Library or header |
 | [cpp/core/sampling.hpp](../cpp/core/sampling.hpp) | core/pricing.hpp | Library or header |
 | [cpp/models/fourier.cpp](../cpp/models/fourier.cpp) | None | calibration.calibrate, calibration.history |
-| [cpp/models/heston.cpp](../cpp/models/heston.cpp) | models/heston.hpp | Library or header |
+| [cpp/models/heston.cpp](../cpp/models/heston.cpp) | models/heston.hpp, core/payoff.hpp | Library or header |
 | [cpp/models/heston.hpp](../cpp/models/heston.hpp) | core/sampling.hpp | Library or header |
 | [cpp/pricing/analytics.cpp](../cpp/pricing/analytics.cpp) | core/pricing.hpp | Library or header |
 | [cpp/pricing/finite_difference.cpp](../cpp/pricing/finite_difference.cpp) | core/arguments.hpp, models/heston.hpp | pricing.historical_barriers, pricing.reprice, risk.greek_replay, validation.knockout_check, validation.mesh |
-| [cpp/pricing/monitored.cpp](../cpp/pricing/monitored.cpp) | pricing/monitored.hpp, core/observations.hpp | Library or header |
+| [cpp/pricing/monitored.cpp](../cpp/pricing/monitored.cpp) | pricing/monitored.hpp, core/observations.hpp, core/payoff.hpp | Library or header |
 | [cpp/pricing/monitored.hpp](../cpp/pricing/monitored.hpp) | models/heston.hpp | Library or header |
-| [cpp/pricing/simulation.cpp](../cpp/pricing/simulation.cpp) | core/observations.hpp, core/pricing.hpp, core/sampling.hpp | Library or header |
-| [cpp/risk/path_risk.cpp](../cpp/risk/path_risk.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp | risk.historical_risk, risk.stencils |
+| [cpp/pricing/simulation.cpp](../cpp/pricing/simulation.cpp) | core/observations.hpp, core/pricing.hpp, core/sampling.hpp, core/payoff.hpp | Library or header |
+| [cpp/risk/path_risk.cpp](../cpp/risk/path_risk.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp, core/payoff.hpp | risk.historical_risk, risk.stencils |
 | [cpp/risk/sensitivities.cpp](../cpp/risk/sensitivities.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp | validation.shocks |
+| [cpp/core/payoff.hpp](../cpp/core/payoff.hpp) | core/pricing.hpp | Library or header |
+| [cpp/core/replication.cpp](../cpp/core/replication.cpp) | core/sampling.hpp | native |
+| [cpp/pricing/attribution.cpp](../cpp/pricing/attribution.cpp) | None | native |
+| [cpp/pricing/batch.cpp](../cpp/pricing/batch.cpp) | pricing/monitored.hpp | native |
+| [cpp/risk/stencils.cpp](../cpp/risk/stencils.cpp) | core/sampling.hpp | native |
 | [cpp/validation/calendar_hits.cpp](../cpp/validation/calendar_hits.cpp) | core/arguments.hpp, models/heston.hpp | monitoring.calendar_check |
 | [cpp/validation/coupled.cpp](../cpp/validation/coupled.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp | validation.coupled |
 | [cpp/validation/paired.cpp](../cpp/validation/paired.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp | calibration.stability |
