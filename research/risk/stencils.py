@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from research import BUILD
+from research.native import weights as central_weights
 
 
 @dataclass(frozen=True)
@@ -48,34 +49,53 @@ class Plan:
         self.rows[name, bump] = weights
 
     def pair(self, name, h, fn):
-        self.add(name, h, [(fn(h), 0.5 / h), (fn(-h), -0.5 / h)])
+        self.add(name, h, zip((fn(h), fn(-h)), central_weights(1, h), strict=True))
+
+    def slope_difference(self, name, h, first, second):
+        plus, minus = central_weights(1, h)
+        self.add(
+            name,
+            h,
+            [
+                (first[0], plus),
+                (first[1], minus),
+                (second[0], minus),
+                (second[1], plus),
+            ],
+        )
+
+    def curvature(self, name, h, fn):
+        self.add(
+            name, h, zip((fn(h), fn(-h), self.base), central_weights(2, h), strict=True)
+        )
+
+    def spot_derivatives(self, h):
+        def shifted(move):
+            return replace(self.base, spot=self.base.spot + move)
+
+        self.pair("delta", h, shifted)
+        self.curvature("gamma", h, shifted)
 
     def greeks(self, deep):
         b = self.base
-        spot = lambda h: replace(b, spot=100 + h)
+
+        def spot(h):
+            return replace(b, spot=b.spot + h)
+
         for h in [0.25, 0.5, 1.0] if deep else [0.5]:
             self.pair("delta", h, spot)
-            self.pair("moving", h, lambda u: replace(spot(u), scale=1 + u / 100))
+            self.pair("moving", h, lambda u: replace(spot(u), scale=1 + u / b.spot))
             self.pair("barrier", h, lambda u: replace(b, shift=u))
-            self.add(
-                "gamma", h, [(spot(h), 1 / h**2), (spot(-h), 1 / h**2), (b, -2 / h**2)]
-            )
+            self.curvature("gamma", h, spot)
             v = h / 100
             self.pair("vega", v, b.vol)
-            self.add(
-                "volga",
-                v,
-                [(b.vol(v), 1 / v**2), (b.vol(-v), 1 / v**2), (b, -2 / v**2)],
-            )
-            self.add(
-                "vanna",
-                v,
-                [
-                    (replace(b.vol(j * v), spot=100 + i * h), i * j / (4 * h * v))
-                    for i in [-1, 1]
-                    for j in [-1, 1]
-                ],
-            )
+            self.curvature("volga", v, b.vol)
+            corners = [
+                replace(b.vol(j * v), spot=b.spot + i * h)
+                for i in (-1, 1)
+                for j in (-1, 1)
+            ]
+            self.add("vanna", v, zip(corners, central_weights(2, h, v), strict=True))
             self.pair("rate", v, lambda u: replace(b, rate=b.rate + u))
             self.pair("theta_day", h, lambda u: replace(b, years=b.years - u / 365))
         if b.xi:
@@ -165,5 +185,7 @@ class Plan:
         ):
             raise ValueError("Invalid risk estimates")
         x[["metric", "bump"]] = pd.DataFrame([list(self.rows)[i] for i in x["index"]])
-        x["half95"] = (1.95996398454 * x.se).where((x.support >= 30) & (x.se > 0))
+        if "half95" not in x:
+            raise ValueError("Rebuild path_risk for native confidence intervals")
+        x["half95"] = x.pop("half95")
         return x.drop(columns="index")

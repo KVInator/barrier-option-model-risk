@@ -1,7 +1,8 @@
 // Stream pathwise linear combinations before estimating sampling uncertainty.
 #include "core/arguments.hpp"
-#include "models/heston.hpp"
 #include "core/observations.hpp"
+#include "core/payoff.hpp"
+#include "models/heston.hpp"
 #include <array>
 #include <iomanip>
 #include <iostream>
@@ -36,13 +37,13 @@ struct Node {
       spot = model.spot * std::exp(state.log_return);
       range.observe(spot);
     }
+    const auto payoffs = discounted_payoffs(spot, strike, discount);
     unsigned k = 0;
     for (double d : {3., 5., 10.})
       for (bool up : {false, true}) {
         double level = (100 + (up ? d : -d)) * scale + shift;
         bool hit = range.touched(up ? Side::Up : Side::Down, level);
-        for (double sign : {1., -1.}) {
-          double pv = discount * std::max(0., sign * (spot - strike));
+        for (double pv : payoffs) {
           vanilla[k] = vanilla[k + 1] = pv;
           live[k] = hit;
           live[k + 1] = !hit;
@@ -160,7 +161,7 @@ int main(int argc, char **argv) try {
       row.add(nodes, audit);
   }
   std::cout << std::setprecision(17)
-            << "index,distance,side,right,leg,value,se,support";
+            << "index,distance,side,right,leg,value,se,support,half95";
   if (audit)
     std::cout << ",switches,paid_switches,strike_changes,nonzero,switch_value,"
                  "smooth_value,largest_share,skew,excess";
@@ -172,7 +173,8 @@ int main(int argc, char **argv) try {
                 << (k & 4 ? "up" : "down") << ',' << (k & 2 ? "put" : "call")
                 << ',' << (k & 1 ? "out" : "in") << ','
                 << rows[i].moments[k].mean << ',' << v.se << ','
-                << rows[i].support[k];
+                << rows[i].support[k] << ','
+                << half_width(v.se, rows[i].support[k], 1.95996398454);
       if (audit)
         rows[i].diagnostics[k].write(paths, rows[i].moments[k].mean);
       std::cout << '\n';

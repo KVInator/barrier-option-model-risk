@@ -2,7 +2,6 @@
 
 import argparse
 import subprocess
-from dataclasses import replace
 from io import StringIO
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -10,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from research import BUILD
+from research.native import pool_streams
 from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
@@ -33,13 +33,15 @@ def replay(r, base, targets, seed, paths):
 
 
 def pool(x):
-    n = len(x)
+    if x.paths.nunique() != 1 or ("seed" in x and not x.seed.is_unique):
+        raise ValueError("Require distinct equal-budget replications")
+    mean, empirical, propagated = pool_streams([x.value], [x.se])[0]
     return pd.Series(
         {
             "paths": x.paths.sum(),
-            "pooled": x.value.mean(),
-            "empirical": x.value.sem(),
-            "pooled_se": np.linalg.norm(x.se) / n,
+            "pooled": mean,
+            "empirical": empirical,
+            "pooled_se": propagated,
             "paid": x.paid_switches.sum(),
             "switching": x.switch_value.mean(),
             "smooth": x.smooth_value.mean(),
@@ -153,9 +155,7 @@ def benchmark(r, b, grid, seed):
     )
     # A third stream on the fine time grid separates repeatability from PDE movement.
     extra = Plan(b)
-    plus, minus = replace(b, spot=100.5), replace(b, spot=99.5)
-    extra.add("delta", 0.5, [(plus, 1), (minus, -1)])
-    extra.add("gamma", 0.5, [(plus, 4), (minus, 4), (b, -8)])
+    extra.spot_derivatives(0.5)
     fresh = extra.execute(
         100 * r.strike / r.spot, r.obs, 2 * r.steps, 131072, seed, audit=True
     )

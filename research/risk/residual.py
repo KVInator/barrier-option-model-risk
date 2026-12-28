@@ -1,7 +1,6 @@
 """Targeted convergence checks on frozen contracts and matched lower barriers."""
 
 import argparse
-from dataclasses import replace
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -47,9 +46,7 @@ def meshes(r, b):
 def simulate(r, b, seed, pilot):
     plan = Plan(b)
     for h in (0.25, 0.5, 1.0):
-        up, down = replace(b, spot=100 + h), replace(b, spot=100 - h)
-        plan.add("delta", h, [(up, 0.5 / h), (down, -0.5 / h)])
-        plan.add("gamma", h, [(up, 1 / h**2), (down, 1 / h**2), (b, -2 / h**2)])
+        plan.spot_derivatives(h)
     blocks = []
     for i, (factor, n) in enumerate(
         [(2, 65536), (2, 262144), (1, 262144), (4, 262144)]

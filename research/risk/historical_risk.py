@@ -10,6 +10,7 @@ import pandas as pd
 
 from research import BUILD
 from research.data.market import digest
+from research.native import LIBRARY
 from research.risk.risk_design import ROOT, inputs, jobs
 from research.risk.risk_tables import report
 from research.risk.stencils import Plan
@@ -79,6 +80,8 @@ def main():
             ROOT / "design.csv",
             Path("evidence/population/points.csv"),
             BUILD / "path_risk",
+            LIBRARY,
+            Path("research/native.py"),
             Path("research/__init__.py"),
             Path("research/risk/historical_risk.py"),
             Path("research/risk/stencils.py"),

@@ -129,31 +129,23 @@ def main():
                 "surface", width, lambda h, rows=rows: node(rows[2 if h > 0 else 0])
             )
             plan.pair("initial_vol", width, plan.base.vol)
-            plan.add(
+            surface_pair = (node(rows[2]), node(rows[0]))
+            plan.slope_difference(
                 "difference",
                 width,
-                [
-                    (node(rows[2]), 0.5 / width),
-                    (node(rows[0]), -0.5 / width),
-                    (plan.base.vol(width), -0.5 / width),
-                    (plan.base.vol(-width), 0.5 / width),
-                ],
+                surface_pair,
+                (plan.base.vol(width), plan.base.vol(-width)),
             )
             if args.expanded:
                 baseline = list(refits(data, width, 0.02, 15))
                 baseline_fits.extend(
                     dict(date=date, width=width, **f) for f in baseline
                 )
-                scale = 0.5 / width
-                plan.add(
+                plan.slope_difference(
                     "bound_shift",
                     width,
-                    [
-                        (node(rows[2]), scale),
-                        (node(rows[0]), -scale),
-                        (node(baseline[2]), -scale),
-                        (node(baseline[0]), scale),
-                    ],
+                    surface_pair,
+                    (node(baseline[2]), node(baseline[0])),
                 )
             results.append(
                 plan.execute(
