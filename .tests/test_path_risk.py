@@ -12,13 +12,10 @@ BASE = Node(100, 0.03, 0.01, 30 / 365, 0.04, 2, 0.04, 0.35, -0.7)
 
 
 class Design(unittest.TestCase):
-    def test_count(self):
+    def test_job_population_and_seed_separation(self):
         rows = list(jobs(False))
         self.assertEqual(len(rows), 161)
         self.assertEqual(len({r.date for r in rows}), 123)
-
-    def test_unique_seeds(self):
-        rows = list(jobs(False))
         self.assertEqual(len({r.seed + i for r in rows for i in [0, 1]}), 2 * len(rows))
 
     def test_years(self):
@@ -26,13 +23,10 @@ class Design(unittest.TestCase):
         self.assertEqual(d.date.str[:4].nunique(), 11)
         self.assertEqual(d.deep.sum(), 6)
 
-    def test_annual(self):
+    def test_annual_bootstrap_reconciliation(self):
         x = pd.read_csv(ROOT / "annual.csv")
         self.assertEqual(x.dates.sum(), 2670)
         self.assertEqual(set(x.year[x.five_minus_ten < 0]), {2020, 2021, 2022})
-
-    def test_bootstrap_reconciliation(self):
-        x = pd.read_csv(ROOT / "annual.csv")
         b = pd.read_csv("evidence/attribution/intervals.csv")
         for col, name in [
             ("monitor", "total_monitor"),

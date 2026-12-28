@@ -1,11 +1,15 @@
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+import QuantLib as ql
 
-from research.calibration.calibrate import Fourier, predict
-from research.calibration.reference import independent
+from research.calibration.calibrate import Fourier, certify, predict
+from research.calibration.reference import implied, independent
+from research.calibration.validation import unpack
 
 
 @unittest.skipUnless(
@@ -108,3 +112,89 @@ class SelectionTests(unittest.TestCase):
         after = select(pairs, panel, pd.DatetimeIndex([]))
         self.assertEqual(before.test.sum(), 30)
         np.testing.assert_array_equal(before.forward, after.forward)
+
+
+class ReferenceRetry(unittest.TestCase):
+    @patch("research.calibration.calibrate.independent")
+    def test_other_failure_propagates(self, price):
+        price.side_effect = [np.ones(1), RuntimeError("invalid model")]
+        with self.assertRaisesRegex(RuntimeError, "invalid model"):
+            certify(None, None, np.ones(1), {})
+        self.assertEqual(price.call_count, 2)
+
+    @patch("research.calibration.calibrate.independent")
+    def test_unstable_reference(self, price):
+        price.side_effect = [
+            np.ones(1),
+            RuntimeError("max number of iterations reached"),
+            np.ones(1),
+            np.array([1.0002]),
+        ]
+        with self.assertRaisesRegex(ValueError, "Unstable QuantLib"):
+            certify(None, None, np.ones(1), {})
+
+    @patch("research.calibration.calibrate.predict")
+    @patch("research.calibration.calibrate.independent")
+    def test_retry_keeps_repricing_gate(self, price, predict):
+        price.side_effect = [
+            np.ones(1),
+            RuntimeError("max number of iterations reached"),
+            np.ones(1),
+            np.ones(1),
+        ]
+        predict.return_value.return_value = np.array([1.01])
+        log = {}
+        with self.assertRaisesRegex(ValueError, "Repricing gap"):
+            certify(None, None, np.ones(1), log)
+        self.assertEqual(log["reference_method"], "exp_sinh_1e-11")
+        self.assertEqual(
+            [c.kwargs["exp_sinh"] for c in price.call_args_list[-2:]], [1e-9, 1e-11]
+        )
+
+
+class Diagnostics(unittest.TestCase):
+    def test_iv_roundtrip(self):
+        for k, kind in [(90, ql.Option.Put), (110, ql.Option.Call)]:
+            r = SimpleNamespace(
+                days=365, forward=100, strike=k, discount=0.99, k=np.log(k / 100)
+            )
+            self.assertAlmostEqual(
+                implied(r, ql.blackFormula(kind, k, 100.0, 0.2, 0.99)), 0.2
+            )
+
+    def test_restricted_variance(self):
+        for ratio in [0, 0.5, 1]:
+            p = unpack([0.04, 2, 0.04, ratio, -0.7])
+            self.assertGreaterEqual(p[3], 0.03)
+            self.assertLessEqual(p[3] ** 2, 2 * p[1] * p[2] + 1e-14)
+
+    def test_numerical_gate(self):
+        from research.calibration.calibrate import verify_prices
+
+        zero = np.zeros(2)
+        for gap in (0.007047588, 0.003403071, np.nan, np.inf):
+            bad = np.array([0.0, gap])
+            with self.assertRaises(ValueError):
+                verify_prices(zero, zero, bad)
+            with self.assertRaises(ValueError):
+                verify_prices(zero, bad, zero)
+        verify_prices(zero, zero, np.array([0.0, 0.001]))
+
+    def test_snapshot_partitions(self):
+        import pandas as pd
+
+        fits = (
+            pd.read_csv("evidence/validation/snapshots.csv")
+            .set_index(["date", "objective"])
+            .sort_index()
+        )
+        buckets = pd.read_csv("evidence/validation/mac/buckets.csv")
+        for _, group in buckets.groupby("axis"):
+            g = (
+                group.assign(cost=group.mae * group.n, hits=group.inside * group.n)
+                .groupby(["date", "objective"])
+                .sum(numeric_only=True)
+            )
+            np.testing.assert_array_equal(g.n, fits.test_n)
+            np.testing.assert_allclose(g.cost / g.n, fits.test_mae, atol=1e-7)
+            np.testing.assert_allclose(g.hits, fits.inside_count)

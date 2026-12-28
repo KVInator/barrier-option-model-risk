@@ -17,21 +17,15 @@ class Inference(unittest.TestCase):
         self.x = pd.DataFrame({"x": np.arange(17.0)})
         self.y = self.x.x**2
 
-    def test_order(self):
-        with self.assertRaises(ValueError):
-            blocks(self.x.iloc[::-1], 5)
-
-    def test_duplicate(self):
-        with self.assertRaises(ValueError):
-            blocks(pd.concat([self.x, self.x]), 5)
-
-    def test_missing(self):
-        with self.assertRaises(ValueError):
-            blocks(self.x * float("nan"), 5)
-
-    def test_too_long(self):
-        with self.assertRaises(ValueError):
-            blocks(self.x, 18)
+    def test_invalid_block_inputs(self):
+        for reason, frame, length in (
+            ("unordered", self.x.iloc[::-1], 5),
+            ("duplicate", pd.concat([self.x, self.x]), 5),
+            ("missing", self.x * np.nan, 5),
+            ("oversized", self.x, 18),
+        ):
+            with self.subTest(reason=reason), self.assertRaises(ValueError):
+                blocks(frame, length)
 
     def test_whole_block(self):
         self.assertEqual(blocks(self.x, 17, draws=10).low.iloc[0], 8)
@@ -76,11 +70,13 @@ class Evidence(unittest.TestCase):
         self.assertEqual(len(x.drop_duplicates(CELL)), 48)
         self.assertTrue(x.rows.eq(2670).all())
 
-    def test_ledger(self):
-        self.assertEqual(table("regime").dates.sum(), 2670)
-
-    def test_quintiles(self):
-        self.assertEqual(table("quintile").rows.sum(), 128160)
+    def test_population_totals(self):
+        for name, column, total in (
+            ("regime", "dates", 2670),
+            ("quintile", "rows", 128160),
+        ):
+            with self.subTest(table=name):
+                self.assertEqual(table(name)[column].sum(), total)
 
     def test_pairs(self):
         x = table("ranks").query("sample=='balanced'")

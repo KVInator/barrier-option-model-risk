@@ -7,9 +7,10 @@ import pandas as pd
 
 from research.risk.greek_replay import pool
 from research.risk.greek_review import surface
+from research.risk.residual import INDEX, ROOT, assess
 from research.risk.stencils import Node, Plan
 
-ROOT = Path("evidence/greek_review")
+REVIEW_ROOT = Path("evidence/greek_review")
 
 
 class Switches(unittest.TestCase):
@@ -64,12 +65,14 @@ class Review(unittest.TestCase):
         self.assertEqual((y.pooled, y.pooled_se, y.empirical, y.paid), (2, 0.25, 1, 3))
 
     def test_controls(self):
-        c = pd.read_csv(ROOT / "coverage.csv")
-        self.assertEqual(c.large.sum(), len(pd.read_csv(ROOT / "exceptions.csv")))
+        c = pd.read_csv(REVIEW_ROOT / "coverage.csv")
+        self.assertEqual(
+            c.large.sum(), len(pd.read_csv(REVIEW_ROOT / "exceptions.csv"))
+        )
         self.assertEqual(c.rows.sum(), 4032)
 
     def test_mesh(self):
-        x = pd.read_csv(ROOT / "pilot_mesh.csv")
+        x = pd.read_csv(REVIEW_ROOT / "pilot_mesh.csv")
         self.assertEqual(len(x), 8)
         np.testing.assert_allclose(x.gap, x.value_fine - x.mesh24, atol=1e-12)
 
@@ -79,3 +82,37 @@ class Review(unittest.TestCase):
         self.assertEqual(len(surface(x, fits)), 24)
         with self.assertRaises(ValueError):
             surface(x, fits.iloc[:-1])
+
+
+class Residual(unittest.TestCase):
+    def test_complements(self):
+        x = pd.read_csv(ROOT / "replication.csv").query("status=='unresolved'")
+        self.assertEqual(len(x), 2)
+        self.assertAlmostEqual(x.pooled.sum(), 0)
+        self.assertEqual(x.date.nunique(), 1)
+
+    def test_selection(self):
+        x = pd.read_csv(ROOT / "mesh.csv").query("decision=='unresolved'")
+        self.assertEqual((len(x), x.date.nunique(), set(x.side)), (6, 5, {"up"}))
+
+    def test_budget(self):
+        x = pd.read_csv(ROOT / "replication.csv")
+        np.testing.assert_allclose(x.pooled, x.smooth + x.switching, atol=1e-12)
+        self.assertEqual(len(x[x.paths == 1048576]), 7)
+
+    def test_grid(self):
+        x = pd.read_csv(ROOT / "mesh.csv").query("date=='2018-02-05'")
+        mesh = x[INDEX].assign(
+            anchor=x.mesh24, movement=x.mesh_move, small=x.mesh24, large=x.mesh24
+        )
+        mc = pd.concat(
+            [x.assign(trial=i, bump=h) for i in range(4) for h in [0.25, 0.5, 1]]
+        )
+        self.assertEqual(len(assess(mc, mesh)), 8)
+        with self.assertRaises(ValueError):
+            assess(mc.iloc[:-1], mesh)
+
+    def test_fit_dates(self):
+        x = pd.read_csv(ROOT / "fits.csv")
+        self.assertEqual(set(x[x.boundary].date), {"2015-08-24", "2018-02-05"})
+        self.assertEqual(len(x), 54)
