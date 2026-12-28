@@ -139,6 +139,7 @@ The module map includes internal imports and subprocess targets. The evidence co
 | [`visualisation.carry_plot`](../research/visualisation/carry_plot.py) | None | [data](../evidence/data) |
 | [`visualisation.forecasts`](../research/visualisation/forecasts.py) | distributions.families, visualisation.export | [distributions](../evidence/distributions) |
 | [`visualisation.notebook_figures`](../research/visualisation/notebook_figures.py) | data.market, pricing.reference | [first_passage](../evidence/first_passage) |
+| [`visualisation.overview`](../research/visualisation/overview.py) | visualisation.notebook_figures | [README figures](figures) |
 | [`visualisation.passage_plot`](../research/visualisation/passage_plot.py) | visualisation.export | [first_passage](../evidence/first_passage) |
 | [`visualisation.pricing_plot`](../research/visualisation/pricing_plot.py) | visualisation.export | [pricing](../evidence/pricing) |
 | [`workbook`](../research/workbook.py) | package root, calibration.calibrate, calibration.validation, data.audit, data.diagnose, data.download, data.market, distributions.passage, distributions.study, pricing.benchmark, pricing.convergence, pricing.heston, pricing.model_risk, validation.robustness | Repository |

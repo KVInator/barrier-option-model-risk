@@ -147,3 +147,10 @@ invariants and pricing invariants. Five rejection cases require exit code 1
 and the expected diagnostic for mesh overflow, invalid correlation, negative
 volatility, misaligned observations and an invalid risk grid. A crash or an
 unrelated error must fail the check.
+
+### Rebuild the README figures
+
+From the repository root run `python -B -m research.release offline` followed by
+`python -B -m research.visualisation.overview`. This redraws the three PNGs in
+[figures](figures) from the frozen path, quarterly gap and daily probability tables.
+The path uses the notebook's payoff allocation. Font rendering can vary by platform.
