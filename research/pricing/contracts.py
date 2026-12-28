@@ -217,7 +217,7 @@ def main():
     panel = pd.read_csv(args.panel, index_col="date", parse_dates=["date"])
     sessions = sample(panel, args.pilot)
     if not args.pilot:
-        expected = pd.read_csv("evidence/contracts/design.csv")
+        expected = pd.read_csv("evidence/model_risk/contracts/design.csv")
         if sessions != expected.date.tolist():
             raise ValueError("Panel changes the frozen selection of 29 dates")
     indices = {date: i for i, date in enumerate(sessions)}

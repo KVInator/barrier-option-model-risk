@@ -97,7 +97,7 @@ def match(panel, pilot, n):
                     )
                 )
     log = pd.DataFrame(ledger, columns=["date", "sessions", "status"])
-    eligible = pd.read_csv("evidence/price_review/ledger.csv").query(
+    eligible = pd.read_csv("evidence/model_risk/review/ledger.csv").query(
         "reason in ['original','alternative']"
     )
     if (

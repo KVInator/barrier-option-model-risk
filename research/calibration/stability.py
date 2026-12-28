@@ -11,7 +11,7 @@ import pandas as pd
 from research import BUILD
 from research.calibration.fit_review import KEY, NAMES, baseline
 
-ROOT = Path("evidence/stability")
+ROOT = Path("evidence/reproducibility")
 OUT = Path("scratch/stability")
 
 

@@ -11,7 +11,7 @@ import pandas as pd
 from research.data.market import digest
 from research.pricing.barrier_report import KEY, contrasts, sensitivity, summarize
 
-ROOT = Path("evidence/price_review")
+ROOT = Path("evidence/model_risk/review")
 
 
 def core_rows(x):
@@ -153,7 +153,7 @@ def review(full, pilot, out):
         matched_inside_zero=("matched_noise", "sum"),
     ).to_csv(out / "sampling.csv")
     excluded[["date", "reason"]].to_csv(out / "excluded.csv", index=False)
-    stages = pd.read_csv("evidence/historical_review/exclusions.csv")
+    stages = pd.read_csv("evidence/calibration/review/exclusions.csv")
     stages = stages[stages.status == "excluded"][["date", "reason"]]
     ledger = pd.concat(
         [

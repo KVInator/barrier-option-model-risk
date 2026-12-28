@@ -44,7 +44,7 @@ def check(built):
         raise SystemExit(
             "BLOCKED: missing "
             + ", ".join(missing)
-            + ". Install a C++ compiler and cmake>=3.20. See docs/release.md"
+            + ". Install a C++ compiler and cmake>=3.20. See docs/reproduction.md"
         )
     check_dependencies()
     if built:

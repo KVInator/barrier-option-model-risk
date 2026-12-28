@@ -112,7 +112,7 @@ def audit(root, mode, index, days, source):
 
 
 def run(panel, root, original=None):
-    source = json.loads(Path("evidence/challenge/run.json").read_text())
+    source = json.loads(Path("evidence/validation/challenge/run.json").read_text())
     archive = root / "repricing.zip"
     if (
         digest(panel) != source["panel"]

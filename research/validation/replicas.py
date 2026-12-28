@@ -11,7 +11,7 @@ from research.data.sessions import DATES
 from research.native import monitored
 
 ROOT = Path("scratch/validation9")
-BASE = Path("evidence/barriers")
+BASE = Path("evidence/pricing/barriers")
 KEY = ["date", "side", "right", "leg"]
 BUDGETS = (4096, 16384, 65536, 131072)
 

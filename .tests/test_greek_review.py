@@ -10,7 +10,7 @@ from research.risk.greek_review import surface
 from research.risk.residual import INDEX, ROOT, assess
 from research.risk.stencils import Node, Plan
 
-REVIEW_ROOT = Path("evidence/greek_review")
+REVIEW_ROOT = Path("evidence/greeks/review")
 
 
 class Switches(unittest.TestCase):

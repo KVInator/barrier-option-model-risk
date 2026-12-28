@@ -39,7 +39,7 @@ def geometry(model, p, q, weights, h=1e-5):
 def study(panel, options):
     if (
         digest(panel)
-        != json.loads(Path("evidence/history/run.json").read_text())["panel"]
+        != json.loads(Path("evidence/calibration/history/run.json").read_text())["panel"]
     ):
         raise ValueError("Wrong pilot panel")
     early = study_calendar().early_closes

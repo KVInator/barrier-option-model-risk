@@ -9,7 +9,7 @@ import pandas as pd
 
 from research.data.market import digest
 
-ROOT = Path("evidence/reconciliation")
+ROOT = Path("evidence/validation/reconciliation")
 FIELDS = ["mean_abs", "max_abs", "rate", "days", "iv", "sparse"]
 
 

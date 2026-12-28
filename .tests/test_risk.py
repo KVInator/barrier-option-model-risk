@@ -94,7 +94,7 @@ class DesignTests(unittest.TestCase):
             last = ref
 
     def test_retained_decisions(self):
-        d = pd.read_csv("evidence/robustness/budget.csv")
+        d = pd.read_csv("evidence/validation/robustness/budget.csv")
         self.assertEqual(len(d), 40)
         self.assertEqual(d.pde.count(), 16)
         self.assertFalse(

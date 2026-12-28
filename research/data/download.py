@@ -105,7 +105,7 @@ def main():
     parser.add_argument("--frozen", type=Path)
     args = parser.parse_args()
     RAW.mkdir(parents=True, exist_ok=True)
-    expected = json.loads(Path("evidence/full/summary.json").read_text())["inputs"]
+    expected = json.loads(Path("evidence/data/summary.json").read_text())["inputs"]
     if args.frozen:
         restore(args.frozen, expected)
         report = {

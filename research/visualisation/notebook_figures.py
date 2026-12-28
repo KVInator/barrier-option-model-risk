@@ -44,7 +44,7 @@ def historical_path(panel: Path):
 
     if (
         digest(panel)
-        != json.loads(Path("evidence/calendar/run.json").read_text())["panel"]
+        != json.loads(Path("evidence/first_passage/calendar/run.json").read_text())["panel"]
     ):
         raise ValueError("Expected the frozen panel")
     close = (

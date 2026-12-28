@@ -61,12 +61,12 @@ def payoff(folder, pilot, source, out):
     pd.testing.assert_frame_equal(summary(c).astype({"class": object}), table)
     if pilot:
         pd.testing.assert_frame_equal(
-            table, pd.read_csv("evidence/price_review/pilot.csv")
+            table, pd.read_csv("evidence/model_risk/review/pilot.csv")
         )
     else:
         if (
             sorted(e.date)
-            != sorted(pd.read_csv("evidence/price_review/excluded.csv").date)
+            != sorted(pd.read_csv("evidence/model_risk/review/excluded.csv").date)
             or not (
                 e.nearest_days.sub(30).abs().gt(16)
                 & e.cause.eq("maturity")
@@ -91,7 +91,7 @@ def load(folder: Path, out: Path):
         n: digest(folder / (n + ".zip"))
         for n in ["history", "repricing", "repricing-pilot", "payoff", "payoff-pilot"]
     }
-    old = json.loads(Path("evidence/price_review/run.json").read_text())
+    old = json.loads(Path("evidence/model_risk/review/run.json").read_text())
     if (
         hashes["history"]
         != json.loads(Path("evidence/population/run.json").read_text())["history"]

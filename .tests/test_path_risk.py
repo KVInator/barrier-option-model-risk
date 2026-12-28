@@ -27,7 +27,7 @@ class Design(unittest.TestCase):
         x = pd.read_csv(ROOT / "annual.csv")
         self.assertEqual(x.dates.sum(), 2670)
         self.assertEqual(set(x.year[x.five_minus_ten < 0]), {2020, 2021, 2022})
-        b = pd.read_csv("evidence/attribution/intervals.csv")
+        b = pd.read_csv("evidence/model_risk/attribution/intervals.csv")
         for col, name in [
             ("monitor", "total_monitor"),
             ("matching", "matching"),

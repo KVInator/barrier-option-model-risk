@@ -1,8 +1,18 @@
-# Can another researcher reproduce the study?
+# Reproducing the study
+
+[Execution and verification](#execution-and-verification)
+
+[Evidence catalogue](evidence.md) · [References](references.md) · [Reproduction](reproduction.md)
+
+Start with the offline check. Published mode uses tracked results. Interactive mode also requires a compiled engine. A fresh historical estimate requires the original inputs and their licences.
+
+A checkout with existing monthly caches can fail the source identity check after paths change. Preserve those caches. Use a clean checkout for a fresh run or review the affected command’s `--fresh` option. Changing the hash in a saved checkpoint invalidates the provenance check.
+
+## Execution and verification
 
 The release checks separate three questions. Do the published tables agree internally? Can the algorithms reproduce them on the original inputs? Do the resulting comparisons justify a pricing or hedging claim? Each requires different evidence.
 
-## Clean checkout
+### Clean checkout
 
 Run from an empty parent directory on Linux or macOS with Python 3.12, CMake and a C++ compiler. For offline inspection the Python dependencies and tracked files suffice.
 
@@ -28,7 +38,7 @@ python -B -m research.release interactive --volatility 0.25
 
 After updating an existing checkout, rerun `python -m pip install -r requirements.txt` in the active environment. Preflight checks each direct dependency for the pinned version and a successful import. Both notebook modes repeat this check before execution. The default notebook check starts ipykernel with the Python interpreter running the release command. Where local sockets are disabled, append `--embedded` to either notebook command to evaluate the cleared cells in a fresh IPython process. This exercises cell logic without testing kernel transport or browser layout. The runner applies changes in memory to the first code cell. At volatility 0.20 and 0.25 the continuous vanilla call changes from 9.22701 to 11.12376. The calibrated snapshot and historical tables stay fixed. The verifier cannot invoke the notebook's full mode.
 
-## Frozen and refreshed inputs
+### Frozen and refreshed inputs
 
 For a new data vintage, run `python -B -m research.data.download` and `python -B -m research.data.audit` in a fresh clone. Inspect scratch/public/summary.json for provider hashes. Preserve the original panel. A changed vintage requires its own analysis. The release controls require the panel fingerprint in [the original population](../evidence/population/run.json). Either the public or full audit panel works if its bytes agree.
 
@@ -42,27 +52,26 @@ python -B -m research.release history --panel "$panel" --options "$archive"
 
 The last two commands require licensed chains. Pilot uses January and February 2019. History uses all 132 months. Missing files stop before calibration. Archive inspection checks each monthly digest and dimensions. Numeric replays retain separate workspaces in scratch/release by mode. Repeat the same command to reuse validated monthly checkpoints. Preserve a copy before changing code or binaries. Avoid concurrent runs of the same mode. Keep terminal logs for comparison.
 
-## Acceptance and challenge
+### Acceptance and challenge
 
 * The [file inventory](../config/evidence.json) covers the tracked evidence directory. Missing, new and altered files fail. The inventory must be reviewed against a trusted Git revision. A matching hash establishes identity only.
 * Offline checks reconcile the 2,768-session ledger with 2,715 eligible calibration dates and 2,670 priced dates. They reconstruct the means of 48 equally populated cells over 128,160 rows. They check the hit probability differences, calendar changes and activation plus conditional payoff on common support. Excluded and sparse observations remain material to interpretation.
 * For zero rebates each simulated payoff belongs to exactly one leg. Summing in and out must recover vanilla within 1e-10. Discrete knock-in values cannot exceed continuously monitored values under the same dynamics. Compare like monitoring rules. Require analytical error below 1e-10, discrete refinement below 1e-8 and zero reported pathwise error. Flag MC movement over six combined standard errors plus 1e-10. This is a regression screen with potentially shared streams, not a confidence interval.
-* Public forecast outcomes must agree within 1e-12. Brier movement above each model's [previous platform maximum](../evidence/challenge/platform.csv) plus 1e-10 requires investigation. This empirical envelope does not establish predictive superiority.
+* Public forecast outcomes must agree within 1e-12. Brier movement above each model's [previous platform maximum](../evidence/validation/challenge/platform.csv) plus 1e-10 requires investigation. This empirical envelope does not establish predictive superiority.
 * Pilot checks 80 keyed fits, sample counts, status, five parameters and held-out metrics. History checks 5,432 attempts including two auxiliary floor stresses. Compare all 5,430 standard keys against the frozen parameter populations. Six historical exceptions require independent verification. Floating fit comparisons use 1e-7 absolute plus 1e-5 relative as review thresholds for optimizer drift. Investigate alternate optima by repricing. This control does not replay later recovery fits or the entire historical exotic grid.
 
-## Independent reading of the findings
+### Independent reading of the findings
 
-The [matched scores](../evidence/challenge/paired.csv) give a Johnson SU EWMA minus Student EWMA Brier difference of −0.000719 with a 21-session block interval [−0.001319, −0.000152]. Omitting 2020 gives −0.000229 [−0.000679, 0.000258]. The advantage depends on sample composition. Heavy-tailed log innovations can model bounded events without supplying a finite exponential moment for stock pricing.
+The [matched scores](../evidence/validation/challenge/paired.csv) give a Johnson SU EWMA minus Student EWMA Brier difference of −0.000719 with a 21-session block interval [−0.001319, −0.000152]. Omitting 2020 gives −0.000229 [−0.000679, 0.000258]. The advantage depends on sample composition. Heavy-tailed log innovations can model bounded events without supplying a finite exponential moment for stock pricing.
 
-The [daily downside comparison](../evidence/challenge/measures.csv) at 5% gives a 4.729 percentage point gap between Heston and Black–Scholes. Those are risk-neutral probabilities. A realised frequency of 14.46% cannot rank the two pricing models. The 87-date calendar check is a subset. Only 24 of 40 selected model gaps cleared the [numerical screen](../evidence/challenge/budget.csv). No traded exotic quotes establish a market pricing error. Two upper knockout call Gamma cases remain open. See the [restrictions](assessment.md) before using sensitivities.
+The [daily downside comparison](../evidence/validation/challenge/measures.csv) at 5% gives a 4.729 percentage point gap between Heston and Black–Scholes. Those are risk-neutral probabilities. A realised frequency of 14.46% cannot rank the two pricing models. The 87-date calendar check is a subset. Only 24 of 40 selected model gaps cleared the [numerical screen](../evidence/validation/challenge/budget.csv). No traded exotic quotes establish a market pricing error. Two upper knockout call Gamma cases remain open. See the [restrictions](validation.md#evidence-and-use-restrictions) before using sensitivities.
 
-## Verification record
+### Verification record
 
-Linux x86-64, Python 3.12.16, GCC 14.2 and one OpenBLAS thread. Direct GitHub TLS verification failed here. A local mirror of the exact a71434e tree supplied the clean clones, then the verification changes were applied. A fresh virtual environment installed the research requirements, ipykernel and nbconvert including nbclient and nbformat. Pip reported no dependency conflicts. The compact optional list pins the execution packages. Transitive dependencies remain platform dependent.
+These historical resource measurements used a clean local mirror on Linux x86-64 with Python 3.12.16, GCC 14.2 and one OpenBLAS thread. Direct GitHub TLS verification was unavailable on that host.
 
 | Check | Observed result |
 |---|---|
-| Release build and tests | 9 native and 200 Python tests passed |
 | Published notebook without build or raw files | Embedded execution 4.80 s, peak RSS 235,856 KiB |
 | Interactive notebook with 25% volatility | Embedded execution 8.19 s, peak RSS 236,688 KiB |
 | Public verification on frozen panel | 115.87 s, peak RSS 298,264 KiB |
@@ -72,19 +81,19 @@ Linux x86-64, Python 3.12.16, GCC 14.2 and one OpenBLAS thread. Direct GitHub TL
 
 Times are individual wall-clock observations. Linux child resource accounting reports the largest process peak, not concurrent aggregate memory. Forecast CSV bytes differed. The largest absolute skill change was 1.20e−10 rounded upward. The historical pilot added reference method and refinement diagnostics to the older schema. Shared numerical fields agreed.
 
-## Cross-platform results and limits
+### Cross-platform results and limits
 
-The macOS arm64 run passed 9 native and 210 Python tests. The full Mac calibration archive reconciled to 5,424 direct comparisons and six verified recoveries. The subsequent pilot check reused two verified monthly checkpoints. Its 24 direct matches and 56 previously observed discrepancies produced `REPRODUCED WITH DRIFT`. See [fit stability](stability.md) for the acceptance rules, identification analysis and rare-event limitations.
+The full Mac calibration archive reconciled to 5,424 direct comparisons and six verified recoveries. The subsequent pilot check reused two verified monthly checkpoints. Its 24 direct matches and 56 previously observed discrepancies produced `REPRODUCED WITH DRIFT`. See [fit stability](calibration.md#identification-and-reproducibility) for the acceptance rules, identification analysis and rare-event limitations.
 
 On the same frozen fit pairs, Linux and macOS matched all 3,696 paired pricing rows by key and all payoff and switch counts exactly. The largest difference between platforms in an estimated price change was below 2.44e-15 per 100 spot. This checks the simulation implementation on these cases. The full private calibration was only run on macOS.
 
-## Input recovery and diagnostics
+### Input recovery and diagnostics
 
 For an offline restore, use `python -B -m research.data.download --frozen /path/to/original/scratch/raw`. All five files must match the original hashes. Preserve any conflicting cache separately. The Mac restore produced identical public and full panel fingerprints. Live requests encountered HTTP 403 from FRED and changed provider files. A new download may produce a different vintage. Never substitute zero for unavailable observations.
 
 Read `scratch/release/MODE/status.json` first. Under that workspace, `scratch/history` or `scratch/history-pilot` contains keyed changes in `comparison-release.csv`, independent diagnostics in `recovery.json` when applicable and counts in `verdict.json`. New unexplained drift stops the run. Ignore stale diagnostics after an interrupted run.
 
-## Regression coverage
+### Regression coverage
 
 Run the clean checkout commands above with testing enabled. The routine suite uses
 tracked evidence and synthetic fixtures. It requires no market archive or network
@@ -103,7 +112,7 @@ cmake -S . -B scratch/engine -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build scratch/engine --parallel 4
 ```
 
-### Coverage map for v0.9.9.3
+#### Coverage map
 
 Names omit the common `test_` prefix and `.py` suffix. Each move keeps the
 original test classes together with the checks for the same research question.
@@ -133,8 +142,6 @@ original test classes together with the checks for the same research question.
 | notebook_figures | 5 | Figure inputs and displayed results |
 | release | 9 | Evidence integrity, missing inputs and calibration recovery |
 
-The previous 39 Python modules contained 221 methods. The 22 modules above
-contain 215. Ten methods became four while retaining their cases and assertions.
 The four C++ programs cover numerical limits, monitored contracts, Heston
 invariants and pricing invariants. Five rejection cases require exit code 1
 and the expected diagnostic for mesh overflow, invalid correlation, negative

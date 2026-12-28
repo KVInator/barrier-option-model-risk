@@ -21,6 +21,24 @@ class ReleaseTests(unittest.TestCase):
     def test_frozen_results(self, _stdout):
         self.assertEqual(len(reconcile()), 64)
 
+    def test_shared_evidence_populations(self):
+        studies = {
+            "validation/integration": {"grid": 2, "holdout": 2},
+            "validation/orders": {"pilot": 32, "snapshots": 40},
+            "validation/shocks": {"pilot": 96, "snapshots": 120},
+            "validation/controls": {"reference": 10, "mac": 10},
+            "first_passage/calendar/comparison": {"pilot": 12, "historical": 12},
+            "first_passage/forecast_alignment": {"pilot": 18, "historical": 18},
+            "first_passage/forecast_regimes": {"pilot": 36, "historical": 48},
+            "model_risk/review/refit_effects": {"primary": 18, "parent": 18},
+            "greeks/review/surface": {"pilot": 72, "review": 144, "expanded": 432},
+        }
+        for table, expected in studies.items():
+            with self.subTest(table=table):
+                data = pd.read_csv(EVIDENCE / f"{table}.csv")
+                counts = data.study.value_counts(dropna=False)
+                self.assertEqual(counts.to_dict(), expected)
+
     def test_evidence_drift(self):
         for actual in ({}, {"a": "changed"}, {"a": "1", "b": "2"}):
             with self.assertRaises(ValueError):
@@ -35,7 +53,7 @@ class ReleaseTests(unittest.TestCase):
     @patch("sys.stdout")
     def test_calibration_drift(self, _stdout):
         with TemporaryDirectory() as folder:
-            data = pd.read_csv(EVIDENCE / "history/objectives.csv")
+            data = pd.read_csv(EVIDENCE / "calibration/history/objectives.csv")
             data.loc[0, "rho"] += 0.01
             data.to_csv(Path(folder) / "objectives.csv", index=False)
             with self.assertRaises(AssertionError):

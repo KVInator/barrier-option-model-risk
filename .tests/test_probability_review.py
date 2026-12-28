@@ -88,7 +88,7 @@ class ReviewTests(unittest.TestCase):
             reconcile(e, c.assign(activation=1, conditional=0.5), p)
 
     def test_published_accounting(self):
-        root = Path("evidence/challenge")
+        root = Path("evidence/validation/challenge")
         s = pd.read_csv(root / "support.csv")
         self.assertEqual(
             s.groupby("minimum").supported.sum().tolist(), [108050, 105777, 102050]
@@ -107,7 +107,7 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(data.query("status=='open'").area.tolist(), ["Hedge ratios"])
 
     def test_pilot_replay(self):
-        data = pd.read_csv(Path("evidence/challenge/calendar.csv"))
+        data = pd.read_csv(Path("evidence/validation/challenge/calendar.csv"))
         np.testing.assert_allclose(
             data.actual - data.uniform, data["shift"], atol=1e-14
         )
@@ -118,7 +118,7 @@ class RegisterTests(unittest.TestCase):
 
     def test_tail_floor_leaves_other_streams_fixed(self):
         for name in ["tails", "matched"]:
-            data = pd.read_csv(f"evidence/challenge/{name}.csv").query(
+            data = pd.read_csv(f"evidence/validation/challenge/{name}.csv").query(
                 "paths==16384 and model not in ['Student','Student EWMA']"
             )
             self.assertTrue(

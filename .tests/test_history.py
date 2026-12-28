@@ -17,11 +17,11 @@ from research.pricing.baseline import reference
 
 class HistoricalCalibration(unittest.TestCase):
     def test_mac_sessions(self):
-        daily = pd.read_csv("evidence/unified/daily.csv", index_col="date")
+        daily = pd.read_csv("evidence/model_risk/unified/daily.csv", index_col="date")
         pd.testing.assert_frame_equal(
             daily, reference()[daily.columns], check_dtype=False, check_exact=True
         )
-        self.assertEqual(pd.read_csv("evidence/unified/cells.csv").rows.sum(), 3312)
+        self.assertEqual(pd.read_csv("evidence/model_risk/unified/cells.csv").rows.sum(), 3312)
 
     def test_checkpoint(self):
         rows = [{"date": "2019-01-02", "status": "excluded", "fits": []}]
@@ -46,7 +46,7 @@ class HistoricalCalibration(unittest.TestCase):
     )
     def test_mutable_grid(self):
         params = (
-            pd.read_csv("evidence/unified/objectives.csv")
+            pd.read_csv("evidence/model_risk/unified/objectives.csv")
             .iloc[0][NAMES]
             .to_numpy(float)
         )

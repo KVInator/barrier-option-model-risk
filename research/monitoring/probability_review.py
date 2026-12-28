@@ -85,7 +85,7 @@ def paired(x):
 def check_public(x, scores):
     keys = ["h", "rule", "distance", "side", "model"]
     base = (
-        pd.read_csv("evidence/probability-public/scores.csv")
+        pd.read_csv("evidence/first_passage/public/scores.csv")
         .set_index(keys)
         .sort_index()
     )
@@ -222,7 +222,7 @@ def review(root: Path, panel: Path):
     archive = root / "repricing.zip"
     if (
         digest(archive)
-        != json.loads(Path("evidence/price_review/run.json").read_text())["archive"]
+        != json.loads(Path("evidence/model_risk/review/run.json").read_text())["archive"]
     ):
         raise ValueError("Unexpected historical repricing archive")
     with ZipFile(archive) as z:

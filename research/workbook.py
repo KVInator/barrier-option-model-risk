@@ -34,7 +34,7 @@ class Evidence:
         return (
             Path("scratch/validation9")
             if self.audit == PANEL.parent
-            else Path("evidence/robustness")
+            else Path("evidence/validation/robustness")
         )
 
     @property
@@ -42,7 +42,7 @@ class Evidence:
         return (
             Path("scratch/contracts-pilot")
             if self.audit == PANEL.parent
-            else Path("evidence/contracts")
+            else Path("evidence/model_risk/contracts")
         )
 
     def verify(self):
@@ -79,7 +79,7 @@ class Evidence:
         if self.audit == PANEL.parent and digest(PANEL) != panel:
             raise ValueError("Market panel changed during reproduction")
         for name, fingerprint in record(self.robustness)["inputs"].items():
-            if digest(Path("evidence/barriers") / name) != fingerprint:
+            if digest(Path("evidence/pricing/barriers") / name) != fingerprint:
                 raise ValueError("Different baseline in robustness study")
         contracts = record(self.contracts)
         if contracts["panel"] != panel or contracts["source"] != digest(
@@ -101,17 +101,17 @@ def prepare(mode, archive=None):
     if mode != "full":
         base = Path("evidence")
         return Evidence(
-            base / "full",
-            base / "full",
-            base / "returns",
-            base / "returns/finite",
-            base / "passage",
+            base / "data",
+            base / "data",
+            base / "distributions",
+            base / "distributions/finite",
+            base / "first_passage",
             base / "pricing",
-            base / "convergence",
-            base / "heston",
+            base / "pricing/convergence",
+            base / "pricing/heston",
             base / "calibration",
             base / "validation",
-            base / "barriers",
+            base / "pricing/barriers",
         )
     if not archive or not Path(archive).expanduser().is_dir():
         raise ValueError("Set archive to the OptionsDX monthly directory")

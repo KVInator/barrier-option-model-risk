@@ -103,7 +103,7 @@ def jobs(pilot):
 
 
 def design(panel):
-    ledger = pd.read_csv("evidence/price_review/ledger.csv")
+    ledger = pd.read_csv("evidence/model_risk/review/ledger.csv")
     dates = ledger.loc[ledger.reason.isin(["original", "alternative"]), "date"]
     x = pd.read_csv(panel, index_col="date").loc[dates, ["VIX"]]
     picks = set()
@@ -124,7 +124,7 @@ def design(panel):
 
 
 def annual(folder):
-    meta = json.loads(Path("evidence/attribution/run.json").read_text())
+    meta = json.loads(Path("evidence/model_risk/attribution/run.json").read_text())
     path = folder / "repricing.zip"
     if digest(path) != meta["inputs"]["repricing"]:
         raise ValueError("Different historical archive")

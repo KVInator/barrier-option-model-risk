@@ -23,7 +23,7 @@ from research.data.sessions import study_calendar
 
 
 def signature(panel: Path):
-    fixed = json.loads(Path("evidence/unified/run.json").read_text())
+    fixed = json.loads(Path("evidence/model_risk/unified/run.json").read_text())
     inputs = {"panel": digest(panel), "source": digest(Path("config/optionsdx.csv"))}
     if any(inputs[k] != fixed[k] for k in inputs):
         raise ValueError("Different audited inputs")
@@ -156,7 +156,7 @@ def report(rows, folder, identity):
     )
     if set(primary.date) != set(sessions.query("status=='accepted'").date):
         raise ValueError("Inconsistent session decisions")
-    old = pd.read_csv("evidence/unified/objectives.csv")
+    old = pd.read_csv("evidence/model_risk/unified/objectives.csv")
     keys = ["date", "objective", "rho_floor"]
     fields = [*NAMES, "test_mae", "max_reprice", "refinement"]
     baseline = old[old.date.isin(sessions.date)].set_index(keys)

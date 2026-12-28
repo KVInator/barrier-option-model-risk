@@ -121,7 +121,7 @@ def month(job):
     early = study_calendar().early_closes
     _, pairs = archive.inspect(name)
     fits = population()
-    detail = set(pd.read_csv("evidence/contracts/design.csv").date)
+    detail = set(pd.read_csv("evidence/model_risk/contracts/design.csv").date)
     prices, errors, dates = [], [], []
     for index, date in enumerate(sorted(fits.date.unique())):
         if date.replace("-", "")[:6] != key:
@@ -174,7 +174,7 @@ def execute(panel, root, pilot, workers, fresh):
     files = [
         panel,
         Path("config/optionsdx.csv"),
-        Path("evidence/contracts/design.csv"),
+        Path("evidence/model_risk/contracts/design.csv"),
         *ROOT.glob("*.csv"),
         *(
             p

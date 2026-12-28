@@ -54,8 +54,12 @@ def parity(prices):
 
 def reconcile():
     verify_files(json.loads(Path("config/evidence.json").read_text()), inventory())
+    register = pd.read_csv(EVIDENCE / "validation/challenge/register.csv")
+    for finding in register.itertuples(index=False):
+        if digest(EVIDENCE / finding.source) != finding.sha256:
+            raise ValueError(f"Stale validation source for {finding.question}")
     panel = prepare("published").verify()
-    ledger = pd.read_csv(EVIDENCE / "price_review/ledger.csv").set_index(
+    ledger = pd.read_csv(EVIDENCE / "model_risk/review/ledger.csv").set_index(
         "date", verify_integrity=True
     )
     population = (
@@ -76,11 +80,11 @@ def reconcile():
         or not population.loc[priced.index, "verification"].eq(priced.reason).all()
     ):
         raise ValueError("Changed historical selection")
-    cells = pd.read_csv(EVIDENCE / "attribution/contracts.csv").set_index(
+    cells = pd.read_csv(EVIDENCE / "model_risk/attribution/contracts.csv").set_index(
         ["schedule", "distance", "side", "right", "leg"], verify_integrity=True
     )
     full = (
-        pd.read_csv(EVIDENCE / "attribution/samples.csv")
+        pd.read_csv(EVIDENCE / "model_risk/attribution/samples.csv")
         .set_index("sample")
         .loc["full"]
     )
@@ -95,7 +99,7 @@ def reconcile():
             cells[metric].to_numpy().mean(), full[metric], rtol=0, atol=1e-12
         )
     parity(pd.read_csv(EVIDENCE / "pricing/prices.csv"))
-    measures = pd.read_csv(EVIDENCE / "challenge/measures.csv")
+    measures = pd.read_csv(EVIDENCE / "validation/challenge/measures.csv")
     np.testing.assert_allclose(
         measures.Heston - measures.BS,
         measures.H_minus_B,
@@ -103,7 +107,7 @@ def reconcile():
         rtol=0,
         equal_nan=False,
     )
-    payoff = pd.read_csv(EVIDENCE / "challenge/payoff.csv")
+    payoff = pd.read_csv(EVIDENCE / "validation/challenge/payoff.csv")
     np.testing.assert_allclose(
         payoff.activation + payoff.conditional,
         payoff.common,
@@ -111,7 +115,7 @@ def reconcile():
         atol=1e-12,
         equal_nan=False,
     )
-    gaps = pd.read_csv(EVIDENCE / "calendar/gaps.csv")
+    gaps = pd.read_csv(EVIDENCE / "first_passage/calendar/gaps.csv")
     np.testing.assert_allclose(
         gaps.actual - gaps.uniform, gaps.change, atol=1e-12, rtol=0, equal_nan=False
     )
@@ -162,7 +166,7 @@ def verify_pricing(root):
 
 def verify_probabilities(root):
     folder = root / "scratch/probability-public"
-    if record(folder) != record(EVIDENCE / "probability-public"):
+    if record(folder) != record(EVIDENCE / "first_passage/public"):
         raise ValueError("Public design changed")
 
     def scores(path):
@@ -174,13 +178,13 @@ def verify_probabilities(root):
             .sort_index()
         )
 
-    old, new = scores(EVIDENCE / "probability-public"), scores(folder)
+    old, new = scores(EVIDENCE / "first_passage/public"), scores(folder)
     cols = ["count", "frequency", "terminal", "recovered"]
     pd.testing.assert_frame_equal(old[cols], new[cols], atol=1e-12, rtol=0)
     if not new.brier.between(0, 1).all():
         raise ValueError("Invalid Brier score")
     movement = (new.brier - old.brier).abs().groupby(level="model").max()
-    envelope = pd.read_csv(EVIDENCE / "challenge/platform.csv").set_index("model").brier
+    envelope = pd.read_csv(EVIDENCE / "validation/challenge/platform.csv").set_index("model").brier
     print("Maximum Brier movement", movement.max())
     if (movement > envelope.loc[movement.index] + 1e-10).any():
         raise ValueError("Review Brier movement beyond recorded platform differences")

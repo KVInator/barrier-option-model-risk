@@ -16,7 +16,7 @@ from research.monitoring.physical import MODELS, History, frame
 def challenge(panel: Path, dest: Path, archive: Path | None = None):
     if (
         digest(panel)
-        != json.loads(Path("evidence/probability-public/run.json").read_text())["panel"]
+        != json.loads(Path("evidence/first_passage/public/run.json").read_text())["panel"]
     ):
         raise ValueError("Changed study panel")
     p = pd.read_csv(panel, index_col="date", parse_dates=["date"])
@@ -74,7 +74,7 @@ def challenge(panel: Path, dest: Path, archive: Path | None = None):
                     ]
                 )
         if seed == 71000000 and not archive:
-            fits = pd.read_csv("evidence/probability-public/fits.csv")
+            fits = pd.read_csv("evidence/first_passage/public/fits.csv")
             for i in fits.session:
                 if i not in history.fits:
                     history.paths(i, 1, 1)

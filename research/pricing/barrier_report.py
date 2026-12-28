@@ -162,7 +162,7 @@ def report(folder, markers, pilot):
         "max_match_refinement": float(x.match_refinement.max()),
         "sparse_core": int(core["sparse"].sum()),
     }
-    prior = pd.read_csv("evidence/unified/daily.csv")[["date", "mean_abs"]]
+    prior = pd.read_csv("evidence/model_risk/unified/daily.csv")[["date", "mean_abs"]]
     daily = summarize(control, ["date", "verification"])
     overlap = daily.merge(
         prior, on="date", suffixes=("_new", "_prior"), validate="one_to_one"

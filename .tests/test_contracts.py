@@ -51,7 +51,7 @@ class ListedContracts(unittest.TestCase):
         self.assertTrue(d.loc[d.structural_zero, "heston"].eq(0).all())
 
     def test_frozen_strata(self):
-        design = pd.read_csv("evidence/contracts/design.csv")
+        design = pd.read_csv("evidence/model_risk/contracts/design.csv")
         self.assertTrue(design.date.is_unique)
         self.assertEqual(design.original.sum(), 5)
         self.assertEqual(
@@ -59,7 +59,7 @@ class ListedContracts(unittest.TestCase):
         )
 
     def test_market_evidence(self):
-        cells = pd.read_csv("evidence/contracts/cells.csv")
+        cells = pd.read_csv("evidence/model_risk/contracts/cells.csv")
         self.assertTrue(cells.final.le(1e-5).all())
         self.assertTrue((cells.zeros <= cells["sparse"]).all())
         self.assertEqual(cells.rows.sum(), 2688)
@@ -68,7 +68,7 @@ class ListedContracts(unittest.TestCase):
 class MarketBaseline(unittest.TestCase):
     def test_frozen_dates(self):
         data = reference()
-        design = pd.read_csv("evidence/contracts/design.csv")
+        design = pd.read_csv("evidence/model_risk/contracts/design.csv")
         self.assertEqual(data.index.tolist(), design.date.tolist())
         self.assertEqual(
             data.query("sample=='replay'").index.tolist(), ["2017-05-24", "2018-07-06"]

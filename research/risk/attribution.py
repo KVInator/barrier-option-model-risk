@@ -124,7 +124,7 @@ def study(x, d, h, out):
                 ]
             ),
         )
-    iv = pd.read_csv("evidence/unified/daily.csv").set_index("date")
+    iv = pd.read_csv("evidence/model_risk/unified/daily.csv").set_index("date")
     sub = x.join(iv.iv, on="date", how="inner")
     sub["contract_units"] = sub.log_distance / (sub.iv * np.sqrt(sub.days / 365))
     save(
@@ -151,7 +151,7 @@ def study(x, d, h, out):
         "environment",
         d.groupby("band", observed=True)[FEATURES + metrics].median().reset_index(),
     )
-    days = d.reindex(pd.read_csv("evidence/price_review/ledger.csv").date)
+    days = d.reindex(pd.read_csv("evidence/model_risk/review/ledger.csv").date)
     events = []
     for row in pd.read_csv("config/events.csv").itertuples():
         i = days.index.get_loc(row.date)

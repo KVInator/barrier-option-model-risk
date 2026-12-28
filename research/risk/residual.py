@@ -11,7 +11,7 @@ from research.risk.greek_replay import KEY, pde, pool, replay
 from research.risk.risk_design import inputs, jobs
 from research.risk.stencils import Plan
 
-ROOT = Path("evidence/residual")
+ROOT = Path("evidence/greeks/residual")
 INDEX = ["side", "right", "metric"]
 
 
@@ -133,7 +133,7 @@ def extend(r, b, targets, pilot):
 
 def run(pilot):
     targets = pd.read_csv(
-        "evidence/greek_review/pilot_replication.csv"
+        "evidence/greeks/review/pilot_replication.csv"
         if pilot
         else ROOT / "replication.csv"
     )

@@ -24,13 +24,13 @@ def reconcile(path: Path, out: Path):
             )
 
         if json.loads(z.read("scratch/validation9/run.json")) != json.loads(
-            Path("evidence/robustness/run.json").read_text()
+            Path("evidence/validation/robustness/run.json").read_text()
         ):
             raise ValueError("Baseline mismatch")
         differences = []
         for folder, reference in [
-            ("validation9", "robustness"),
-            ("contracts-pilot", "contracts"),
+            ("validation9", "validation/robustness"),
+            ("contracts-pilot", "model_risk/contracts"),
         ]:
             for file in sorted(Path("evidence", reference).glob("*.csv")):
                 if file.stem in {"mac", "design"}:
@@ -57,7 +57,7 @@ def reconcile(path: Path, out: Path):
         pd.DataFrame(differences).to_csv(out / "platform.csv", index=False)
         sessions = table("contracts", "sessions")
         daily = table("contracts", "daily")
-        design = pd.read_csv("evidence/contracts/design.csv")
+        design = pd.read_csv("evidence/model_risk/contracts/design.csv")
         if not sessions.date.equals(design.date):
             raise ValueError("Different selection")
         full = design.merge(sessions, on="date", validate="one_to_one").merge(

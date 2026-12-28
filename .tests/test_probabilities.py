@@ -85,17 +85,17 @@ class PassageTests(unittest.TestCase):
         self.assertEqual(b.sum(), 0)
 
     def test_pilot_attribution(self):
-        x = pd.read_csv("evidence/probability-pilot/payoff.csv")
+        x = pd.read_csv("evidence/first_passage/pilot/payoff.csv")
         np.testing.assert_allclose(x.common, x.activation + x.conditional, atol=1e-10)
         self.assertEqual(x.rows.sum(), 1920)
 
     def test_register(self):
-        x = pd.read_csv(Path("evidence/closure/register.csv"))
+        x = pd.read_csv(Path("evidence/greeks/closure/register.csv"))
         self.assertEqual(x.outside.sum(), 4)
         self.assertEqual(len(x.query("decision=='unresolved'")), 2)
 
     def test_score_identity(self):
-        x = pd.read_csv("evidence/probability-public/scores.csv")
+        x = pd.read_csv("evidence/first_passage/public/scores.csv")
         self.assertEqual(len(x), 1280)
         np.testing.assert_allclose(
             x.frequency - x.forecast, x.fit_error + x.recovery_error, atol=1e-12

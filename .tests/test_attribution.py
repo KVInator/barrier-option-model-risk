@@ -9,7 +9,7 @@ from research.risk.dependence import blocks, hac
 
 
 def table(name):
-    return pd.read_csv(Path("evidence/attribution") / (name + ".csv"))
+    return pd.read_csv(Path("evidence/model_risk/attribution") / (name + ".csv"))
 
 
 class Inference(unittest.TestCase):

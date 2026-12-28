@@ -51,7 +51,7 @@ class BarrierChecks(unittest.TestCase):
         self.assertTrue(np.all(paths.parity == 0))
 
     def test_published_monitoring_losses(self):
-        prices = pd.read_csv("evidence/barriers/prices.csv")
+        prices = pd.read_csv("evidence/pricing/barriers/prices.csv")
         keys = ["date", "distance", "right", "side", "leg"]
         values = prices.pivot(index=keys, columns="obs", values="mc")
         self.assertEqual(values.shape, (120, 3))
@@ -66,11 +66,11 @@ class BarrierChecks(unittest.TestCase):
             )
 
     def test_published_experiment_design(self):
-        runs = pd.read_csv("evidence/barriers/runs.csv")
+        runs = pd.read_csv("evidence/pricing/barriers/runs.csv")
         self.assertEqual(len(runs), 45)
         self.assertTrue(runs.seed.is_unique)
         self.assertTrue(runs.parity.eq(0).all())
-        contrasts = pd.read_csv("evidence/barriers/contrasts.csv")
+        contrasts = pd.read_csv("evidence/pricing/barriers/contrasts.csv")
         self.assertTrue(contrasts.seed.isin(runs.seed).all())
         self.assertEqual(contrasts.seed.nunique(), 40)
         self.assertTrue(contrasts.groupby("seed").size().eq(8).all())

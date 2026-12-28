@@ -8,7 +8,7 @@ from research.visualisation import notebook_figures as figures
 
 class NotebookFigures(unittest.TestCase):
     def test_observation_schedule(self):
-        path = pd.read_csv("evidence/passage/rebased.csv", index_col="date").rebased
+        path = pd.read_csv("evidence/first_passage/rebased.csv", index_col="date").rebased
         rows = figures.allocation(path)
         self.assertEqual(
             rows["First hit"].tolist(),
@@ -41,7 +41,7 @@ class NotebookFigures(unittest.TestCase):
             figures.spot_grid(0.015, 0.1378, 0.25)
 
     def test_vendor_replay(self):
-        rows = pd.read_csv("evidence/calendar/vendor.csv")
+        rows = pd.read_csv("evidence/first_passage/calendar/vendor.csv")
         self.assertTrue(rows.matches_archive.all())
         self.assertEqual(rows.expiry_rows.sum(), 453)
         for column in ("unix_agrees", "rounded_dte_agrees"):

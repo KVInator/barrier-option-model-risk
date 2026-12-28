@@ -117,7 +117,7 @@ class CalendarClosureTests(unittest.TestCase):
         self.assertEqual(s.dates.tolist(), [2, 1])
 
     def test_fresh_streams_only(self):
-        data = pd.read_csv(Path("evidence/calendar/replay.csv"))
+        data = pd.read_csv(Path("evidence/first_passage/calendar/replay.csv"))
         fresh = data.iloc[1:-1]
         self.assertTrue(data.seed.is_unique)
         self.assertEqual(data.paths.iloc[-1], fresh.paths.sum())
@@ -129,6 +129,6 @@ class CalendarClosureTests(unittest.TestCase):
         )
 
     def test_resolution(self):
-        data = pd.read_csv("evidence/calendar/gaps.csv").query("quarters==4")
+        data = pd.read_csv("evidence/first_passage/calendar/gaps.csv").query("quarters==4")
         self.assertEqual(data.groupby("sub").reversals.sum().tolist(), [2, 0])
         np.testing.assert_allclose(data.actual - data.uniform, data.change, atol=1e-12)

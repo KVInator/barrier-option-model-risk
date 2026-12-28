@@ -15,7 +15,7 @@ METRICS = ["train_n", "test_n", "test_mae", "test_rmse", "test_inside", *NAMES]
 
 def baseline(pilot):
     if pilot:
-        expected = pd.read_csv(BASE / "history/objectives.csv")
+        expected = pd.read_csv(BASE / "calibration/history/objectives.csv")
         expected["recovery"] = False
         return expected
     parts = []
@@ -128,7 +128,7 @@ def pilot_difference(fits, expected):
 def known_pilot(fits, details):
     """Allow only the archived alternate pilot with independent diagnostics."""
     mac = (
-        pd.read_csv(BASE / "stability/pilot.csv", float_precision="round_trip")
+        pd.read_csv(BASE / "reproducibility/pilot.csv", float_precision="round_trip")
         .set_index(KEY, verify_integrity=True)
         .sort_index()
     )
@@ -216,7 +216,7 @@ def compare_history(folder, pilot, panel=None, options=None):
     print(counts, review)
     (folder / "verdict.json").write_text(json.dumps(counts, indent=2))
     if pilot and "REGRESSION" not in counts and details and known_pilot(fits, details):
-        print("Archived pilot reproduced with parameter drift. See docs/stability.md")
+        print("Archived pilot reproduced with parameter drift. See docs/calibration.md")
         return "REPRODUCED WITH DRIFT"
     if "REGRESSION" in counts or "NUMERICAL DRIFT" in counts:
         raise AssertionError(f"Review {review} before accepting the run")

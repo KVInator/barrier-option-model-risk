@@ -11,7 +11,7 @@ import pandas as pd
 from research.calibration.calibrate import NAMES
 from research.data.market import digest
 
-ROOT = Path("evidence/historical_review")
+ROOT = Path("evidence/calibration/review")
 KEY = ["date", "objective", "rho_floor"]
 
 
@@ -89,7 +89,7 @@ def review(path, pilot, panel, out):
             check_exact=True,
         )
     old = pd.read_csv(
-        "evidence/unified/objectives.csv", float_precision="round_trip"
+        "evidence/model_risk/unified/objectives.csv", float_precision="round_trip"
     ).set_index(KEY)
     cols = [*NAMES, "test_mae", "refinement", "max_reprice", "status"]
     pd.testing.assert_frame_equal(
