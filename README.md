@@ -1,6 +1,6 @@
 # Barrier Option Pricing and Model Risk under Black–Scholes and Heston
 
-**v0.9.9.2** · [Native batch pricing and benchmarks](docs/native.md) · [Architecture and command map](docs/architecture.md) · [Calibration reproducibility](docs/stability.md) · [Verify a clean checkout](docs/release.md) · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/engineering.md)
+**v0.9.9.3** · [Native batch pricing and benchmarks](docs/native.md) · [Architecture and command map](docs/architecture.md) · [Calibration reproducibility](docs/stability.md) · [Verify a clean checkout](docs/release.md) · [Read the executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Numerical engineering audit](docs/engineering.md)
 
 ## Does the calendar change the model comparison?
 
@@ -167,7 +167,6 @@ From the repository root with CMake 3.20+ and a C++20 compiler, run
 ```sh
 cmake -S . -B scratch/build -DCMAKE_BUILD_TYPE=Release
 cmake --build scratch/build --parallel
-ctest --test-dir scratch/build --output-on-failure
 scratch/build/price 100 100 95 105 0.03 0.01 0.20 1 252 65536 42
 ```
 
@@ -222,13 +221,12 @@ The [full audit](evidence/full/summary.json) covers 132 months, 14,750,241 raw r
 
 ## Reproduce
 
-Run at the repository root with Python 3.11 or 3.12 and curl. The unit tests require no market files.
+Run at the repository root with Python 3.11 or 3.12 and curl.
 
 ```sh
 python3 -m venv scratch/venv
 source scratch/venv/bin/activate
 python -m pip install -r requirements.txt
-python -B -m unittest discover -s .tests
 python -B -m research.data.download
 python -B -m research.data.audit
 python -B -m research.pricing.benchmark scratch/public/panel.csv

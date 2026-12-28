@@ -83,3 +83,60 @@ On the same frozen fit pairs, Linux and macOS matched all 3,696 paired pricing r
 For an offline restore, use `python -B -m research.data.download --frozen /path/to/original/scratch/raw`. All five files must match the original hashes. Preserve any conflicting cache separately. The Mac restore produced identical public and full panel fingerprints. Live requests encountered HTTP 403 from FRED and changed provider files. A new download may produce a different vintage. Never substitute zero for unavailable observations.
 
 Read `scratch/release/MODE/status.json` first. Under that workspace, `scratch/history` or `scratch/history-pilot` contains keyed changes in `comparison-release.csv`, independent diagnostics in `recovery.json` when applicable and counts in `verdict.json`. New unexplained drift stops the run. Ignore stale diagnostics after an interrupted run.
+
+## Regression coverage
+
+Run the clean checkout commands above with testing enabled. The routine suite uses
+tracked evidence and synthetic fixtures. It requires no market archive or network
+access. Run the build first so native integration checks cannot be skipped.
+Use verbose discovery to see each scenario and CTest to inspect the native cases.
+
+```bash
+python -B -m unittest discover -s .tests -v
+ctest --test-dir scratch/build -N
+```
+
+For an engine-only installation use a separate build directory.
+
+```bash
+cmake -S . -B scratch/engine -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build scratch/engine --parallel 4
+```
+
+### Coverage map for v0.9.9.3
+
+Names omit the common `test_` prefix and `.py` suffix. Each move keeps the
+original test classes together with the checks for the same research question.
+
+| Module | Methods | Scope and consolidation |
+|---|---:|---|
+| data | 9 | Market and calendar checks share the archive intake and session rules. |
+| carry | 11 | Quality screens accompany forward and carry estimation. |
+| distribution | 8 | Return fits and forecast scoring |
+| passage | 9 | Scalar passage reference stays independent alongside rolling windows. |
+| calendar_hits | 11 | Calendar closure and observation schedule checks cover the same event definition. |
+| probabilities | 12 | Forecasts, hit matching and payoff attribution |
+| probability_review | 7 | Validation register and replay checks preserve the exceptions behind the probability review. |
+| calibrate | 11 | Fourier certification includes reference retries and the validation diagnostics. |
+| history | 8 | Historical fits and their calibration challenges share a review boundary. |
+| stability | 7 | Parameter drift and paired valuation |
+| pricing | 9 | Analytical, Heston, mesh and convergence references retain separate implementations. |
+| native | 7 | Compiled interface, shared paths and statistics |
+| barriers | 5 | Cross-model comparisons |
+| contracts | 14 | Baseline and reconciliation checks follow contract eligibility and selection. |
+| repricing | 7 | Price review accompanies the historical repricing checks. |
+| attribution | 20 | Four invalid block inputs and two population totals use named subtests. |
+| path_risk | 19 | Job counts and seed separation use one job list. Annual totals and bootstrap checks share one annual table. |
+| greek_review | 13 | Residual checks extend the sensitivity review with separate evidence directories. |
+| risk | 6 | Risk estimates and robustness checks |
+| workbook | 8 | Dependency and kernel checks share the notebook execution boundary. |
+| notebook_figures | 5 | Figure inputs and displayed results |
+| release | 9 | Evidence integrity, missing inputs and calibration recovery |
+
+The previous 39 Python modules contained 221 methods. The 22 modules above
+contain 215. Ten methods became four while retaining their cases and assertions.
+The four C++ programs cover numerical limits, monitored contracts, Heston
+invariants and pricing invariants. Five rejection cases require exit code 1
+and the expected diagnostic for mesh overflow, invalid correlation, negative
+volatility, misaligned observations and an invalid risk grid. A crash or an
+unrelated error must fail the check.
