@@ -254,3 +254,7 @@ python -B -m research.release history --panel "$panel" --options "$archive"
 This command checks historical calibration against the retained fits. Rebuilding the full barrier grid requires additional pricing runs. Live data providers can revise historical observations, so compare input fingerprints before interpreting discrepancies.
 
 The [reproduction guide](docs/reproduction.md) covers public data, licensed OptionsDX archives and verification. The [evidence catalogue](docs/evidence.md) maps each table to its experiment. See [references](docs/references.md) for the underlying literature.
+
+## Licence
+
+The [MIT licence](LICENSE) applies to the original source code only, including original code in the notebook. It grants no rights to third-party market data, research datasets, figures or written research. Access to the historical option chains requires a separate licence from the provider.
