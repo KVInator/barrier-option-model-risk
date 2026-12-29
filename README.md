@@ -239,7 +239,9 @@ cmake --build scratch/build --parallel
 python -B -m research.release interactive --volatility 0.25
 ```
 
-The example's continuous vanilla call rises from 9.22701 at 20% volatility to 11.12376 at 25%. The historical tables remain fixed. To edit the notebook directly, open [the notebook](notebooks/barrier_option_model_risk.ipynb) in a Jupyter-compatible editor using the same environment.
+Open the [notebook](notebooks/barrier_option_model_risk.ipynb) in the same environment. In the first code cell set `mode = "interactive"` and run all cells. Start with the two down-and-out calls. Both start at 100 with strike 100. Moving the barrier from 90 to 95 costs the holder about 2.36 points in each model in the recorded run. Change the barrier, then inspect the hit rates, hedge exposures and sampling uncertainty in Chapter 17.
+
+The command above changes Black–Scholes volatility from 20% to 25%. The continuous vanilla control rises from 9.22701 to 11.12376. Heston parameters and the published historical findings stay fixed. See [notebook controls and historical reproduction](docs/reproduction.md#notebook-controls) for custom schedules, exports and licensed runs.
 
 ### Historical calibration
 

@@ -38,6 +38,26 @@ python -B -m research.release interactive --volatility 0.25
 
 After updating an existing checkout, rerun `python -m pip install -r requirements.txt` in the active environment. Preflight checks each direct dependency for the pinned version and a successful import. Both notebook modes repeat this check before execution. The default notebook check starts ipykernel with the Python interpreter running the release command. Where local sockets are disabled, append `--embedded` to either notebook command to evaluate the cleared cells in a fresh IPython process. This exercises cell logic without testing kernel transport or browser layout. The runner applies changes in memory to the first code cell. At volatility 0.20 and 0.25 the continuous vanilla call changes from 9.22701 to 11.12376. The calibrated snapshot and historical tables stay fixed. The verifier cannot invoke the notebook's full mode.
 
+### Notebook controls
+
+In the [first code cell](../notebooks/barrier_option_model_risk.ipynb), choose a mode and restart the kernel before running all cells. The final line must identify the expected mode by its recorded or new result label. Check the configuration fingerprint near the top before comparing runs.
+
+- **Published** loads the illustrated down-and-out call from the verified snapshot. Change `history` to inspect other samples. Scenario edits take effect in interactive or full mode.
+- **Interactive** runs the C++ engine. The base case drives the paths, spot and volatility grids, monitoring comparisons and stresses. The alternative changes only the comparison rows. Set `alternative = {}` to omit those rows. Both contracts share the simulation budget.
+- **Full** also runs the stages listed in `reproduction` in the final chapter. Set `archive` to the licensed directory and `panel` to the audited CSV. Keep `budget="pilot"` for January and February 2019 or select `"full"` for 2013–2023. Choose 1–8 workers for calibration and repricing. The probability program has its own fixed 4,096-path design. Changing the illustrative path count leaves these historical budgets intact.
+
+Use annual decimal rates and volatility, calendar days and absolute spot units. Heston initial and long-run values are **variances**. A Feller violation triggers a warning about variance reaching zero. Inspect refinement and scheme dependence in that case. Both the starting and stressed correlations must lie in [−1, 1]. Spot and volatility bumps must leave all evaluated levels positive.
+
+The daily approximation uses the nearest whole number of sessions at 252 per year, with a minimum of one. The default grid has two steps per session. Explicit steps must be a multiple of the session count. Weekly includes every fifth session and expiry. Dense checks every step. For a custom example choose 30 days, 42 steps and `schedule = dict(monitoring="custom", custom=(4, 12, 42))`. Increasing refinement preserves these three times. Entry is always checked. Dense observation approximates continuous monitoring and remains sensitive to step count.
+
+Use 2–65,536 paths and 1–4,096 base steps. Refinement factors start at one and increase strictly. The largest refined grid may contain at most 100,000 steps. Paths times base steps times the sum of factors cannot exceed 100 million. These bounds apply before repeating the calculations across the risk grids. The default 4,096 paths can give noisy Gamma estimates. Compare bump sizes and repeat with another seed before interpreting a sign change.
+
+Historical date bounds select point-objective fits. VIX band and schedule select an aggregate regime table. Direction, right, leg, schedule and distance select a separate contract table. These aggregates cannot identify a joint date-by-regime-by-contract sample.
+
+**Historical stages.** Keep the order `("calibration", "pricing", "probabilities")`. Omit stages to narrow the replay, retaining pricing whenever probabilities are requested. The notebook checks panel and archive fingerprints before launching historical jobs. Calibration compares fresh fits to the reference. Pricing uses the frozen fit population, checks the core count and payoff identities, and produces the monthly paths used by probabilities. The final chapter displays local summaries separately. Each replay retains logs and checkpoints in its own directory under `scratch/notebook-runs`. The workspace links to local source, evidence and build directories. Keep it local.
+
+**Exports.** Set `export = True` to write a new directory containing scenario CSVs, the selected historical tables, any replay summaries and numbered figures. The final `run.json` records the effective configuration, Python version, evidence inventory hash, native library hash where applicable and a digest of each exported file. Never put private archive paths in a notebook you intend to commit.
+
 ### Frozen and refreshed inputs
 
 For a new data vintage, run `python -B -m research.data.download` and `python -B -m research.data.audit` in a fresh clone. Inspect scratch/public/summary.json for provider hashes. Preserve the original panel. A changed vintage requires its own analysis. The release controls require the panel fingerprint in [the original population](../evidence/population/run.json). Either the public or full audit panel works if its bytes agree.
@@ -68,12 +88,20 @@ The [daily downside comparison](../evidence/validation/challenge/measures.csv) a
 
 ### Verification record
 
+The 19-chapter notebook ran in a clean source tree on Linux x86-64 with Python 3.12.16, GCC 14.2 and one OpenBLAS thread. Published mode ran before compilation. Kernel socket creation was blocked, so these measurements cover embedded execution. They exclude installation and compilation.
+
+| Notebook run | Wall time | Peak process RSS |
+|---|---:|---:|
+| Published | 12.22 s | 253,756 KiB |
+| Interactive, default | 23.40 s | 251,396 KiB |
+| Interactive, 25% volatility | 27.61 s | 251,104 KiB |
+
+These are single observations. Earlier Mac runs took about nine minutes for historical calibration, 23 minutes for repricing and two minutes for matched probabilities. The combined licensed notebook workflow still needs a timed run with the original archive.
+
 These historical resource measurements used a clean local mirror on Linux x86-64 with Python 3.12.16, GCC 14.2 and one OpenBLAS thread. Direct GitHub TLS verification was unavailable on that host.
 
 | Check | Observed result |
 |---|---|
-| Published notebook without build or raw files | Embedded execution 4.80 s, peak RSS 235,856 KiB |
-| Interactive notebook with 25% volatility | Embedded execution 8.19 s, peak RSS 236,688 KiB |
 | Public verification on frozen panel | 115.87 s, peak RSS 298,264 KiB |
 | BS benchmark | 5.27 s, maximum analytical error 3.20e−14, 77/80 intervals covering, identical MC prices |
 | Physical forecasts | 110.10 s, 33,880 rows, maximum Brier movement 1.11e−16 over 1,280 cells |
@@ -138,6 +166,9 @@ original test classes together with the checks for the same research question.
 | path_risk | 19 | Job counts and seed separation use one job list. Annual totals and bootstrap checks share one annual table. |
 | greek_review | 13 | Residual checks extend the sensitivity review with separate evidence directories. |
 | risk | 6 | Risk estimates and robustness checks |
+| scenario | 2 | Discrete quadrature, schedule, immediate activation and batch consistency |
+| experiment | 3 | Configuration propagation, invalid inputs and numerical identities |
+| notebook | 4 | Historical selections, export, missing archives and snapshot replay |
 | workbook | 8 | Dependency and kernel checks share the notebook execution boundary. |
 | notebook_figures | 5 | Figure inputs and displayed results |
 | release | 9 | Evidence integrity, missing inputs and calibration recovery |

@@ -28,7 +28,7 @@ flowchart TD
 
 [Notebook](../notebooks/barrier_option_model_risk.ipynb) · [Execution guide](reproduction.md#execution-and-verification) · [Evidence fingerprints](../research/config/evidence.json)
 
-Run from the repository root. The Python entry points are `research.preflight`, `research.release` and `research.workbook`. The package defines the shared relative build directory.
+Run from the repository root. The Python entry points are `research.preflight`, `research.release` and `research.workbook`. The release runner executes the notebook through `NotebookRun`. The package defines the shared relative build directory.
 
 ### Following a result
 
@@ -146,6 +146,9 @@ The module map includes internal imports and subprocess targets. The evidence co
 | [`visualisation.export`](../research/visualisation/export.py) | None | [pricing](../evidence/pricing) |
 | [`calibration.reference`](../research/calibration/reference.py) | None | [validation](../evidence/validation) |
 | [`native`](../research/native.py) | package root | [Paired valuation and controls](architecture.md#native-barrier-valuation) |
+| [`risk.scenario`](../research/risk/scenario.py) | native, pricing.reference | Scenario estimates, bumps and paired stresses |
+| [`notebook`](../research/notebook.py) | workbook, data, calibration, pricing, monitoring, native | [Recorded scenario](../evidence/pricing/scenario.json), historical selections and isolated runs |
+| [`visualisation.experiments`](../research/visualisation/experiments.py) | visualisation.notebook_figures | Notebook figures |
 
 ### Native inputs
 
@@ -178,38 +181,24 @@ CMake owns the build graph. The pricing library links the model, analytical, sim
 | [cpp/validation/coupled.cpp](../cpp/validation/coupled.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp | validation.coupled |
 | [cpp/validation/paired.cpp](../cpp/validation/paired.cpp) | core/arguments.hpp, models/heston.hpp, core/observations.hpp | calibration.stability |
 | [cpp/validation/physical.cpp](../cpp/validation/physical.cpp) | core/observations.hpp, core/sampling.hpp | monitoring.physical |
+| [cpp/risk/scenario.cpp](../cpp/risk/scenario.cpp) | core/observations.hpp, core/payoff.hpp, models/heston.hpp | native, risk.scenario |
 
 ### Notebook dependencies
 
-One-based cell positions include Markdown. Earlier cells supply names referenced in code. Paths refer to published mode. The setup cell also checks the workbook manifests and validation register. The last cell runs the optional experiment in interactive mode.
+The first code cell is the only editable input. The runner clears saved outputs before executing the notebook. A command-line override changes only the in-memory copy.
 
-| Cell | Earlier cells | Imports and direct inputs |
-|---|---|---|
-| 3 | None | Experiment settings |
-| 4 | 3 | validation.validation_register, visualisation.notebook_figures, workbook, [data/diagnostics.json](../evidence/data/diagnostics.json), [data/summary.json](../evidence/data/summary.json), [pricing/run.json](../evidence/pricing/run.json) |
-| 6 | 4 | [first_passage/rebased.csv](../evidence/first_passage/rebased.csv) |
-| 9 | 4, 6 | Earlier cell values |
-| 13 | 4 | [first_passage/crossings.csv](../evidence/first_passage/crossings.csv), [distributions/descriptive.csv](../evidence/distributions/descriptive.csv) |
-| 15 | 4, 13 | Earlier cell values |
-| 19 | 4 | [distributions/paired.csv](../evidence/distributions/paired.csv) |
-| 21 | 4 | [validation/challenge/paired.csv](../evidence/validation/challenge/paired.csv), [validation/challenge/physical_scores.csv](../evidence/validation/challenge/physical_scores.csv) |
-| 23 | 4, 21 | Earlier cell values |
-| 25 | 4 | [validation/challenge/measures.csv](../evidence/validation/challenge/measures.csv) |
-| 30 | 4 | pricing.reference, [pricing/prices.csv](../evidence/pricing/prices.csv) |
-| 32 | 4, 30 | [pricing/convergence/summary.csv](../evidence/pricing/convergence/summary.csv), [validation/robustness/monitoring.csv](../evidence/validation/robustness/monitoring.csv) |
-| 37 | 4 | [calibration/review/overall.csv](../evidence/calibration/review/overall.csv), [validation/snapshots.csv](../evidence/validation/snapshots.csv) |
-| 39 | 4, 37 | Earlier cell values |
-| 42 | 4 | [pricing/heston/vanilla.csv](../evidence/pricing/heston/vanilla.csv) |
-| 46 | 4 | [model_risk/attribution/samples.csv](../evidence/model_risk/attribution/samples.csv) |
-| 49 | 4 | [model_risk/attribution/intervals.csv](../evidence/model_risk/attribution/intervals.csv) |
-| 52 | 4 | [validation/challenge/payoff.csv](../evidence/validation/challenge/payoff.csv) |
-| 54 | 4, 52 | [model_risk/attribution/regime.csv](../evidence/model_risk/attribution/regime.csv), [validation/robustness/budget.csv](../evidence/validation/robustness/budget.csv) |
-| 59 | 4, 30 | Earlier cell values |
-| 61 | 4, 59 | Earlier cell values |
-| 63 | 4 | [greeks/closure/register.csv](../evidence/greeks/closure/register.csv), [greeks/delta.csv](../evidence/greeks/delta.csv), [validation/robustness/greeks.csv](../evidence/validation/robustness/greeks.csv) |
-| 66 | 4 | [greeks/closure/shifts.csv](../evidence/greeks/closure/shifts.csv) |
-| 70 | 4 | [first_passage/calendar/gaps.csv](../evidence/first_passage/calendar/gaps.csv), [first_passage/calendar/replay.csv](../evidence/first_passage/calendar/replay.csv), [first_passage/calendar/sensitivity.csv](../evidence/first_passage/calendar/sensitivity.csv) |
-| 77 | 3, 4, 30 | calibration.calibrate, pricing.model_risk, pricing.reference, workbook, [pricing/barriers/runs.csv](../evidence/pricing/barriers/runs.csv) |
+| Chapters | Source of results |
+|---|---|
+| 1–3 | The evidence inventory, payoff examples and market audit establish the sample and observation rules. |
+| 4–7 | Distribution forecasts, first passage and matched probabilities use the published score and alignment tables. |
+| 8–12 | Analytical controls, convergence, Heston simulation, calibration and independent mesh checks accompany the example trajectory. |
+| 13–16 | The historical population, attribution and calendar tables support separate date, regime and contract views. |
+| 17–18 | Recorded or freshly simulated prices, risk curves and shocks sit alongside historical Greek checks. |
+| 19 | Optional historical runs and exports write only under scratch. |
+
+The scenario kernel generates one return path per draw. With spot-independent model coefficients, multiplying the initial spot scales the path. Comparing the observed extrema to each bumped barrier ratio therefore preserves the joint distribution of prices across spot bumps. The kernel returns discounted leg payoffs, hit indicators and the first trajectory. Python combines pathwise differences before estimating uncertainty. Only the trajectory and summary tables enter the [recorded example](../evidence/pricing/scenario.json).
+
+The analytical Black–Scholes control uses continuous monitoring. The discrete reference test uses quadrature at the same closes as the simulation. Refining the integration grid preserves scheduled observation times except in dense mode, where it also changes the monitoring rule.
 
 ## Native barrier valuation
 
