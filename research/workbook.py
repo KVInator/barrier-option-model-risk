@@ -173,7 +173,7 @@ class NotebookRun:
 
     def overrides(self):
         if self.mode not in ("published", "interactive"):
-            raise ValueError("Verification cannot launch the destructive full workflow")
+            raise ValueError("Verification cannot launch the licensed workflow")
         lines = [f"mode = {self.mode!r}"]
         if self.volatility is not None:
             from math import isfinite
@@ -186,7 +186,7 @@ class NotebookRun:
                 raise ValueError(
                     "Volatility requires interactive mode and a finite positive value"
                 )
-            lines.append(f"contract['vol'] = {float(self.volatility)!r}")
+            lines.append(f"market['vol'] = {float(self.volatility)!r}")
         return "\n".join(lines)
 
     def execute(self, *, embedded=False):
