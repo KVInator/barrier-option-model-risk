@@ -2,9 +2,15 @@
 
 A European call pays according to where the index finishes. A down-and-out call can expire worthless even after a strong recovery, because a single observation below the barrier cancels the contract. This distinction matters when a pricing model has been calibrated to European options. The calibration tells us how well the model prices terminal payoffs. A barrier also depends on the route the index takes to expiry.
 
-This study uses historical SPX option chains from 2013 to 2023 to examine how much of the difference between Black–Scholes and Heston barrier prices survives when the two models agree on the corresponding European option. Across **2,670 trading sessions and 128,160 contract comparisons**, matching the vanilla price reduced the mean absolute difference from **0.16642 to 0.15900 per 100 units of initial spot**.
+This study uses historical SPX option chains from 2013 to 2023 to examine how much of the difference between Black–Scholes and Heston barrier prices survives when the two models agree on the corresponding European option. The study attaches hypothetical barriers to observed vanilla contracts and compares the models on the same strikes, maturities and monitoring schedules.
 
-The small reduction in the average conceals considerable variation across contracts. To understand where the differences arise, the analysis follows the index through its first barrier crossing, measures how often it recovers and separates changes in the probability of activation from changes in the payoff conditional on activation. Historical vanilla quotes provide the calibration data. The barriers are hypothetical, so the experiment measures disagreement between models and cannot establish which one prices traded exotics more accurately.
+## Main findings
+
+Across **2,670 trading sessions and 128,160 contract comparisons**, matching the vanilla price reduced the mean absolute difference between Heston and Black–Scholes from **0.16642 to 0.15900 per 100 units of initial spot**. About 95.5% of the original average gap remained. For a barrier book, agreement on the underlying vanilla is therefore a weak test of whether two models will produce similar valuations.
+
+The distinction is particularly clear for a down-and-in call. A fall through the barrier activates the option, but the index must then recover above the strike for the call to pay. For a daily barrier 5% below spot, the difference in conditional payoffs contributed 0.04036 per 100 spot to the average signed price gap, compared with just 0.00168 from the difference in activation probabilities. In this case, the models disagreed principally about the recovery after a breach.
+
+The historical evidence supports a conclusion about model risk. Ranking the models by pricing accuracy would require observed barrier quotes, which the dataset lacks. Individual valuations also warrant more caution than the sample averages suggest. Of 40 selected price differences subjected to additional numerical checks, 24 cleared the applicable checks and 16 remained inconclusive.
 
 [Executed research notebook](notebooks/barrier_option_model_risk.ipynb) · [Run locally](#reproduce) · [Research conclusions](docs/validation.md#research-conclusions)
 
@@ -45,6 +51,10 @@ R=\mu+\lambda\sinh\!\left(\frac{Z-\gamma}{\delta}\right),
 $$
 
 The location $\mu$ and scale $\lambda$ set the level and dispersion, while $\gamma$ and $\delta$ allow asymmetry and tail shape to vary. A flexible distribution fitted to the entire sample can absorb periods of unusually high volatility. Rolling forecasts with an exponentially weighted volatility estimate help distinguish that effect from the choice of innovation law.
+
+![Fitted and empirical quantiles for Gaussian, Student-t and Johnson SU models, before and after volatility scaling.](evidence/distributions/qq.svg)
+
+The dotted diagonal marks exact agreement between fitted and observed quantiles. In the left panel, the Gaussian fit assigns too little probability to large daily moves in both directions. Scaling each return by an estimate of recent volatility brings the Gaussian tails closer to the observations, although the largest losses still extend beyond the fitted range. The rolling exercise tests whether the additional flexibility improves forecasts on subsequent days.
 
 With a 504-observation window, Johnson $S_U$ improved the average daily log predictive density over Student-t by 0.00165 without volatility scaling. The 95% interval ran from −0.00213 to 0.00488. With scaling, the improvement rose to 0.00480 and the interval ran from 0.00167 to 0.00787. The weekly and monthly comparisons were less conclusive.
 
@@ -179,6 +189,12 @@ $$
 \widehat\Gamma=\frac{V_+-2V(S)+V_-}{h^2}.
 $$
 
+The following Black–Scholes example isolates the effect of the barrier. A 30-day put has strike 100, a continuously monitored lower barrier at 95, 20% volatility, a 5% annual rate and zero dividends. Each point assumes the barrier has yet to be touched. The dotted vertical lines mark the barrier and strike.
+
+![Value, Delta, Gamma and Vega of a vanilla put and its down-and-in and down-and-out components as spot moves from just above 95 to 112.](docs/figures/put_sensitivities.png)
+
+At a spot of 95.20, the vanilla put has Delta −0.776, while the down-and-out put has **positive Delta of 0.089**. Moving away from the barrier improves the chance of survival enough to outweigh the loss of intrinsic value. The knock-out value peaks near the strike, where its Delta changes sign. Its negative Vega in the same region reflects the greater risk of cancellation as volatility rises. A hedge based on the vanilla Delta alone would point in the wrong direction near the barrier.
+
 A small spot bump can switch a path from survival to knockout. The second difference magnifies these switches as $h$ shrinks, so the study varies bump size, path count and integration grid. Of 40 selected sensitivity checks, 32 were consistent. Two upper knock-out call Gamma estimates remained unresolved, on 5 February 2018 and 8 June 2020. The remaining six showed sampling, time-step or mesh sensitivity.
 
 ### Scope of the evidence
@@ -194,7 +210,7 @@ A small spot bump can switch a path from survival to knockout. The second differ
 
 The [C++20 engines](cpp) implement analytical prices, Fourier integration, Monte Carlo simulation, finite differences and paired sensitivities. The [Python research layer](research) prepares market inputs, calibrates parameters, runs statistical comparisons and produces the figures. The [architecture guide](docs/architecture.md) includes a three-strike example using the native batch interface.
 
-Historical SPX vanilla quotes anchor the experiment. No traded barrier quotes were available to rank the models by market accuracy. Settlement conventions, Treasury discount proxies and equally spaced monitoring also limit interpretation. The [validation register](evidence/validation/challenge/register.csv) records the restrictions attached to each finding.
+Settlement conventions, Treasury discount proxies and equally spaced monitoring also limit interpretation. The [validation register](evidence/validation/challenge/register.csv) records the restrictions attached to each finding.
 
 ## Reproduce
 

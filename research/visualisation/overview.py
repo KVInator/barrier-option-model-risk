@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
-from research.visualisation.notebook_figures import BLUE, INK, RED, TEAL, allocation
+from research.visualisation.notebook_figures import (
+    BLUE, INK, RED, TEAL, allocation, greeks, spot_grid,
+)
 
 EVIDENCE = Path("evidence")
 OUTPUT = Path("docs/figures")
@@ -109,7 +111,12 @@ def activation():
     return figure
 
 
+def put_sensitivities():
+    """Illustrative live put with fixed inputs, independent of historical fits."""
+    return greeks(spot_grid(rate=0.05, vol=0.20))
+
+
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for plot in (monitoring, disagreement, activation):
+    for plot in (monitoring, disagreement, activation, put_sensitivities):
         plot().savefig(OUTPUT / f"{plot.__name__}.png", dpi=180, facecolor="white")

@@ -151,6 +151,6 @@ unrelated error must fail the check.
 ### Rebuild the README figures
 
 From the repository root run `python -B -m research.release offline` followed by
-`python -B -m research.visualisation.overview`. This redraws the three PNGs in
-[figures](figures) from the frozen path, quarterly gap and daily probability tables.
+`python -B -m research.visualisation.overview`. This redraws four PNGs in
+[figures](figures) using the frozen path, quarterly gap and daily probability tables plus a fixed 30-day Black–Scholes put priced with QuantLib.
 The path uses the notebook's payoff allocation. Font rendering can vary by platform.
