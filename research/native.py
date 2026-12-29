@@ -43,6 +43,28 @@ def _load(path):
         size,
     ]
     lib.barrier_batch_v1.restype = ct.c_int
+    lib.scenario_v1.argtypes = [
+        vector,
+        ct.c_int,
+        ct.c_uint,
+        ct.c_uint,
+        ct.c_uint64,
+        counts,
+        size,
+        vector,
+        size,
+        ct.c_double,
+        ct.c_double,
+        ct.c_int,
+        ct.c_int,
+        vector,
+        size,
+        vector,
+        size,
+        ct.POINTER(ct.c_char),
+        size,
+    ]
+    lib.scenario_v1.restype = ct.c_int
     lib.central_weights_v1.argtypes = [
         ct.c_uint,
         ct.c_double,
@@ -207,3 +229,49 @@ def attribution(data):
     ):
         raise ValueError("Invalid conditional payoff inputs")
     return result
+
+
+def scenario_paths(
+    model, scheme, steps, paths, seed, closes, spots, strike, level, side, right
+):
+    """Return path × spot × (hit, vanilla PV, discounted spot) and first trajectory."""
+    if (
+        scheme not in ("fte", "qem")
+        or side not in ("up", "down")
+        or right not in ("call", "put")
+    ):
+        raise ValueError("Invalid scheme, barrier direction or option right")
+    model, spots = (np.ascontiguousarray(x, dtype=float) for x in (model, spots))
+    if model.shape != (9,) or spots.ndim != 1 or not 1 <= spots.size <= 256:
+        raise ValueError("Expected nine model fields and a flat spot grid")
+    steps = _integer(steps, 1, 100000)
+    paths = _integer(paths, 2, min(1000000, 4000000 // spots.size))
+    seed = _integer(seed, 0, 2**64 - 1)
+    obs = np.array([_integer(x, 1, steps) for x in closes], dtype=np.uint32)
+    data = np.empty((paths, spots.size, 3))
+    trace = np.empty((steps + 1, 2))
+    error = ct.create_string_buffer(256)
+    status = _load(LIBRARY.resolve()).scenario_v1(
+        model,
+        scheme == "fte",
+        steps,
+        paths,
+        seed,
+        obs,
+        obs.size,
+        spots,
+        spots.size,
+        strike,
+        level,
+        side == "up",
+        right == "put",
+        data.ravel(),
+        data.size,
+        trace.ravel(),
+        trace.size,
+        error,
+        len(error),
+    )
+    if status or not np.isfinite(data).all() or not np.isfinite(trace).all():
+        raise ValueError(error.value.decode() or "Nonfinite scenario output")
+    return data, trace

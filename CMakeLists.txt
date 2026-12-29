@@ -23,7 +23,7 @@ target_include_directories(pricing PUBLIC cpp)
 set_target_properties(pricing PROPERTIES POSITION_INDEPENDENT_CODE ON)
 add_library(barrier_native SHARED
     cpp/pricing/batch.cpp cpp/pricing/attribution.cpp
-    cpp/risk/stencils.cpp cpp/core/replication.cpp)
+    cpp/risk/stencils.cpp cpp/risk/scenario.cpp cpp/core/replication.cpp)
 target_link_libraries(barrier_native PRIVATE pricing)
 add_executable(paired cpp/validation/paired.cpp)
 target_link_libraries(paired PRIVATE pricing)
