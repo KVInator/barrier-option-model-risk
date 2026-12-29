@@ -177,6 +177,7 @@
   "evidence/pricing/monitoring.svg": "6da7238c3dfb8c96771e59fb126ccf1e11b9da452d023c99f0e483423029c8f1",
   "evidence/pricing/prices.csv": "e7e2a2431cd69cf8b74b3c3659b1685366da5432cdac08d4c25617820d392338",
   "evidence/pricing/run.json": "bbd21376e5829142cad315a23c60d4980a21b240b808b0e559add697ac5a6177",
+  "evidence/pricing/scenario.json": "5556819a793bbde5703c25cc81ef01c1132ca604bb271c4d6e325858e2f5fae4",
   "evidence/pricing/sweep.csv": "5ae0fb4bc3e94cc8c1aac52a75242d4ee1ffe81401f7edba36927a0e78b344b8",
   "evidence/reproducibility/audit.json": "61996ada47904d13f652c96fd4f8634e0a7b23358ce96e302d036bef1c46af7c",
   "evidence/reproducibility/geometry.csv": "4c80cb0d4514fd8d6db3f32b1c81e53db7f6157ec70d24ab077484cc71a6fbb1",

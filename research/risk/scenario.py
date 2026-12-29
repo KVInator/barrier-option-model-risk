@@ -60,13 +60,39 @@ class Scenario:
             x = getattr(self, name)
             if type(x) is not int or not lo <= x <= hi:
                 raise ValueError(f"{name} must be an integer in [{lo}, {hi}]")
-        for name in ["spot", "strike", "level", "rate", "dividend", "vol", "v0", "kappa", "theta", "xi", "rho", "spot_bump", "vol_bump", "spot_shock", "rho_shift"]:
+        for name in [
+            "spot",
+            "strike",
+            "level",
+            "rate",
+            "dividend",
+            "vol",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho",
+            "spot_bump",
+            "vol_bump",
+            "spot_shock",
+            "rho_shift",
+        ]:
             x = getattr(self, name)
             if type(x) not in (float, int) or not isfinite(x):
                 raise ValueError(f"{name} must be finite")
             if (
                 name
-                in ["spot", "strike", "level", "vol", "v0", "kappa", "theta", "spot_bump", "vol_bump"]
+                in [
+                    "spot",
+                    "strike",
+                    "level",
+                    "vol",
+                    "v0",
+                    "kappa",
+                    "theta",
+                    "spot_bump",
+                    "vol_bump",
+                ]
                 and x <= 0
             ):
                 raise ValueError(f"{name} must be positive")
@@ -304,9 +330,23 @@ class Experiment:
 
 def run(case: Scenario, alternative: dict) -> dict[str, pd.DataFrame]:
     """Compare an optional second contract using the same computational budget."""
-    if set(alternative) - set(
-        ["spot", "strike", "level", "side", "leg", "right", "vol", "rate", "dividend", "v0", "kappa", "theta", "xi", "rho", "monitoring"]
-    ):
+    if set(alternative) - {
+        "spot",
+        "strike",
+        "level",
+        "side",
+        "leg",
+        "right",
+        "vol",
+        "rate",
+        "dividend",
+        "v0",
+        "kappa",
+        "theta",
+        "xi",
+        "rho",
+        "monitoring",
+    }:
         raise ValueError("Unknown alternative input or change of numerical budget")
     cases = {"base": case}
     if alternative:

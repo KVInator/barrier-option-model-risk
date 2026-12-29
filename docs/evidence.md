@@ -204,6 +204,7 @@ Black–Scholes prices and errors by contract. Separate analytical continuous va
 |---|---:|---|
 | [monitoring.svg](../evidence/pricing/monitoring.svg) | — | Figure |
 | [prices.csv](../evidence/pricing/prices.csv) | 100 | Study results |
+| [scenario.json](../evidence/pricing/scenario.json) | 1 | Illustrative contract, override and native simulation tables for the [notebook](../notebooks/barrier_option_model_risk.ipynb) |
 | [run.json](../evidence/pricing/run.json) | — | Provenance and run totals |
 | [sweep.csv](../evidence/pricing/sweep.csv) | 20 | Verification |
 
