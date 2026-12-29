@@ -24,7 +24,10 @@ from research.data.sessions import study_calendar
 
 def signature(panel: Path):
     fixed = json.loads(Path("evidence/model_risk/unified/run.json").read_text())
-    inputs = {"panel": digest(panel), "source": digest(Path("config/optionsdx.csv"))}
+    inputs = {
+        "panel": digest(panel),
+        "source": digest(Path("research/config/optionsdx.csv")),
+    }
     if any(inputs[k] != fixed[k] for k in inputs):
         raise ValueError("Different audited inputs")
     paths = [

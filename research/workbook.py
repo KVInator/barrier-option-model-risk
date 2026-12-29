@@ -48,7 +48,7 @@ class Evidence:
     def verify(self):
         summary = record(self.audit, "summary")
         checks = record(self.quality, "diagnostics")["audit"]
-        if checks["manifest"] != digest(Path("config/optionsdx.csv")) or any(
+        if checks["manifest"] != digest(Path("research/config/optionsdx.csv")) or any(
             summary.get(key) != value for key, value in checks.items()
         ):
             raise ValueError("Inconsistent option audit or archive manifest")
@@ -83,7 +83,7 @@ class Evidence:
                 raise ValueError("Different baseline in robustness study")
         contracts = record(self.contracts)
         if contracts["panel"] != panel or contracts["source"] != digest(
-            Path("config/optionsdx.csv")
+            Path("research/config/optionsdx.csv")
         ):
             raise ValueError("Different market study inputs")
         return panel
@@ -216,12 +216,17 @@ class NotebookRun:
                     result = shell.run_cell(cell.source)
                 result.raise_error()
             return [item.data for item in captured.outputs] or [captured.stdout]
+
         class ProjectClient(NotebookClient):
             def create_kernel_manager(self):
                 manager = super().create_kernel_manager()
                 # A user-installed python3 kernelspec may point at another environment.
                 manager.kernel_spec.argv = [
-                    sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"
+                    sys.executable,
+                    "-m",
+                    "ipykernel_launcher",
+                    "-f",
+                    "{connection_file}",
                 ]
                 return manager
 

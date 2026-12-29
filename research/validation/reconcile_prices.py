@@ -48,7 +48,7 @@ def review(full, pilot, out):
     files = {
         "population": "evidence/population/points.csv",
         "spread_population": "evidence/population/spread.csv",
-        "manifest": "config/optionsdx.csv",
+        "manifest": "research/config/optionsdx.csv",
     }
     if any(
         meta[k] != pilot_meta[k] or meta[k] != digest(Path(name))

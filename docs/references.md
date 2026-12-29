@@ -32,4 +32,4 @@ These sources give the theoretical background and alternative numerical treatmen
 
 ## Data and software provenance
 
-The [data chapter](data.md) explains the [public feed definitions](../config/sources.json) and [monthly archive fingerprints](../config/optionsdx.csv). See [dependencies](../requirements.txt), [native targets](../CMakeLists.txt) and the [reproduction guide](reproduction.md) for implementation versions and execution requirements.
+The [data chapter](data.md) explains the [public feed definitions](../research/config/sources.json) and [monthly archive fingerprints](../research/config/optionsdx.csv). See [dependencies](../requirements.txt), [native targets](../CMakeLists.txt) and the [reproduction guide](reproduction.md) for implementation versions and execution requirements.

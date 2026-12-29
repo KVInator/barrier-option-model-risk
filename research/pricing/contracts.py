@@ -321,7 +321,7 @@ def main():
     summaries(frame, folder)
     meta = {
         "panel": digest(args.panel),
-        "source": digest(args.extract or Path("config/optionsdx.csv")),
+        "source": digest(args.extract or Path("research/config/optionsdx.csv")),
         "pilot": args.pilot,
         "requested": len(status),
         "priced": frame.date.nunique(),

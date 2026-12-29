@@ -51,7 +51,7 @@ def run(folder: Path) -> dict:
         "expiry_status": carry.status.value_counts().to_dict(),
         "off_calendar_sessions": len(off),
         "sessions": len(panel),
-        "manifest": digest(Path("config/optionsdx.csv")),
+        "manifest": digest(Path("research/config/optionsdx.csv")),
     }
     for key, value in checks.items():
         if meta[key] != value:

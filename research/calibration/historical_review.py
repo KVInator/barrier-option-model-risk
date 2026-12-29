@@ -29,7 +29,7 @@ def read(path):
 def audited(path, panel):
     meta, sessions, fits = read(path)
     if meta["panel"] != digest(panel) or meta["source"] != digest(
-        Path("config/optionsdx.csv")
+        Path("research/config/optionsdx.csv")
     ):
         raise ValueError("Different panel or manifest")
     market = pd.read_csv(panel, index_col="date").loc["2013":"2023-12-31"]

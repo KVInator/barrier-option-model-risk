@@ -53,7 +53,9 @@ def parity(prices):
 
 
 def reconcile():
-    verify_files(json.loads(Path("config/evidence.json").read_text()), inventory())
+    verify_files(
+        json.loads(Path("research/config/evidence.json").read_text()), inventory()
+    )
     register = pd.read_csv(EVIDENCE / "validation/challenge/register.csv")
     for finding in register.itertuples(index=False):
         if digest(EVIDENCE / finding.source) != finding.sha256:
@@ -184,7 +186,11 @@ def verify_probabilities(root):
     if not new.brier.between(0, 1).all():
         raise ValueError("Invalid Brier score")
     movement = (new.brier - old.brier).abs().groupby(level="model").max()
-    envelope = pd.read_csv(EVIDENCE / "validation/challenge/platform.csv").set_index("model").brier
+    envelope = (
+        pd.read_csv(EVIDENCE / "validation/challenge/platform.csv")
+        .set_index("model")
+        .brier
+    )
     print("Maximum Brier movement", movement.max())
     if (movement > envelope.loc[movement.index] + 1e-10).any():
         raise ValueError("Review Brier movement beyond recorded platform differences")
@@ -254,7 +260,7 @@ def main():
     verdict.write_text(json.dumps({"state": "RUNNING"}))
     state = "BLOCKED"
     try:
-        for name in ("config", "research", "evidence", BUILD):
+        for name in ("research", "evidence", BUILD):
             source = Path(name).resolve(strict=True)
             link = root / name
             link.parent.mkdir(exist_ok=True)

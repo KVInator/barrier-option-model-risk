@@ -31,7 +31,7 @@ python -B -m research.release published
 cmake -S . -B scratch/build -DCMAKE_BUILD_TYPE=Release
 cmake --build scratch/build --parallel 4
 python -B -m research.preflight --built && ctest --test-dir scratch/build --output-on-failure
-python -B -m unittest discover -s .tests
+python -B -m unittest discover -s research/validation/tests
 python -B -m research.release interactive
 python -B -m research.release interactive --volatility 0.25
 ```
@@ -54,7 +54,7 @@ The last two commands require licensed chains. Pilot uses January and February 2
 
 ### Acceptance and challenge
 
-* The [file inventory](../config/evidence.json) covers the tracked evidence directory. Missing, new and altered files fail. The inventory must be reviewed against a trusted Git revision. A matching hash establishes identity only.
+* The [file inventory](../research/config/evidence.json) covers the tracked evidence directory. Missing, new and altered files fail. The inventory must be reviewed against a trusted Git revision. A matching hash establishes identity only.
 * Offline checks reconcile the 2,768-session ledger with 2,715 eligible calibration dates and 2,670 priced dates. They reconstruct the means of 48 equally populated cells over 128,160 rows. They check the hit probability differences, calendar changes and activation plus conditional payoff on common support. Excluded and sparse observations remain material to interpretation.
 * For zero rebates each simulated payoff belongs to exactly one leg. Summing in and out must recover vanilla within 1e-10. Discrete knock-in values cannot exceed continuously monitored values under the same dynamics. Compare like monitoring rules. Require analytical error below 1e-10, discrete refinement below 1e-8 and zero reported pathwise error. Flag MC movement over six combined standard errors plus 1e-10. This is a regression screen with potentially shared streams, not a confidence interval.
 * Public forecast outcomes must agree within 1e-12. Brier movement above each model's [previous platform maximum](../evidence/validation/challenge/platform.csv) plus 1e-10 requires investigation. This empirical envelope does not establish predictive superiority.
@@ -101,7 +101,7 @@ access. Run the build first so native integration checks cannot be skipped.
 Use verbose discovery to see each scenario and CTest to inspect the native cases.
 
 ```bash
-python -B -m unittest discover -s .tests -v
+python -B -m unittest discover -s research/validation/tests -v
 ctest --test-dir scratch/build -N
 ```
 

@@ -380,7 +380,7 @@ def main():
     report = {
         "mode": mode,
         "panel_sha256": digest(args.panel),
-        "manifest": digest(Path("config/optionsdx.csv")),
+        "manifest": digest(Path("research/config/optionsdx.csv")),
         "attempts": len(fits),
         "failed": int((~fits.success).sum()),
         "max_reprice": float(fits.max_reprice.max()),

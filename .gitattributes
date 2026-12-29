@@ -2,4 +2,5 @@
 notebooks/barrier_option_model_risk.ipynb linguist-documentation
 
 # Exclude regression fixtures and checks in every language.
-.tests/** -linguist-detectable
+cpp/validation/tests/** -linguist-detectable
+research/validation/tests/** -linguist-detectable

@@ -196,7 +196,7 @@ Daily minus weekly remains positive at 5 and 63 sessions. The 5% versus 10% orde
 
 [Fixed VIX bands](../evidence/model_risk/attribution/regime.csv) include the lower endpoint. [Quintiles](../evidence/model_risk/attribution/quintile.csv) use full-sample empirical cutoffs with right endpoints included. Both are descriptive. Mean absolute gaps rise from 0.13635 below 15 to 0.20878 at 30–40, then fall to 0.16041 at 40+ (35 dates). The 99th percentile at 40+ is 0.97467. A simple monotone stress rule misses these changes.
 
-The [event calendar](../config/events.csv) records sources and anchors fixed before the window calculation. Compare ten exchange sessions before each date against the date and ten subsequent sessions. Report available observations without replacing missing ones. These selected windows are exploratory. For example the [February 2018 window](../evidence/model_risk/attribution/events.csv) rises from 0.12441 to 0.23819 while March 2020 falls from 0.18299 to 0.14023. No counterfactual is available.
+The [event calendar](../research/config/events.csv) records sources and anchors fixed before the window calculation. Compare ten exchange sessions before each date against the date and ten subsequent sessions. Report available observations without replacing missing ones. These selected windows are exploratory. For example the [February 2018 window](../evidence/model_risk/attribution/events.csv) rises from 0.12441 to 0.23819 while March 2020 falls from 0.18299 to 0.14023. No counterfactual is available.
 
 Divide absolute log barrier-to-spot distance by decimal VIX times the square root of actual days over 365. This proxy differs from contract IV in tenor and strike coverage. For the [29-date IV check](../evidence/model_risk/attribution/proxy.csv), the mean 5% downside distance is 0.918 VIX units versus 1.104 contract-IV units using the same repricing maturity. The normalized export lacks a full daily ATM series. Do not interpret proxy buckets as precise ATM distances.
 
@@ -221,7 +221,7 @@ From the repository root with the pinned requirements, keep history.zip, reprici
 ```sh
 python -B -m research.risk.attribution scratch
 python -B -m research.visualisation.attribution_plots
-python -B -m unittest discover -s .tests
+python -B -m unittest discover -s research/validation/tests
 ```
 
 Compare scratch/attribution against evidence/model_risk/attribution with floating-point tolerance. The notebook reads published aggregates and needs no private archives. The figures use the same plotting module.

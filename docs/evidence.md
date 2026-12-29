@@ -1,6 +1,6 @@
 # Evidence catalogue
 
-The [validation register](../evidence/validation/challenge/register.csv) connects each research question to an acceptance criterion, outcome, use restriction and source digest. The [manifest](../config/evidence.json) covers every published file. Run `python -B -m research.release offline` to check the inventory and numerical identities. See [reproduction](reproduction.md) for the distinction between verification and re-estimation.
+The [validation register](../evidence/validation/challenge/register.csv) connects each research question to an acceptance criterion, outcome, use restriction and source digest. The [manifest](../research/config/evidence.json) covers every published file. Run `python -B -m research.release offline` to check the inventory and numerical identities. See [reproduction](reproduction.md) for the distinction between verification and re-estimation.
 
 ## Reading the populations
 

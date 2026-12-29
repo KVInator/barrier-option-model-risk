@@ -153,7 +153,7 @@ def study(x, d, h, out):
     )
     days = d.reindex(pd.read_csv("evidence/model_risk/review/ledger.csv").date)
     events = []
-    for row in pd.read_csv("config/events.csv").itertuples():
+    for row in pd.read_csv("research/config/events.csv").itertuples():
         i = days.index.get_loc(row.date)
         for label, g in [
             ("before", days.iloc[i - 10 : i]),

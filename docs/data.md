@@ -6,7 +6,7 @@
 
 ## Sources and observation rules
 
-The [public feeds](../config/sources.json) provide daily index levels, OHLC, VIX and Treasury observations. The separate quote archive supplies option prices. The common panel covers 2000–2025. Calibration uses 2013–2023.
+The [public feeds](../research/config/sources.json) provide daily index levels, OHLC, VIX and Treasury observations. The separate quote archive supplies option prices. The common panel covers 2000–2025. Calibration uses 2013–2023.
 
 The carry audit examines implied carry before pricing. Of 75,093 SPX date-expiry groups that passed within-expiry parity, 1,628 need review. Among expiries 7–14 days away, 17.82% produced negative annualised yields, compared with zero of 15,383 beyond 180 days.
 
@@ -23,7 +23,7 @@ The [full audit](../evidence/data/summary.json) covers 132 months, 14,750,241 ra
 
 [Annual results](../evidence/data/year.csv) · [Maturities](../evidence/data/maturity.csv) · [VIX buckets](../evidence/data/vix.csv) · [Diagnostic rules and limitations](data.md#implied-carry-validation)
 
-[Recorded pilot and input hashes](../evidence/data/pilot.json) · [Source URLs](../config/sources.json) · [Monthly fingerprints](../config/optionsdx.csv)
+[Recorded pilot and input hashes](../evidence/data/pilot.json) · [Source URLs](../research/config/sources.json) · [Monthly fingerprints](../research/config/optionsdx.csv)
 
 
 First [prepare the public inputs](reproduction.md#frozen-and-refreshed-inputs). Obtain [OptionsDX SPX End of Day](https://www.optionsdx.com/product/spx-option-chain/) monthly files separately. Point to the existing unmodified archive for the [local volatility study](https://github.com/KVInator/local-vol-spx/blob/main/docs/data.md) or another directory with the same files.

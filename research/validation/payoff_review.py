@@ -232,7 +232,7 @@ def main():
         manifest = json.loads(z.read("run.json"))
         if (
             digest(Path("evidence/population/points.csv")) != manifest["population"]
-            or digest(Path("config/optionsdx.csv")) != manifest["manifest"]
+            or digest(Path("research/config/optionsdx.csv")) != manifest["manifest"]
         ):
             raise ValueError("Changed fit or option manifest")
         core = core_rows(

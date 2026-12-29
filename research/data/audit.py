@@ -40,7 +40,7 @@ def run(options: Path | None, pilot: bool) -> dict:
         "rate_gaps": int(window.rate_gap.sum()),
         "inputs": {
             name: digest(RAW / name)
-            for name in json.loads(Path("config/sources.json").read_text())
+            for name in json.loads(Path("research/config/sources.json").read_text())
         },
     }
     if options is not None:
@@ -90,7 +90,7 @@ def run(options: Path | None, pilot: bool) -> dict:
             missing_sessions=len(reference) - len(stats),
             eligible_pairs=int(stats.pairs.sum()),
             off_clock_sessions=int(stats.off_clock.gt(0).sum()),
-            manifest=digest(Path("config/optionsdx.csv")),
+            manifest=digest(Path("research/config/optionsdx.csv")),
         )
     panel.to_csv(out / "panel.csv", index_label="date")
     summary.write_text(json.dumps(report, indent=2) + "\n")

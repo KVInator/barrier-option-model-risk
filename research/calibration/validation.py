@@ -178,7 +178,7 @@ def main():
     if (
         meta["mode"] != mode
         or meta["panel_sha256"] != digest(args.panel)
-        or meta["manifest"] != digest(Path("config/optionsdx.csv"))
+        or meta["manifest"] != digest(Path("research/config/optionsdx.csv"))
     ):
         raise ValueError("Panel or manifest mismatch")
     out = Path("scratch") / ("validation-" + mode)

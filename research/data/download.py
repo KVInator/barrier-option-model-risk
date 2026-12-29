@@ -120,7 +120,7 @@ def main():
             raise ValueError("Restored snapshot changed")
         write_report(report)
         return
-    sources = json.loads(Path("config/sources.json").read_text())
+    sources = json.loads(Path("research/config/sources.json").read_text())
     report = {}
     with ThreadPoolExecutor(5) as pool:
         jobs = {name: pool.submit(fetch, (name, url)) for name, url in sources.items()}

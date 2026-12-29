@@ -173,13 +173,13 @@ def execute(panel, root, pilot, workers, fresh):
     names = Archive(root).select(pilot)
     files = [
         panel,
-        Path("config/optionsdx.csv"),
         Path("evidence/model_risk/contracts/design.csv"),
         *ROOT.glob("*.csv"),
         *(
             p
             for p in Path("research").rglob("*.py")
-            if p.name
+            if "tests" not in p.parts
+            and p.name
             not in {"barrier_report.py", "reconcile_prices.py", "payoff_review.py"}
         ),
         LIBRARY,
@@ -187,6 +187,8 @@ def execute(panel, root, pilot, workers, fresh):
         *BUILD.glob("libfourier.*"),
     ]
     identity = {str(f): digest(f) for f in files}
+    # Keep the archive key stable for readers of earlier monthly reports.
+    identity["config/optionsdx.csv"] = digest(Path("research/config/optionsdx.csv"))
     jobs = [(n, root, panel, cache, identity, fresh, pilot) for n in names]
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as pool:
         markers = list(pool.map(month, jobs))

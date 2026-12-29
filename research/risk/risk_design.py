@@ -111,7 +111,7 @@ def design(panel):
         ordered = g.sort_values("VIX", kind="stable")
         picks.update(ordered.index[int((j + 0.5) * len(g) / 10)] for j in range(10))
         picks.add(ordered.index[-1])
-    events = set(pd.read_csv("config/events.csv").date) & set(dates)
+    events = set(pd.read_csv("research/config/events.csv").date) & set(dates)
     out = x.loc[sorted(picks | events)].reset_index()
     out["event"] = out.date.isin(events)
     out["weekly"] = out.event | (out.index % 6 == 0)

@@ -26,7 +26,7 @@ flowchart TD
 
 ## Execution paths
 
-[Notebook](../notebooks/barrier_option_model_risk.ipynb) · [Execution guide](reproduction.md#execution-and-verification) · [Evidence fingerprints](../config/evidence.json)
+[Notebook](../notebooks/barrier_option_model_risk.ipynb) · [Execution guide](reproduction.md#execution-and-verification) · [Evidence fingerprints](../research/config/evidence.json)
 
 Run from the repository root. The Python entry points are `research.preflight`, `research.release` and `research.workbook`. The package defines the shared relative build directory.
 
@@ -270,7 +270,7 @@ The three-strike case was 2.70 times faster. Single-strike timing was effectivel
 
 All 45 archived parameter and seed combinations were replayed at 4,096 paths each. All 3,240 rows matched the original executable exactly on the 17 common columns. Two fixed risk examples at 1,024 paths produced 3,336 rows. The largest absolute change in interval half-width was 9.1 × 10⁻¹³ from rounding. The other fields matched exactly. The private archive and full simulation budgets were outside this replay.
 
-The [native tests](../.tests/monitored.cpp) price a vertical spread directly to check paired uncertainty. The [interface tests](../.tests/test_native.py) cover both schemes, duplicated strikes, deterministic touch timing, sparse support, invalid inputs, concurrent streams and attribution identities. QuantLib, independent quadrature, PDE and calendar controls remain separate. No calibration, implied volatility, curve or distribution fitting algorithm changed.
+The [native tests](../cpp/validation/tests/monitored.cpp) price a vertical spread directly to check paired uncertainty. The [interface tests](../research/validation/tests/test_native.py) cover both schemes, duplicated strikes, deterministic touch timing, sparse support, invalid inputs, concurrent streams and attribution identities. QuantLib, independent quadrature, PDE and calendar controls remain separate. No calibration, implied volatility, curve or distribution fitting algorithm changed.
 
 ## Numerical safeguards and benchmarks
 
@@ -280,7 +280,7 @@ For spot and strike 100, one year, rate 2%, zero yield and volatility 0.01%, the
 
 $$2bm/v^2-(b+m)^2/(2v^2)=-(b-m)^2/(2v^2).$$
 
-The [analytical kernel](../cpp/pricing/analytics.cpp) factors this exponential out before evaluating the scaled normal tail. The stock integral uses the tilted drift $m+v^2$. The ordinary branch remains for moderate weights. The [limit checks](../.tests/limits.cpp) use independent 60-digit integration of terminal payoff times conditional bridge survival. At upper level 102.02013349257491 the call is 0.98410205254. With rate −2% and lower level 98.0198668405762 the put is 1.00406282391. Both must agree within 1e−10 price units.
+The [analytical kernel](../cpp/pricing/analytics.cpp) factors this exponential out before evaluating the scaled normal tail. The stock integral uses the tilted drift $m+v^2$. The ordinary branch remains for moderate weights. The [limit checks](../cpp/validation/tests/limits.cpp) use independent 60-digit integration of terminal payoff times conditional bridge survival. At upper level 102.02013349257491 the call is 0.98410205254. With rate −2% and lower level 98.0198668405762 the put is 1.00406282391. Both must agree within 1e−10 price units.
 
 Other tests cover short expiry, extreme strikes, immediate activation, near-touch survival, zero sampled payoff, correlation endpoints, attainable zero variance, deterministic variance, invalid observation offsets and nonfinite samples. Validate PDE dimensions before adding a boundary node or dividing by step count. These controlled cases have no role in fitting market parameters.
 

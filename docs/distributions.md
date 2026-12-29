@@ -97,7 +97,7 @@ Fit each law anew to the overlapping horizon log returns of the primary sample u
 With a previously audited panel, run from the repository root.
 
 ```sh
-python -B -m unittest discover -s .tests
+python -B -m unittest discover -s research/validation/tests
 python -B -m research.distributions.passage scratch/full/panel.csv
 ```
 
